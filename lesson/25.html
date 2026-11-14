@@ -372,7 +372,8 @@
                     <p>Trong thực tế, các bảng dữ liệu thường có quan hệ với nhau. Có 4 loại quan hệ chính:</p>
                     
                     
-                      <img style="width: 100%;" src="./img/qlcs.png" alt="">
+                      <img style="width: 100%;" src="../img/qlcs.png" alt="">
+    
                    
 
                     <h3>1.2. Các annotation JPA dùng để đánh dấu quan hệ</h3>
@@ -392,7 +393,7 @@
                     </div>
 
                     <h3>1.3. Khái niệm quan trọng: Owner side vs Inverse side</h3>
-                   <img style="width: 100%;" src="./img/Owner.png" alt="">
+                   <img style="width: 100%;" src="../img/Owner.png" alt="">
                     <div class="info-box">
                         <h4><i class="fas fa-lightbulb"></i> Nguyên tắc quan trọng:</h4>
                         <ul>
@@ -419,7 +420,7 @@
                         </ul>
                     </div>
 
-                    <img style="width: 100%;" src="./img/1-1.png" alt="">
+                    <img style="width: 100%;" src="../img/1-1.png" alt="">
 
                     <h3>2.2. Công thức Entity 1-1 (JPA)</h3>
                     <div class="formula-box">
@@ -487,7 +488,7 @@
                     <p>Mỗi User có một UserProfile.<br>Mỗi UserProfile thuộc về một User.<br>Đây là quan hệ One-to-One, được đảm bảo bằng UNIQUE trên khóa ngoại.</p>
 
                     <h4> ERD (Mô tả)</h3>
-                       <img style="width: 100%;" src="./img/ex1.png" alt="">
+                       <img style="width: 100%;" src="../img/ex1.png" alt="">
                   
                     <h4>Script tạo Database + Bảng</h4>
                     <div class="code-block">
@@ -645,7 +646,7 @@
                             <li>Class (1) - Student (N): Một lớp có nhiều sinh viên</li>
                         </ul>
                     </div>
-                    <img style="width: 100%;" src="./img/1-n.png" alt="">
+                    <img style="width: 100%;" src="../img/1-n.png" alt="">
 
                     <h3>3.2. Công thức Entity 1-N (JPA)</h3>
                     <div class="formula-box">
@@ -708,9 +709,9 @@
                         </ul>
                     </div>
     <h3>3.3.JPA Cascade </h3>
-    <img src="./img/JPA Cascade.png" style="width: 80%;" alt="">
+    <img src="../img/JPA Cascade.png" style="width: 80%;" alt="">
     <h3>3.4.JPA FetchType: Lazy vs Eager </h3>
-    <img src="./img/JPA FetchType Lazy vs Eager.png" style="width: 80%;" alt="">
+    <img src="../img/JPA FetchType Lazy vs Eager.png" style="width: 80%;" alt="">
 <!-- Ví dụ Department - Employee -->
 
     <h3> 3.5 Ví dụ Quan hệ One-to-Many: Department và Employee</h3>
@@ -719,7 +720,7 @@
     <p>Mỗi Department có nhiều Employee<br>Mỗi Employee thuộc về một Department<br>Đây là quan hệ One-to-Many, được đảm bảo bằng khóa ngoại department_id ở bảng employees</p>
 
     <h4> ERD (Mô tả)</h4>
-    <img style="width: 100%;" src="./img/ex2.png" alt="">
+    <img style="width: 100%;" src="../img/ex2.png" alt="">
     <h4>  Script tạo Database + Bảng</h4>
     <div class="code-block">
         <div class="code-header"><span><i class="fas fa-code"></i> SQL</span><button class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</button></div>
@@ -921,7 +922,7 @@
     <p>Mỗi Lớp học có nhiều Sinh viên<br>Mỗi Sinh viên thuộc về một Lớp học<br>Đây là quan hệ One-to-Many, được đảm bảo bằng khóa ngoại lop_hoc_id ở bảng sinh_vien</p>
 
     <h4>ERD (Mô tả)</h4>
-    <img src="./img/ex.png" style="width: 100%;" alt="">
+    <img src="../img/ex.png" style="width: 100%;" alt="">
 
     <h4> Script tạo Database + Bảng</h4>
     <div class="code-block">
@@ -1189,7 +1190,7 @@
 
                     <h3>4.2. Lỗi Infinite Recursion (JSON lồng vô hạn)</h3>
                     <p>Khi trả trực tiếp Entity có quan hệ vòng, JSON sẽ bị lặp vô hạn:</p>
-                    <img src="./img/đệ quy vô hạn trong JSON.png"  style="width: 100%;">
+                    <img src="../img/đệ quy vô hạn trong JSON.png"  style="width: 100%;">
 
                     <h3>4.3. Thiết kế DTO đúng</h3>
                     <h4>EmployeeDTO</h4>
@@ -1423,7 +1424,7 @@ departmentDTO.setEmployees(list);</pre>
 </div>
 
                     <h3>4.7. Các cách xử lý Infinite Recursion</h3>
-                    <img src="./img/JSON annotation overview for objects.png" style="width: 100%;" alt="">
+                    <img src="../img/JSON annotation overview for objects.png" style="width: 100%;" alt="">
                     <div class="table-container">
                         <table>
                             <thead><tr><th>Phương pháp</th><th>Ưu/Nhược điểm</th><th>Phù hợp dự án</th></tr></thead>
@@ -1483,7 +1484,7 @@ departmentDTO.setEmployees(list);</pre>
     </div>
 
     <h3>5.2. Luồng hoạt động</h3>
-   <img src="./img/validation flowchart.png" style="width: 100%;" alt="">
+   <img src="../img/validation flowchart.png" style="width: 100%;" alt="">
 
     <h3>5.3. Thêm dependency</h3>
     <p>Nếu dùng Spring Boot 3.x thì chỉ cần</p>
@@ -1835,7 +1836,7 @@ private String phone;</pre></div>
                         </ul>
                     </div>
 
-                                        <img style="width: 100%;" src="./img/NN (1).png" alt="">
+                                        <img style="width: 100%;" src="../img/NN (1).png" alt="">
 
 
                     <h3>4.2. Công thức Entity N-N (Many-to-Many)</h3>
@@ -1903,7 +1904,7 @@ private String phone;</pre></div>
     <p>Tạo hệ thống quản lý Sinh viên và Môn học.<br>Mỗi sinh viên có thể đăng ký nhiều môn học<br>Mỗi môn học có thể có nhiều sinh viên đăng ký<br>Đây là quan hệ Many-to-Many<br>Yêu cầu: SinhVien: id, maSV, hoTen, email; MonHoc: id, maMH, tenMH, soTinChi; Quan hệ N-N, sử dụng bảng trung gian dang_ky</p>
 
     <h4> 1. ERD (Mô tả)</h4>
-    <img src="./img/EX4.png" style="width: 100%;" alt="">
+    <img src="../img/EX4.png" style="width: 100%;" alt="">
 
     <h4> Script tạo Database + Bảng</h4>
     <div class="code-block">
@@ -2162,7 +2163,7 @@ dang_ky
                     <p><strong>Thay vì dùng @ManyToMany, chúng ta tạo Entity DangKy để quản lý quan hệ, và thiết lập hai quan hệ One-to-Many:</strong></p>
                 </div>
 
-               <img src="./img/nn-1n.png" style="width: 100%;" alt="">
+               <img src="../img/nn-1n.png" style="width: 100%;" alt="">
 
                 <div class="comparison-box">
                     <h4><i class="fas fa-lightbulb"></i> Ưu điểm của cách tiếp cận này:</h4>
