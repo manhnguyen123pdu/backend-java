@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRANSACTION MANAGEMENT &amp; ENTITY LIFECYCLE - SPRING BOOT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        .spring-tx-wrapper {
+            --primary-color: #1c2260;
+            --tx-color: #1565c0;
+            --lifecycle-color: #6a1b9a;
+            --text-color: #333;
+            --bg-light-blue: #eef2fb;
+            --bg-light-red: #fdf4f4;
+            --bg-light-green: #f1f9f1;
+            --bg-light-orange: #fff4e6;
+            --bg-light-purple: #f3e5f5;
+            --border-color: #d1d5db;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --danger-color: #dc3545;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        .spring-tx-wrapper * { box-sizing: border-box; margin: 0; padding: 0; }
+        .spring-tx-wrapper .container { max-width: 1300px; width: 100%; background-color: #F8F7FB; margin: auto; }
+
+        /* Header */
+        .spring-tx-wrapper .header { text-align: center; margin-bottom: 30px; padding: 20px; }
+        .spring-tx-wrapper .header h1 { font-size: 30px; color: var(--primary-color); font-weight: 900; letter-spacing: 1px; margin-bottom: 5px; line-height: 1.2; }
+        .spring-tx-wrapper .header h1 .tx-text { color: var(--tx-color); }
+        .spring-tx-wrapper .header h1 .lifecycle-text { color: var(--lifecycle-color); }
+        .spring-tx-wrapper .header p { font-size: 16px; color: #555; }
+
+        /* Section Titles */
+        .spring-tx-wrapper .section-title {
+            display: inline-block; background-color: #5c6bc0; color: white;
+            padding: 4px 12px; border-radius: 15px; font-size: 15px;
+            font-weight: bold; margin-bottom: 15px;
+        }
+
+        /* Cards */
+        .spring-tx-wrapper .card {
+            border-radius: 8px; padding: 20px; margin-bottom: 20px;
+            border: 1px solid var(--border-color); background: #fff;
+        }
+
+        /* Code Block */
+        .spring-tx-wrapper .code-block {
+            background-color: var(--code-bg); color: var(--code-text);
+            padding: 15px; border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px; overflow-x: auto; margin: 10px 0;
+            position: relative;
+        }
+        .spring-tx-wrapper .code-block pre { margin: 0; }
+        .spring-tx-wrapper .copy-btn {
+            position: absolute; top: 8px; right: 8px;
+            background: rgba(255,255,255,0.15); color: #ddd;
+            border: 1px solid #444; padding: 3px 10px;
+            border-radius: 4px; font-size: 11px; cursor: pointer;
+        }
+        .spring-tx-wrapper .copy-btn:hover { background: #6DB33F; color: #fff; }
+
+        /* Layouts */
+        .spring-tx-wrapper .flex-row { display: flex; gap: 20px; align-items: stretch; }
+        .spring-tx-wrapper .flex-col { flex: 1; }
+        .spring-tx-wrapper .two-cols { display: flex; gap: 20px; margin: 15px 0; }
+        .spring-tx-wrapper .two-cols > * { flex: 1; }
+
+        /* Section colors */
+        .spring-tx-wrapper .sec-tx { background: linear-gradient(135deg, #eef2fb 0%, #dde7fa 100%); border-color: #90caf9; }
+        .spring-tx-wrapper .sec-lifecycle { background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%); border-color: #ce93d8; }
+        .spring-tx-wrapper .sec-green { background-color: var(--bg-light-green); border-color: #c3e6cb; }
+        .spring-tx-wrapper .sec-orange { background-color: var(--bg-light-orange); border-color: #ffcc80; }
+
+        /* Tables */
+        .spring-tx-wrapper .main-table {
+            width: 100%; border-collapse: collapse; background: white; margin: 10px 0;
+        }
+        .spring-tx-wrapper .main-table th {
+            background-color: #f8f9fa; padding: 12px;
+            border: 1px solid var(--border-color); text-align: left;
+        }
+        .spring-tx-wrapper .main-table td {
+            padding: 12px; border: 1px solid var(--border-color); vertical-align: top;
+        }
+
+        /* Info boxes */
+        .spring-tx-wrapper .note-box {
+            background-color: #fff9e6; border: 1px solid #ffe082;
+            border-radius: 5px; padding: 15px; margin: 15px 0;
+            display: flex; gap: 15px; align-items: flex-start; font-size: 14px;
+        }
+        .spring-tx-wrapper .note-box i { color: #fbc02d; font-size: 22px; flex-shrink: 0; }
+        .spring-tx-wrapper .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tx-wrapper .warning-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tx-wrapper .tip-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tx-wrapper .danger-box { background: #ffebee; border-left: 4px solid #f44336; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tx-wrapper .tx-box { background: #e3f2fd; border-left: 4px solid var(--tx-color); padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tx-wrapper .lifecycle-box { background: #f3e5f5; border-left: 4px solid var(--lifecycle-color); padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+
+        /* Sidebar */
+        .spring-tx-wrapper .content-wrapper { display: flex; background: #F8F7FB; }
+        .spring-tx-wrapper .sidebar {
+            width: 260px; flex-shrink: 0; background: #1c2260;
+            padding: 20px 0; position: sticky; top: 0;
+            height: 100vh; overflow-y: auto;
+        }
+        .spring-tx-wrapper .nav-list { list-style: none; padding: 0 10px; }
+        .spring-tx-wrapper .nav-item { margin-bottom: 4px; }
+        .spring-tx-wrapper .nav-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 14px; color: #c5cbe8; text-decoration: none;
+            border-radius: 7px; font-size: 13px; transition: all 0.2s; line-height: 1.35;
+        }
+        .spring-tx-wrapper .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .spring-tx-wrapper .nav-link.active { background: rgba(109,179,63,0.25); color: #fff; border-left: 3px solid #6DB33F; }
+        .spring-tx-wrapper .nav-link i { width: 16px; text-align: center; flex-shrink: 0; }
+        .spring-tx-wrapper .nav-section {
+            color: #8b95c7; font-size: 11px; font-weight: bold;
+            text-transform: uppercase; padding: 12px 14px 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .spring-tx-wrapper .main-content {
+            flex: 1; padding: 30px; max-width: calc(100% - 260px);
+        }
+
+        /* Sections */
+        .spring-tx-wrapper .section { display: none; animation: fadeIn 0.3s; }
+        .spring-tx-wrapper .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .spring-tx-wrapper .section h2 {
+            color: var(--primary-color); font-size: 22px;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 3px solid #5c6bc0;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .spring-tx-wrapper .section h2 i { color: #6DB33F; }
+        .spring-tx-wrapper .section h3 {
+            color: #2a3366; font-size: 17px;
+            margin: 22px 0 12px; padding-left: 10px;
+            border-left: 4px solid #6DB33F;
+        }
+        .spring-tx-wrapper .section h4 { color: #333; font-size: 15px; margin: 15px 0 8px; }
+        .spring-tx-wrapper .section p { margin-bottom: 10px; font-size: 14.5px; }
+        .spring-tx-wrapper .section ul, .spring-tx-wrapper .section ol { margin: 8px 0 12px 25px; font-size: 14.5px; }
+        .spring-tx-wrapper .section li { margin-bottom: 5px; }
+        .spring-tx-wrapper code {
+            background: #eef2fb; color: #c7254e; padding: 2px 6px;
+            border-radius: 4px; font-family: 'Courier New', monospace;
+            font-size: 13px; border: 1px solid #dde4f0;
+        }
+
+        /* Comparison highlight */
+        .spring-tx-wrapper .compare-highlight {
+            display: flex; gap: 0; margin: 20px 0;
+            border-radius: 10px; overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+        .spring-tx-wrapper .compare-highlight > div { flex: 1; padding: 22px; }
+        .spring-tx-wrapper .compare-highlight .left {
+            background: linear-gradient(135deg, #eef2fb 0%, #dde7fa 100%);
+            border-right: 3px dashed #64b5f6;
+        }
+        .spring-tx-wrapper .compare-highlight .right {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+        }
+        .spring-tx-wrapper .compare-highlight h4 {
+            font-size: 16px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .spring-tx-wrapper .compare-highlight .left h4 { color: var(--tx-color); }
+        .spring-tx-wrapper .compare-highlight .right h4 { color: var(--lifecycle-color); }
+        .spring-tx-wrapper .compare-highlight ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+        .spring-tx-wrapper .compare-highlight li { margin-bottom: 7px; }
+
+        /* Feature tags */
+        .spring-tx-wrapper .feature-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .spring-tx-wrapper .feature-tag {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #eef2fb; border: 1px solid #c2d1f0;
+            padding: 4px 12px; border-radius: 15px;
+            font-size: 12.5px; font-family: 'Courier New', monospace;
+            color: #1c2260; font-weight: 600;
+        }
+        .spring-tx-wrapper .feature-tag.tx { background: #e3f2fd; border-color: #90caf9; color: var(--tx-color); }
+        .spring-tx-wrapper .feature-tag.lifecycle { background: #f3e5f5; border-color: #ce93d8; color: var(--lifecycle-color); }
+
+        /* Flow diagram */
+        .spring-tx-wrapper .flow-diagram {
+            display: flex; align-items: center; justify-content: center;
+            gap: 12px; padding: 20px 15px; background: #fff;
+            border-radius: 10px; border: 2px solid #e0e6f5;
+            margin: 15px 0; flex-wrap: wrap;
+        }
+        .spring-tx-wrapper .flow-node {
+            border-radius: 8px; padding: 10px 16px; text-align: center;
+            font-weight: 600; font-size: 13px; min-width: 120px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .spring-tx-wrapper .flow-node.blue { background: #e3f2fd; border: 2px solid #1976d2; color: #0d47a1; }
+        .spring-tx-wrapper .flow-node.purple { background: #f3e5f5; border: 2px solid #7b1fa2; color: #4a148c; }
+        .spring-tx-wrapper .flow-node.green { background: #e8f5e9; border: 2px solid #388e3c; color: #1b5e20; }
+        .spring-tx-wrapper .flow-node.orange { background: #fff3e0; border: 2px solid #f57c00; color: #e65100; }
+        .spring-tx-wrapper .flow-node.red { background: #ffebee; border: 2px solid #c62828; color: #b71c1c; }
+        .spring-tx-wrapper .flow-node.gray { background: #f5f5f5; border: 2px solid #9e9e9e; color: #424242; }
+        .spring-tx-wrapper .flow-arrow { font-size: 20px; color: #666; font-weight: bold; }
+
+        /* State diagram */
+        .spring-tx-wrapper .state-diagram {
+            display: flex; flex-direction: column; gap: 20px;
+            padding: 25px; background: #fff; border-radius: 10px;
+            border: 2px solid #e0e6f5; margin: 15px 0;
+        }
+        .spring-tx-wrapper .state-row {
+            display: flex; align-items: center; justify-content: center;
+            gap: 15px; flex-wrap: wrap;
+        }
+        .spring-tx-wrapper .state-node {
+            padding: 12px 20px; border-radius: 8px; text-align: center;
+            font-weight: 600; font-size: 13.5px; min-width: 130px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .spring-tx-wrapper .state-node.new { background: #e3f2fd; border: 2px solid #1976d2; color: #0d47a1; }
+        .spring-tx-wrapper .state-node.managed { background: #e8f5e9; border: 2px solid #388e3c; color: #1b5e20; }
+        .spring-tx-wrapper .state-node.detached { background: #fff3e0; border: 2px solid #f57c00; color: #e65100; }
+        .spring-tx-wrapper .state-node.removed { background: #ffebee; border: 2px solid #c62828; color: #b71c1c; }
+        .spring-tx-wrapper .state-label {
+            font-size: 11.5px; color: #555; font-weight: normal;
+            display: block; margin-top: 3px;
+        }
+        .spring-tx-wrapper .state-arrow {
+            display: flex; flex-direction: column; align-items: center;
+            font-size: 11px; color: #666; gap: 2px;
+        }
+        .spring-tx-wrapper .state-arrow .arrow-line {
+            font-size: 18px; color: #666;
+        }
+        .spring-tx-wrapper .state-arrow .arrow-label {
+            font-family: 'Courier New', monospace; font-weight: bold;
+            color: var(--lifecycle-color); font-size: 11px;
+            background: #f3e5f5; padding: 1px 6px; border-radius: 3px;
+        }
+
+        /* QA items */
+        .spring-tx-wrapper .qa-item {
+            background: #fff; border-radius: 8px; padding: 15px 18px;
+            margin-bottom: 12px; border-left: 4px solid #5c6bc0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .spring-tx-wrapper .qa-item .q {
+            font-weight: 700; color: var(--primary-color); margin-bottom: 8px; font-size: 14.5px;
+        }
+        .spring-tx-wrapper .qa-item .a { font-size: 14px; color: #444; }
+
+        /* Badge */
+        .spring-tx-wrapper .badge {
+            display: inline-block; padding: 2px 10px; border-radius: 10px;
+            font-size: 11.5px; font-weight: 700; font-family: 'Courier New', monospace;
+        }
+        .spring-tx-wrapper .badge.req { background: #e3f2fd; color: #0d47a1; }
+        .spring-tx-wrapper .badge.sup { background: #e8f5e9; color: #1b5e20; }
+        .spring-tx-wrapper .badge.mand { background: #fff3e0; color: #e65100; }
+
+        @media (max-width: 900px) {
+            .spring-tx-wrapper .content-wrapper { flex-direction: column; }
+            .spring-tx-wrapper .sidebar { width: 100%; height: auto; position: relative; padding: 10px 0; }
+            .spring-tx-wrapper .nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+            .spring-tx-wrapper .nav-section { display: none; }
+            .spring-tx-wrapper .main-content { max-width: 100%; padding: 20px 15px; }
+            .spring-tx-wrapper .two-cols { flex-direction: column; }
+            .spring-tx-wrapper .flex-row { flex-direction: column; }
+            .spring-tx-wrapper .compare-highlight { flex-direction: column; }
+            .spring-tx-wrapper .compare-highlight .left { border-right: none; border-bottom: 3px dashed #64b5f6; }
+            .spring-tx-wrapper .flow-diagram { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spring-tx-wrapper">
+        <div class="container">
+           
+
+            <div class="content-wrapper">
+                <nav class="sidebar">
+                    <div class="nav-section">TRANSACTION</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan1" class="nav-link active">
+                                <i class="fas fa-info-circle"></i> TỔNG QUAN TRANSACTION
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan2" class="nav-link">
+                                <i class="fas fa-cogs"></i> @TRANSACTIONAL CHI TIẾT
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan3" class="nav-link">
+                                <i class="fas fa-shield-alt"></i> PROPAGATION &amp; ISOLATION
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan4" class="nav-link">
+                                <i class="fas fa-exclamation-triangle"></i> LỖI THƯỜNG GẶP
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="nav-section">ENTITY LIFECYCLE</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan5" class="nav-link">
+                                <i class="fas fa-sync-alt"></i> 4 TRẠNG THÁI ENTITY
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan6" class="nav-link">
+                                <i class="fas fa-memory"></i> ENTITYMANAGER &amp; CONTEXT
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan7" class="nav-link">
+                                <i class="fas fa-bell"></i> LIFECYCLE CALLBACKS
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan8" class="nav-link">
+                                <i class="fas fa-graduation-cap"></i> THỰC HÀNH &amp; BÀI TẬP
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <main class="main-content">
+ <header class="header">
+                <h1>
+                    <i class="fas fa-database" style="color:#6DB33F;"></i>
+                    <span class="tx-text">TRANSACTION MANAGEMENT</span><br>
+                    &amp; <span class="lifecycle-text">ENTITY LIFECYCLE</span>
+                </h1>
+            </header>
+                    <!-- =====================================================
+                         PHẦN 1: TỔNG QUAN TRANSACTION
+                         ===================================================== -->
+                    <section id="phan1" class="section active">
+                        <h2><i class="fas fa-info-circle"></i> TỔNG QUAN TRANSACTION</h2>
+
+                        <div id="phan1-1">
+                            <h3>1.1. TRANSACTION LÀ GÌ?</h3>
+                            <p><strong>Transaction (Giao dịch)</strong> là một đơn vị công việc (unit of work) bao gồm nhiều thao tác trên cơ sở dữ liệu. Các thao tác này phải được thực hiện <strong>như một khối</strong> — hoặc <strong>thành công toàn bộ</strong>, hoặc <strong>thất bại toàn bộ</strong>.</p>
+
+                            <p>Ví dụ kinh điển: <strong>Chuyển tiền ngân hàng</strong>.</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-text">Chuyển 1.000.000đ từ A sang B:
+  1. Trừ 1.000.000đ từ tài khoản A
+  2. Cộng 1.000.000đ vào tài khoản B
+
+Nếu bước 1 thành công nhưng bước 2 thất bại:
+  → A mất tiền, B không nhận được → DỮ LIỆU SAI!
+
+Transaction đảm bảo: nếu bước 2 fail → bước 1 bị ROLLBACK</code></pre>
+                            </div>
+
+                            <div class="tx-box">
+                                <p><strong>ĐỊNH NGHĨA:</strong> Transaction đảm bảo tính <strong>nguyên tử (Atomicity)</strong> — một chuỗi thao tác được coi như <strong>một thao tác duy nhất</strong>. Nếu bất kỳ bước nào fail, toàn bộ sẽ bị hủy.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-2">
+                            <h3>1.2. TÍNH CHẤT ACID</h3>
+                            <p>Transaction trong cơ sở dữ liệu quan hệ tuân theo 4 tính chất <strong>ACID</strong>:</p>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:20%;">Tính chất</th>
+                                        <th style="width:30%;">Tên đầy đủ</th>
+                                        <th style="width:50%;">Ý nghĩa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>A</strong></td>
+                                        <td>Atomicity (Nguyên tử)</td>
+                                        <td>Tất cả hoặc không có gì. Transaction fail → rollback toàn bộ.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>C</strong></td>
+                                        <td>Consistency (Nhất quán)</td>
+                                        <td>Dữ liệu luôn ở trạng thái hợp lệ trước và sau transaction.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>I</strong></td>
+                                        <td>Isolation (Cô lập)</td>
+                                        <td>Các transaction chạy song song không ảnh hưởng lẫn nhau.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>D</strong></td>
+                                        <td>Durability (Bền vững)</td>
+                                        <td>Khi transaction commit, dữ liệu được lưu vĩnh viễn, kể cả khi mất điện.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan1-3">
+                            <h3>1.3. TRANSACTION TRONG SPRING BOOT</h3>
+                            <p>Spring Boot hỗ trợ transaction thông qua annotation <code>@Transactional</code> — đây là <strong>declarative transaction management</strong>. Bạn chỉ cần đánh dấu phương thức, Spring sẽ tự lo việc mở/commit/rollback.</p>
+
+                            <div class="compare-highlight">
+                                <div class="left">
+                                    <h4><i class="fas fa-code"></i> PROGRAMMATIC (Thủ công)</h4>
+                                    <ul>
+                                        <li>Phải tự gọi <code>entityManager.getTransaction().begin()</code>.</li>
+                                        <li>Phải tự <code>commit()</code> và <code>rollback()</code>.</li>
+                                        <li>Code dài, dễ quên, trùng lặp.</li>
+                                        <li>Chỉ dùng khi cần kiểm soát đặc biệt.</li>
+                                    </ul>
+                                </div>
+                                <div class="right">
+                                    <h4><i class="fas fa-magic"></i> DECLARATIVE (Annotation)</h4>
+                                    <ul>
+                                        <li>Chỉ cần đánh dấu <code>@Transactional</code>.</li>
+                                        <li>Spring tự động mở/commit/rollback.</li>
+                                        <li>Code gọn, không lặp.</li>
+                                        <li><strong>Khuyến nghị</strong> cho 99% trường hợp.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan1-4">
+                            <h3>1.4. @TRANSACTIONAL HOẠT ĐỘNG NHƯ THẾ NÀO?</h3>
+                            <p><code>@Transactional</code> hoạt động thông qua <strong>AOP Proxy</strong>. Khi Spring khởi động, nó tạo một <strong>proxy</strong> bao quanh bean có annotation.</p>
+
+                            <div class="flow-diagram">
+                                <div class="flow-node blue">Client gọi Service</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node purple">Transaction Proxy</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node orange">BEGIN Transaction</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node green">Service Method</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node purple">COMMIT / ROLLBACK</div>
+                            </div>
+
+                            <div class="tx-box">
+                                <p><strong>CƠ CHẾ:</strong></p>
+                                <ol style="margin: 8px 0 0 20px;">
+                                    <li>Client gọi <code>productService.create()</code>.</li>
+                                    <li>Thực chất là gọi <strong>proxy</strong> — proxy này bao bọc Service thật.</li>
+                                    <li>Proxy mở transaction (BEGIN).</li>
+                                    <li>Proxy gọi method thật của Service.</li>
+                                    <li>Nếu method trả về bình thường → proxy <strong>COMMIT</strong>.</li>
+                                    <li>Nếu method ném RuntimeException → proxy <strong>ROLLBACK</strong>.</li>
+                                </ol>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>QUAN TRỌNG:</strong> Vì dùng proxy, nên khi gọi phương thức <strong>trong cùng một class</strong> (self-invocation), proxy <strong>không được kích hoạt</strong> → transaction không có tác dụng. Đây là lỗi cực kỳ phổ biến. Sẽ phân tích kỹ ở phần 4.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 2: @TRANSACTIONAL CHI TIẾT
+                         ===================================================== -->
+                    <section id="phan2" class="section">
+                        <h2><i class="fas fa-cogs"></i> @TRANSACTIONAL CHI TIẾT</h2>
+
+                        <div id="phan2-1">
+                            <h3>2.1. ĐẶT @TRANSACTIONAL Ở ĐÂU?</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Vị trí</th>
+                                        <th>Hiệu lực</th>
+                                        <th>Khuyến nghị</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Trên class</strong></td>
+                                        <td>Áp dụng cho mọi public method của class</td>
+                                        <td>Dùng khi tất cả method đều cần transaction</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Trên method</strong></td>
+                                        <td>Chỉ áp dụng cho method đó</td>
+                                        <td><strong>Khuyến nghị</strong> — rõ ràng, kiểm soát tốt</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Trên interface</strong></td>
+                                        <td>Có thể hoạt động, nhưng phụ thuộc proxy type</td>
+                                        <td><strong>KHÔNG NÊN</strong> — dễ gây lỗi</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Đặt trên class
+@Service
+@Transactional
+public class ProductService {
+    public void create(...) { }
+    public void update(...) { }
+    public Product getById(...) { }
+    // Tất cả đều có transaction
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Đặt trên method (khuyến nghị)
+@Service
+public class ProductService {
+
+    @Transactional
+    public void create(...) { }
+
+    @Transactional(readOnly = true)
+    public Product getById(...) { }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan2-2">
+                            <h3>2.2. CÁC THUỘC TÍNH CỦA @TRANSACTIONAL</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:25%;">Thuộc tính</th>
+                                        <th style="width:25%;">Giá trị mặc định</th>
+                                        <th style="width:50%;">Ý nghĩa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>readOnly</code></td>
+                                        <td><code>false</code></td>
+                                        <td>Nếu <code>true</code> → tối ưu cho chỉ đọc (không dirty checking, không flush).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>propagation</code></td>
+                                        <td><code>REQUIRED</code></td>
+                                        <td>Cách xử lý khi có transaction đang chạy.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>isolation</code></td>
+                                        <td><code>DEFAULT</code></td>
+                                        <td>Mức cô lập giữa các transaction song song.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>timeout</code></td>
+                                        <td><code>-1</code> (không giới hạn)</td>
+                                        <td>Timeout tính bằng giây. Quá thời gian → rollback.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>rollbackFor</code></td>
+                                        <td>Không có</td>
+                                        <td>Exception nào sẽ kích hoạt rollback (mặc định: RuntimeException).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>noRollbackFor</code></td>
+                                        <td>Không có</td>
+                                        <td>Exception nào sẽ KHÔNG rollback dù là RuntimeException.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan2-3">
+                            <h3>2.3. QUY TẮC ROLLBACK</h3>
+
+                            <div class="danger-box">
+                                <p><strong>QUY TẮC MẶC ĐỊNH:</strong> Spring chỉ rollback khi gặp <strong>RuntimeException</strong> (unchecked exception). Với <strong>checked exception</strong> (như <code>IOException</code>, <code>SQLException</code>) thì vẫn <strong>COMMIT</strong>!</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void createProduct(Product product) throws IOException {
+
+    productRepository.save(product);      // Lưu DB
+
+    if (someCondition) {
+        throw new IOException("File error");  // Checked exception
+    }
+    // → Transaction COMMIT dù có exception!
+    // → Product vẫn được lưu vào DB
+}</code></pre>
+                            </div>
+
+                            <h4>Cách xử lý:</h4>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Cách 1: rollbackFor
+@Transactional(rollbackFor = Exception.class)
+public void createProduct(Product product)
+        throws IOException {
+    // ...
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Cách 2: Ném RuntimeException
+@Transactional
+public void createProduct(Product product) {
+    try {
+        // logic
+    } catch (IOException e) {
+        throw new RuntimeException("Save failed", e);
+    }
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="tx-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Trong hầu hết trường hợp, dùng <code>@Transactional(rollbackFor = Exception.class)</code> để rollback với mọi loại exception. An toàn hơn và ít bất ngờ hơn.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan2-4">
+                            <h3>2.4. readOnly = true</h3>
+                            <p>Đánh dấu transaction chỉ đọc — tối ưu hóa cho các thao tác SELECT.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+public class ProductService {
+
+    @Transactional(readOnly = true)
+    public List&lt;Product&gt; getAll() {
+        return productRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Product getById(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product"));
+    }
+
+    @Transactional  // readOnly = false (mặc định)
+    public Product create(ProductRequest request) {
+        // ...
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>LỢI ÍCH CỦA readOnly = true:</strong></p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li><strong>Hiệu năng:</strong> Hibernate bỏ qua dirty checking → không chạy câu lệnh UPDATE dư thừa.</li>
+                                    <li><strong>Tiết kiệm bộ nhớ:</strong> Không lưu snapshot của Entity để so sánh.</li>
+                                    <li><strong>An toàn:</strong> Không cho phép ghi nhầm dữ liệu.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="phan2-5">
+                            <h3>2.5. timeout</h3>
+                            <p>Đặt giới hạn thời gian cho transaction — tránh query chậm làm treo hệ thống.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(timeout = 30)  // 30 giây
+public List&lt;Product&gt; searchComplex(String keyword) {
+    return productRepository.findComplexQuery(keyword);
+}
+// Nếu chạy quá 30s → TransactionException → ROLLBACK</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>LƯU Ý:</strong> <code>timeout</code> là <strong>best effort</strong> — không phải lúc nào cũng chính xác tuyệt đối. Với một số driver database, giá trị này có thể bị bỏ qua.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 3: PROPAGATION & ISOLATION
+                         ===================================================== -->
+                    <section id="phan3" class="section">
+                        <h2><i class="fas fa-shield-alt"></i> PROPAGATION &amp; ISOLATION</h2>
+
+                        <div id="phan3-1">
+                            <h3>3.1. PROPAGATION LÀ GÌ?</h3>
+                            <p><strong>Propagation</strong> quyết định cách xử lý transaction khi một phương thức có <code>@Transactional</code> được gọi từ một phương thức cũng có transaction.</p>
+
+                            <p>Ví dụ:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+public class OrderService {
+
+    @Transactional
+    public void createOrder(OrderRequest request) {
+        // Đang trong transaction A
+        orderRepository.save(order);
+
+        // Gọi phương thức khác cũng có @Transactional
+        paymentService.processPayment(order);
+        // → Propagation quyết định:
+        //   - Dùng chung transaction A?
+        //   - Tạo transaction B mới?
+        //   - Không cần transaction?
+    }
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan3-2">
+                            <h3>3.2. CÁC LOẠI PROPAGATION</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:25%;">Propagation</th>
+                                        <th style="width:35%;">Hành vi</th>
+                                        <th style="width:40%;">Dùng khi nào</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>REQUIRED</strong> <span class="badge req">mặc định</span></td>
+                                        <td>Có transaction → dùng chung. Không có → tạo mới.</td>
+                                        <td>Hầu hết trường hợp</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>REQUIRES_NEW</strong></td>
+                                        <td>Luôn tạo transaction mới. Transaction cũ bị <strong>suspend</strong> (tạm dừng).</td>
+                                        <td>Khi cần ghi log/audit kể cả khi transaction chính rollback</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>SUPPORTS</strong></td>
+                                        <td>Có transaction → dùng chung. Không có → chạy không transaction.</td>
+                                        <td>Phương thức có thể chạy độc lập</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>NOT_SUPPORTED</strong></td>
+                                        <td>Không dùng transaction. Nếu có → suspend.</td>
+                                        <td>Thao tác không cần transaction</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>MANDATORY</strong></td>
+                                        <td>Bắt buộc có transaction. Nếu không → ném exception.</td>
+                                        <td>Phương thức con bắt buộc phải gọi từ transaction</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>NEVER</strong></td>
+                                        <td>Không được có transaction. Nếu có → ném exception.</td>
+                                        <td>Method chắc chắn không được gọi trong transaction</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>NESTED</strong></td>
+                                        <td>Tạo savepoint trong transaction hiện tại. Rollback chỉ về savepoint.</td>
+                                        <td>Khi cần rollback một phần</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan3-3">
+                            <h3>3.3. VÍ DỤ THỰC TẾ PROPAGATION</h3>
+
+                            <h4>REQUIRES_NEW — Ghi log kể cả khi rollback</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+public class OrderService {
+
+    @Transactional
+    public void createOrder(OrderRequest request) {
+        try {
+            orderRepository.save(order);
+            processPayment(order);  // Có thể ném exception
+        } catch (Exception e) {
+            // Rollback order + ghi log lỗi
+            auditService.logFailure(order, e);
+            throw e;  // Rollback toàn bộ
+        }
+    }
+}
+
+@Service
+public class AuditService {
+
+    // REQUIRES_NEW → transaction riêng
+    // Dù OrderService rollback, log vẫn được giữ
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void logFailure(Order order, Exception e) {
+        AuditLog log = new AuditLog();
+        log.setOrderId(order.getId());
+        log.setError(e.getMessage());
+        auditLogRepository.save(log);
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tx-box">
+                                <p><strong>KẾT QUẢ:</strong> Khi <code>createOrder</code> rollback (do <code>throw e</code>), transaction của <code>logFailure</code> <strong>vẫn được commit</strong>. Đây chính là ứng dụng phổ biến nhất của <code>REQUIRES_NEW</code>.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan3-4">
+                            <h3>3.4. ISOLATION LEVEL</h3>
+                            <p><strong>Isolation</strong> quyết định mức độ cô lập giữa các transaction chạy song song — giải quyết các vấn đề về concurrent access.</p>
+
+                            <h4>Các vấn đề khi chạy song song</h4>
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:25%;">Vấn đề</th>
+                                        <th style="width:75%;">Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Dirty Read</strong></td>
+                                        <td>Transaction A đọc dữ liệu chưa commit của B. Nếu B rollback → A đọc dữ liệu sai.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Non-repeatable Read</strong></td>
+                                        <td>A đọc cùng một dòng 2 lần, giữa 2 lần đó B đã update → A thấy giá trị khác nhau.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Phantom Read</strong></td>
+                                        <td>A query cùng một điều kiện 2 lần, giữa 2 lần B insert thêm dòng mới → A thấy kết quả khác.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <h4>Các Isolation Level</h4>
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Isolation</th>
+                                        <th>Dirty Read</th>
+                                        <th>Non-repeatable</th>
+                                        <th>Phantom</th>
+                                        <th>Hiệu năng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>READ_UNCOMMITTED</strong></td>
+                                        <td>Có thể</td>
+                                        <td>Có thể</td>
+                                        <td>Có thể</td>
+                                        <td>Nhanh nhất</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>READ_COMMITTED</strong></td>
+                                        <td>Không</td>
+                                        <td>Có thể</td>
+                                        <td>Có thể</td>
+                                        <td>Nhanh</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>REPEATABLE_READ</strong></td>
+                                        <td>Không</td>
+                                        <td>Không</td>
+                                        <td>Có thể</td>
+                                        <td>Trung bình</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>SERIALIZABLE</strong></td>
+                                        <td>Không</td>
+                                        <td>Không</td>
+                                        <td>Không</td>
+                                        <td>Chậm nhất</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="warning-box">
+                                <p><strong>LƯU Ý:</strong> Đa số database (MySQL, PostgreSQL) mặc định dùng <code>READ_COMMITTED</code> (PostgreSQL) hoặc <code>REPEATABLE_READ</code> (MySQL InnoDB). Với hầu hết ứng dụng, <strong>không cần đổi isolation level</strong>.</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(isolation = Isolation.SERIALIZABLE)
+public void transferMoney(Long fromId, Long toId, BigDecimal amount) {
+    // Đảm bảo cô lập hoàn toàn — chậm nhưng an toàn
+}</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 4: LỖI THƯỜNG GẶP
+                         ===================================================== -->
+                    <section id="phan4" class="section">
+                        <h2><i class="fas fa-exclamation-triangle"></i> LỖI THƯỜNG GẶP VỚI @TRANSACTIONAL</h2>
+
+                        <div id="phan4-1">
+                            <h3>4.1. LỖI 1 — SELF-INVOCATION (Gọi trong cùng class)</h3>
+
+                            <div class="danger-box">
+                                <p><strong>LỖI PHỔ BIẾN NHẤT:</strong> Gọi phương thức <code>@Transactional</code> từ <strong>cùng một class</strong> → transaction <strong>KHÔNG hoạt động</strong>.</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+public class OrderService {
+
+    public void createOrder(OrderRequest request) {
+        // Không có @Transactional
+
+        // Gọi method trong CÙNG CLASS
+        this.saveOrder(order);
+        // → @Transactional trên saveOrder KHÔNG có tác dụng!
+        // → Proxy không can thiệp được vì đây là gọi nội bộ
+    }
+
+    @Transactional
+    public void saveOrder(Order order) {
+        orderRepository.save(order);
+    }
+}</code></pre>
+                            </div>
+
+                            <p><strong>Tại sao?</strong> Vì <code>@Transactional</code> hoạt động qua proxy. Khi gọi <code>this.saveOrder()</code>, không đi qua proxy → không có transaction.</p>
+
+                            <h4>Cách khắc phục</h4>
+
+                            <div class="two-cols">
+                                <div class="card sec-green">
+                                    <span class="section-title" style="background-color:#66bb6a;">GIẢI PHÁP 1: Tách class</span>
+                                    <div class="code-block" style="margin:0;">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class OrderService {
+    private final OrderInternalService internalService;
+
+    public void createOrder(OrderRequest req) {
+        internalService.saveOrder(order);  // ✓ Qua proxy
+    }
+}</code></pre>
+                                    </div>
+                                </div>
+
+                                <div class="card sec-green">
+                                    <span class="section-title" style="background-color:#66bb6a;">GIẢI PHÁP 2: Đặt @Transactional ở method ngoài</span>
+                                    <div class="code-block" style="margin:0;">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-java">@Service
+public class OrderService {
+
+    @Transactional  // ← Đặt ở đây
+    public void createOrder(OrderRequest req) {
+        saveOrder(order);  // Nội bộ OK vì đã có transaction
+    }
+
+    public void saveOrder(Order order) {
+        orderRepository.save(order);
+    }
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan4-2">
+                            <h3>4.2. LỖI 2 — METHOD KHÔNG PUBLIC</h3>
+
+                            <div class="warning-box">
+                                <p><strong>LƯU Ý:</strong> <code>@Transactional</code> chỉ có tác dụng với <strong>public method</strong>. Private, protected, package-private đều bị bỏ qua.</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+public class ProductService {
+
+    @Transactional
+    private void doSomething() {
+        // ❌ KHÔNG CÓ TRANSACTION
+    }
+
+    @Transactional
+    protected void doOther() {
+        // ❌ KHÔNG CÓ TRANSACTION
+    }
+
+    @Transactional
+    void doPackage() {
+        // ❌ KHÔNG CÓ TRANSACTION (package-private)
+    }
+
+    @Transactional
+    public void doCorrect() {
+        // ✓ CÓ TRANSACTION
+    }
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan4-3">
+                            <h3>4.3. LỖI 3 — EXCEPTION BỊ NUỐT</h3>
+
+                            <div class="danger-box">
+                                <p><strong>QUY TẮC:</strong> Nếu try-catch exception <strong>mà không rethrow</strong>, Spring không biết có lỗi → vẫn <strong>COMMIT</strong> transaction.</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void createProduct(Product product) {
+    try {
+        productRepository.save(product);
+        validateSomething();  // Ném exception
+    } catch (Exception e) {
+        log.error("Error: ", e);
+        // ❌ Không rethrow → transaction COMMIT!
+        // → Product vẫn được lưu dù có lỗi
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Cách khắc phục</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void createProduct(Product product) {
+    try {
+        productRepository.save(product);
+        validateSomething();
+    } catch (Exception e) {
+        log.error("Error: ", e);
+        // ✓ Phải rethrow để Spring rollback
+        throw e;
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>HOẶC:</strong> Đánh dấu rollback thủ công bằng <code>TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()</code>. Nhưng cách rethrow là đơn giản và rõ ràng hơn.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-4">
+                            <h3>4.4. LỖI 4 — CHECKED EXCEPTION</h3>
+
+                            <div class="danger-box">
+                                <p><strong>MẶC ĐỊNH:</strong> Spring chỉ rollback với <strong>RuntimeException</strong>. Checked exception (như <code>IOException</code>, <code>SQLException</code>, custom exception kế thừa <code>Exception</code>) → vẫn <strong>COMMIT</strong>!</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Custom checked exception
+public class ProductValidationException extends Exception {
+    // Kế thừa Exception → checked
+}
+
+@Transactional
+public void createProduct(Product p) throws ProductValidationException {
+
+    productRepository.save(p);
+
+    if (invalid) {
+        throw new ProductValidationException("Invalid");
+        // ❌ Transaction vẫn COMMIT dù exception!
+        // → Product được lưu sai
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Cách khắc phục</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Cách 1: Kế thừa RuntimeException
+public class ProductValidationException extends RuntimeException {
+    // ✓ Được rollback tự động
+}
+
+// Cách 2: rollbackFor
+@Transactional(rollbackFor = ProductValidationException.class)
+public void createProduct(Product p) throws ProductValidationException {
+    // ...
+}
+
+// Cách 3: rollbackFor = Exception.class (rộng nhất)
+@Transactional(rollbackFor = Exception.class)
+public void createProduct(Product p) throws ProductValidationException {
+    // ✓ Rollback với mọi exception
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan4-5">
+                            <h3>4.5. LỖI 5 — GỌI QUÁ NHIỀU TRANSACTION LỒNG NHAU</h3>
+
+                            <div class="warning-box">
+                                <p>Mặc dù <code>REQUIRED</code> (mặc định) dùng chung transaction — không tạo transaction mới. Nhưng nếu lạm dụng <code>REQUIRES_NEW</code>, có thể gây <strong>deadlock</strong> hoặc <strong>connection pool cạn</strong>.</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// ❌ Không nên: tạo quá nhiều transaction riêng lẻ
+@Transactional(propagation = REQUIRES_NEW)
+public void saveA() { }
+
+@Transactional(propagation = REQUIRES_NEW)
+public void saveB() { }
+
+@Transactional(propagation = REQUIRES_NEW)
+public void saveC() { }
+
+// Khi gọi liên tiếp trong vòng lặp:
+for (Item item : items) {
+    saveA(item);  // Transaction 1
+    saveB(item);  // Transaction 2
+    saveC(item);  // Transaction 3
+    // 1000 items → 3000 transactions → cực chậm!
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Chỉ dùng <code>REQUIRES_NEW</code> khi <strong>thực sự cần</strong> (ví dụ: ghi audit log). Các trường hợp khác dùng <code>REQUIRED</code> — Spring sẽ tự gom vào 1 transaction.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-6">
+                            <h3>4.6. LỖI 6 — TRANSACTION KÉO DÀI QUÁ LÂU</h3>
+
+                            <div class="danger-box">
+                                <p><strong>NGUY HIỂM:</strong> Transaction giữ <strong>database lock</strong>. Nếu kéo dài (do gọi API ngoài, xử lý file, sleep...), sẽ block các transaction khác → giảm hiệu năng nghiêm trọng, thậm chí deadlock.</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// ❌ SAI: Transaction quá dài
+@Transactional
+public void processOrder(Order order) {
+    orderRepository.save(order);
+
+    // Gọi API bên ngoài (mất 2-5s)
+    paymentGateway.charge(order);
+
+    // Gửi email (mất 1-3s)
+    emailService.sendConfirmation(order);
+
+    // Ghi log file (chậm)
+    auditService.writeToFile(order);
+
+    // Transaction giữ lock suốt 5-10s → chậm!
+}</code></pre>
+                            </div>
+
+                            <h4>Cách khắc phục — Tách transaction</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">public void processOrder(Order order) {
+
+    // Transaction 1: chỉ lưu DB (nhanh)
+    orderService.saveOrder(order);
+
+    // Ngoài transaction: gọi API, gửi mail
+    paymentGateway.charge(order);
+    emailService.sendConfirmation(order);
+    auditService.writeToFile(order);
+}
+
+@Transactional
+public void saveOrder(Order order) {
+    orderRepository.save(order);
+    // Chỉ chiếm lock vài ms
+}</code></pre>
+                            </div>
+
+                            <div class="tx-box">
+                                <p><strong>NGUYÊN TẮC:</strong> Transaction chỉ nên bao gồm <strong>các thao tác DB</strong>. Các thao tác chậm (gọi API ngoài, IO, email, message queue) nên đưa ra ngoài transaction.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 5: 4 TRẠNG THÁI ENTITY
+                         ===================================================== -->
+                    <section id="phan5" class="section">
+                        <h2><i class="fas fa-sync-alt" style="color:var(--lifecycle-color);"></i> 4 TRẠNG THÁI ENTITY</h2>
+
+                        <div id="phan5-1">
+                            <h3>5.1. ENTITY LIFECYCLE LÀ GÌ?</h3>
+                            <p>Trong JPA/Hibernate, một Entity <strong>không phải lúc nào cũng "ở trong database"</strong>. Nó trải qua các <strong>trạng thái</strong> khác nhau trong suốt vòng đời, và hành vi của nó phụ thuộc vào trạng thái hiện tại.</p>
+
+                            <div class="lifecycle-box">
+                                <p><strong>VÍ DỤ:</strong> Khi bạn tạo <code>new Product()</code>, đối tượng này <strong>chưa được quản lý</strong> bởi Hibernate. Nếu bạn gọi <code>productRepository.save()</code>, nó mới <strong>chuyển sang trạng thái Managed</strong> và Hibernate bắt đầu theo dõi nó.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan5-2">
+                            <h3>5.2. 4 TRẠNG THÁI CƠ BẢN</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:22%;">Trạng thái</th>
+                                        <th style="width:22%;">Tên khác</th>
+                                        <th style="width:56%;">Đặc điểm</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>New</strong></td>
+                                        <td>Transient</td>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Vừa tạo bằng <code>new</code>.</li>
+                                                <li>Chưa có ID, chưa được Hibernate quản lý.</li>
+                                                <li>Chưa có trong database.</li>
+                                                <li>Thay đổi không được theo dõi.</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Managed</strong></td>
+                                        <td>Persistent</td>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Đang được Hibernate quản lý trong Persistence Context.</li>
+                                                <li>Có ID (sau khi save).</li>
+                                                <li>Đã có trong database (hoặc sẽ có khi flush).</li>
+                                                <li><strong>Thay đổi được tự động phát hiện</strong> (dirty checking).</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Detached</strong></td>
+                                        <td>—</td>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Đã từng Managed, nhưng Session đã đóng.</li>
+                                                <li>Có ID nhưng không còn được theo dõi.</li>
+                                                <li>Thay đổi KHÔNG được tự động lưu.</li>
+                                                <li>Muốn lưu thay đổi → phải gọi <code>merge()</code>.</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Removed</strong></td>
+                                        <td>Deleted</td>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Đã được đánh dấu xóa bằng <code>remove()</code>.</li>
+                                                <li>Sẽ bị xóa khỏi database khi flush.</li>
+                                                <li>Trong khoảng thời gian chờ flush, có thể "cứu" bằng <code>persist()</code>.</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan5-3">
+                            <h3>5.3. SƠ ĐỒ CHUYỂN TRẠNG THÁI</h3>
+
+                            <div class="state-diagram">
+                                <div class="state-row">
+                                    <div class="state-node new">
+                                        NEW<br><span class="state-label">(Transient)</span>
+                                    </div>
+                                    <div class="state-arrow">
+                                        <span class="arrow-label">persist() / save()</span>
+                                        <span class="arrow-line">→</span>
+                                    </div>
+                                    <div class="state-node managed">
+                                        MANAGED<br><span class="state-label">(Persistent)</span>
+                                    </div>
+                                    <div class="state-arrow">
+                                        <span class="arrow-label">detach() / close()</span>
+                                        <span class="arrow-line">→</span>
+                                    </div>
+                                    <div class="state-node detached">
+                                        DETACHED<br><span class="state-label">(Offline)</span>
+                                    </div>
+                                </div>
+
+                                <div class="state-row">
+                                    <div style="flex:1;"></div>
+                                    <div class="state-arrow">
+                                        <span class="arrow-label">remove()</span>
+                                        <span class="arrow-line">↓</span>
+                                    </div>
+                                    <div class="state-arrow">
+                                        <span class="arrow-label">merge()</span>
+                                        <span class="arrow-line">↑</span>
+                                    </div>
+                                    <div style="flex:1;"></div>
+                                </div>
+
+                                <div class="state-row">
+                                    <div style="flex:1;"></div>
+                                    <div class="state-node removed">
+                                        REMOVED<br><span class="state-label">(Deleted)</span>
+                                    </div>
+                                    <div style="flex:1;"></div>
+                                </div>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>CHÚ THÍCH:</strong></p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li><strong>New → Managed:</strong> <code>entityManager.persist(entity)</code> hoặc <code>repository.save(entity)</code> (khi chưa có ID).</li>
+                                    <li><strong>Managed → Detached:</strong> <code>entityManager.detach(entity)</code>, đóng session, hoặc clear context.</li>
+                                    <li><strong>Detached → Managed:</strong> <code>entityManager.merge(entity)</code> hoặc <code>repository.save(entity)</code> (khi có ID).</li>
+                                    <li><strong>Managed → Removed:</strong> <code>entityManager.remove(entity)</code> hoặc <code>repository.delete(entity)</code>.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="phan5-4">
+                            <h3>5.4. VÍ DỤ MINH HỌA TỪNG TRẠNG THÁI</h3>
+
+                            <h4>New (Transient)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">Product product = new Product();
+product.setName("Laptop Dell");
+product.setPrice(new BigDecimal("18500000"));
+
+// Trạng thái: NEW
+// - Chưa có ID
+// - Không được Hibernate theo dõi
+// - Chưa có trong database
+
+System.out.println(product.getId()); // null
+
+// Nếu thay đổi: Hibernate KHÔNG BIẾT
+product.setPrice(new BigDecimal("17000000"));
+// → Không có gì xảy ra với database</code></pre>
+                            </div>
+
+                            <h4>Managed (Persistent)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public Product createProduct() {
+    Product product = new Product();
+    product.setName("Laptop Dell");
+    product.setPrice(new BigDecimal("18500000"));
+
+    // Chuyển sang Managed
+    Product saved = productRepository.save(product);
+
+    // Trạng thái: MANAGED
+    System.out.println(saved.getId());  // 1 (đã có ID)
+    System.out.println(saved.getName()); // "Laptop Dell"
+
+    // Dirty checking: thay đổi tự động được lưu
+    saved.setPrice(new BigDecimal("17000000"));
+    // → Khi transaction commit, Hibernate tự UPDATE price
+
+    return saved;
+}</code></pre>
+                            </div>
+
+                            <div class="lifecycle-box">
+                                <p><strong>DIRTY CHECKING:</strong> Khi Entity ở trạng thái Managed, Hibernate <strong>theo dõi mọi thay đổi</strong> của nó. Khi transaction commit, Hibernate tự động sinh câu lệnh UPDATE cho các trường bị thay đổi — <strong>bạn không cần gọi save() lại</strong>.</p>
+                            </div>
+
+                            <h4>Detached</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public Product loadProduct() {
+    Product product = productRepository.findById(1L).orElseThrow();
+    return product;
+    // → Khi ra khỏi transaction, Session đóng
+    // → product trở thành DETACHED
+}
+
+public void updateOutsideTransaction() {
+    Product product = loadProduct();  // Detached
+
+    product.setPrice(new BigDecimal("16000000"));
+    // ❌ Thay đổi KHÔNG tự lưu!
+    // → Vì không còn trong Persistence Context
+
+    // Phải save lại để merge:
+    productRepository.save(product);
+    // → Detached → Managed → tự UPDATE
+}</code></pre>
+                            </div>
+
+                            <h4>Removed</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void deleteProduct(Long id) {
+    Product product = productRepository.findById(id).orElseThrow();
+
+    // Đánh dấu Removed
+    productRepository.delete(product);
+
+    // Trạng thái: REMOVED
+    // - Vẫn tồn tại trong bộ nhớ Java
+    // - Sẽ bị DELETE khỏi DB khi transaction commit
+
+    // Có thể "cứu" bằng cách gọi persist lại
+    // (nhưng thường không ai làm vậy)
+}</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 6: ENTITYMANAGER & PERSISTENCE CONTEXT
+                         ===================================================== -->
+                    <section id="phan6" class="section">
+                        <h2><i class="fas fa-memory" style="color:var(--lifecycle-color);"></i> ENTITYMANAGER &amp; PERSISTENCE CONTEXT</h2>
+
+                        <div id="phan6-1">
+                            <h3>6.1. ENTITYMANAGER LÀ GÌ?</h3>
+                            <p><strong>EntityManager</strong> là interface trung tâm của JPA — quản lý vòng đời của tất cả Entity. Mọi thao tác với database đều đi qua nó.</p>
+
+                            <div class="flow-diagram">
+                                <div class="flow-node blue">Application</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node purple">EntityManager</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node green">Persistence Context</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node orange">Database</div>
+                            </div>
+                        </div>
+
+                        <div id="phan6-2">
+                            <h3>6.2. PERSISTENCE CONTEXT LÀ GÌ?</h3>
+                            <p><strong>Persistence Context</strong> là một <strong>bộ nhớ đệm (cache) các Entity đang được quản lý</strong> trong một transaction/session. Nó giống như một "vùng làm việc" tạm thời của Hibernate.</p>
+
+                            <div class="two-cols">
+                                <div class="card sec-lifecycle">
+                                    <span class="section-title" style="background-color:var(--lifecycle-color);">ĐẶC ĐIỂM</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li>Là <strong>first-level cache</strong> (cache cấp 1).</li>
+                                        <li>Mỗi Session có một context riêng.</li>
+                                        <li>Chứa tất cả Entity đang <strong>Managed</strong>.</li>
+                                        <li>Tự động <strong>dirty checking</strong> các Entity.</li>
+                                        <li>Bị hủy khi transaction/session đóng.</li>
+                                    </ul>
+                                </div>
+                                <div class="card sec-green">
+                                    <span class="section-title" style="background-color:#66bb6a;">LỢI ÍCH</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li><strong>Tránh query DB lặp:</strong> Nếu Entity đã có trong context, <code>findById</code> lấy từ cache, không query DB.</li>
+                                        <li><strong>Tự động update:</strong> Không cần gọi <code>save()</code> khi đã thay đổi Entity Managed.</li>
+                                        <li><strong>Nhất quán:</strong> Trong một transaction, cùng một ID → cùng một object.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan6-3">
+                            <h3>6.3. FIRST-LEVEL CACHE — VÍ DỤ</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void demonstrateCache() {
+
+    // Query 1: SELECT * FROM products WHERE id = 1
+    Product p1 = productRepository.findById(1L).orElseThrow();
+
+    // Query 2: KHÔNG query DB nữa! Lấy từ Persistence Context
+    Product p2 = productRepository.findById(1L).orElseThrow();
+
+    // p1 và p2 là CÙNG MỘT object (cùng reference)
+    System.out.println(p1 == p2);  // true
+
+    // Chỉ có 1 câu SQL được chạy, dù gọi findById 2 lần
+}</code></pre>
+                            </div>
+
+                            <div class="lifecycle-box">
+                                <p><strong>ỨNG DỤNG:</strong> Persistence Context giúp tránh query DB dư thừa trong cùng một transaction. Nếu bạn truy vấn cùng một Entity nhiều lần → chỉ có <strong>1 query</strong> thực sự được chạy.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-4">
+                            <h3>6.4. CÁC PHƯƠNG THỨC QUAN TRỌNG CỦA ENTITYMANAGER</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Phương thức</th>
+                                        <th>Trạng thái trước</th>
+                                        <th>Trạng thái sau</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>persist(entity)</code></td>
+                                        <td>New</td>
+                                        <td>Managed</td>
+                                        <td>Lưu entity mới. Chỉ dùng cho entity <strong>chưa có ID</strong>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>find(Class, id)</code></td>
+                                        <td>—</td>
+                                        <td>Managed</td>
+                                        <td>Tìm entity theo ID. Trả về <code>null</code> nếu không thấy (không ném exception).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>getReference(Class, id)</code></td>
+                                        <td>—</td>
+                                        <td>Managed (lazy)</td>
+                                        <td>Trả về proxy — không query DB ngay. Ném <code>EntityNotFoundException</code> nếu không tồn tại khi truy cập.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>merge(entity)</code></td>
+                                        <td>Detached / New</td>
+                                        <td>Managed</td>
+                                        <td>Cập nhật entity vào context. Trả về một <strong>object mới</strong> (khác object truyền vào).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>remove(entity)</code></td>
+                                        <td>Managed</td>
+                                        <td>Removed</td>
+                                        <td>Đánh dấu xóa. Chỉ dùng cho entity đang Managed.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>detach(entity)</code></td>
+                                        <td>Managed</td>
+                                        <td>Detached</td>
+                                        <td>Loại entity khỏi context (không theo dõi nữa).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>refresh(entity)</code></td>
+                                        <td>Managed</td>
+                                        <td>Managed</td>
+                                        <td>Đọc lại dữ liệu từ DB, ghi đè lên entity trong bộ nhớ.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>flush()</code></td>
+                                        <td>—</td>
+                                        <td>—</td>
+                                        <td>Đồng bộ các thay đổi từ context xuống DB (nhưng không commit).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>clear()</code></td>
+                                        <td>—</td>
+                                        <td>—</td>
+                                        <td>Xóa toàn bộ context (tất cả entity → Detached).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan6-5">
+                            <h3>6.5. PERSIST vs MERGE — SỰ KHÁC BIỆT QUAN TRỌNG</h3>
+
+                            <div class="compare-highlight">
+                                <div class="left">
+                                    <h4><i class="fas fa-plus-circle"></i> PERSIST</h4>
+                                    <ul>
+                                        <li>Dùng cho entity <strong>New</strong> (chưa có ID).</li>
+                                        <li>Nếu entity đã có ID → ném <code>PersistentObjectException</code>.</li>
+                                        <li>Không trả về gì (void).</li>
+                                        <li>Object truyền vào <strong>trở thành Managed</strong> (cùng reference).</li>
+                                    </ul>
+                                </div>
+                                <div class="right">
+                                    <h4><i class="fas fa-sync"></i> MERGE</h4>
+                                    <ul>
+                                        <li>Dùng cho entity <strong>Detached</strong> (đã có ID).</li>
+                                        <li>Hoạt động được với cả entity New (nếu ID null → insert).</li>
+                                        <li>Trả về <strong>một object Managed mới</strong> (khác reference).</li>
+                                        <li>Object truyền vào <strong>vẫn là Detached</strong>.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void comparePersistAndMerge() {
+
+    Product newProduct = new Product();
+    newProduct.setName("Laptop");
+    // newProduct: NEW
+
+    // PERSIST → trả về void
+    entityManager.persist(newProduct);
+    // newProduct: MANAGED (cùng reference)
+
+    // =====
+
+    Product detachedProduct = getDetachedProduct();  // Từ transaction khác
+    // detachedProduct: DETACHED
+
+    // MERGE → trả về object Managed MỚI
+    Product managedProduct = entityManager.merge(detachedProduct);
+    // detachedProduct: vẫn DETACHED
+    // managedProduct: MANAGED (khác reference)
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>LỖI PHỔ BIẾN:</strong> Nhiều người dùng <code>merge()</code> nhưng tiếp tục thao tác trên object <strong>truyền vào</strong> thay vì object <strong>trả về</strong>. Điều này dẫn đến các thay đổi không được lưu!</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// ❌ SAI
+Product detached = ...;
+entityManager.merge(detached);
+detached.setPrice(newPrice);
+// → Thay đổi không được lưu vì detached vẫn Detached!
+
+// ✓ ĐÚNG
+Product managed = entityManager.merge(detached);
+managed.setPrice(newPrice);
+// → Thay đổi được lưu vì managed đang Managed</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan6-6">
+                            <h3>6.6. FLUSH &amp; COMMIT</h3>
+
+                            <div class="two-cols">
+                                <div class="card sec-lifecycle">
+                                    <span class="section-title" style="background-color:var(--lifecycle-color);">FLUSH</span>
+                                    <p style="font-size:13.5px;">Đồng bộ thay đổi từ Persistence Context xuống DB — nhưng <strong>chưa commit</strong>.</p>
+                                    <ul style="font-size:13.5px;margin-top:8px;">
+                                        <li>Sinh ra các câu INSERT/UPDATE/DELETE.</li>
+                                        <li>Nhưng transaction vẫn có thể rollback.</li>
+                                        <li>Xảy ra tự động khi: commit, query, hoặc gọi <code>flush()</code> thủ công.</li>
+                                    </ul>
+                                </div>
+                                <div class="card sec-green">
+                                    <span class="section-title" style="background-color:#66bb6a;">COMMIT</span>
+                                    <p style="font-size:13.5px;">Chốt transaction — thay đổi được <strong>lưu vĩnh viễn</strong>.</p>
+                                    <ul style="font-size:13.5px;margin-top:8px;">
+                                        <li>Tự động flush trước khi commit.</li>
+                                        <li>Sau commit: không rollback được nữa.</li>
+                                        <li>Entity trong context vẫn Managed.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void demonstrateFlush() {
+
+    Product p = new Product();
+    p.setName("Laptop");
+    entityManager.persist(p);
+
+    // Chưa có INSERT nào được chạy!
+    // Entity chỉ mới ở trạng thái Managed trong context
+
+    entityManager.flush();
+    // → LÚC NÀY mới có INSERT INTO products ...
+
+    // Nhưng transaction vẫn CHƯA commit
+    // Nếu có exception sau đây → vẫn rollback được
+
+    // Khi method kết thúc → Spring tự COMMIT
+    // → Sau đó mới thực sự vĩnh viễn
+}</code></pre>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>FLUSH XẢY RA KHI NÀO?</strong></p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li><strong>Trước khi commit</strong> — luôn luôn.</li>
+                                    <li><strong>Trước khi chạy query JPQL/Criteria</strong> — để đảm bảo dữ liệu trong DB khớp với context.</li>
+                                    <li><strong>Khi gọi <code>flush()</code> thủ công</strong> — kiểm soát chủ động.</li>
+                                    <li><strong>Theo <code>FlushModeType</code></strong> — AUTO (mặc định) hoặc COMMIT.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 7: LIFECYCLE CALLBACKS
+                         ===================================================== -->
+                    <section id="phan7" class="section">
+                        <h2><i class="fas fa-bell" style="color:var(--lifecycle-color);"></i> LIFECYCLE CALLBACKS</h2>
+
+                        <div id="phan7-1">
+                            <h3>7.1. LIFECYCLE CALLBACKS LÀ GÌ?</h3>
+                            <p>JPA cung cấp các <strong>annotation callback</strong> để tự động gọi phương thức của Entity tại các thời điểm quan trọng trong vòng đời: trước/sau khi persist, update, remove, load.</p>
+
+                            <div class="lifecycle-box">
+                                <p><strong>ỨNG DỤNG PHỔ BIẾN:</strong> Tự động set <code>createdAt</code>, <code>updatedAt</code>, validate trước khi lưu, ghi audit log, mã hóa password, làm sạch dữ liệu (trim, uppercase)...</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-2">
+                            <h3>7.2. CÁC CALLBACK ANNOTATION</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Annotation</th>
+                                        <th>Thời điểm</th>
+                                        <th>Dùng để</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>@PrePersist</code></td>
+                                        <td>Trước khi persist (INSERT)</td>
+                                        <td>Set <code>createdAt</code>, validate, mã hóa password</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@PostPersist</code></td>
+                                        <td>Sau khi persist</td>
+                                        <td>Gửi thông báo, audit log, lấy ID vừa sinh</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@PreUpdate</code></td>
+                                        <td>Trước khi update</td>
+                                        <td>Set <code>updatedAt</code>, validate</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@PostUpdate</code></td>
+                                        <td>Sau khi update</td>
+                                        <td>Audit log, invalidate cache</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@PreRemove</code></td>
+                                        <td>Trước khi xóa</td>
+                                        <td>Kiểm tra điều kiện, backup dữ liệu</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@PostRemove</code></td>
+                                        <td>Sau khi xóa</td>
+                                        <td>Audit log, dọn dẹp dữ liệu liên quan</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@PostLoad</code></td>
+                                        <td>Sau khi load từ DB</td>
+                                        <td>Tính toán trường phụ, format dữ liệu</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan7-3">
+                            <h3>7.3. VÍ DỤ — TỰ ĐỘNG SET createdAt/updatedAt</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "products")
+@Getter
+@Setter
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private BigDecimal price;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="lifecycle-box">
+                                <p><strong>LỢI ÍCH:</strong> Khi lưu Product lần đầu, cả <code>createdAt</code> và <code>updatedAt</code> được tự động set. Khi update, chỉ <code>updatedAt</code> thay đổi — <strong>createdAt vẫn giữ nguyên</strong>. Không cần can thiệp trong Service.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-4">
+                            <h3>7.4. VÍ DỤ — VALIDATE TRƯỚC KHI LƯU</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+public class Product {
+
+    @PrePersist
+    @PreUpdate
+    protected void validate() {
+        if (name == null || name.isBlank()) {
+            throw new IllegalStateException(
+                "Product name must not be blank");
+        }
+
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalStateException(
+                "Product price must be positive");
+        }
+
+        // Làm sạch dữ liệu
+        name = name.trim();
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>LƯU Ý:</strong> Nếu callback ném exception, transaction sẽ rollback. Exception từ callback phải là <strong>RuntimeException</strong> để Spring rollback đúng. Đây là cách phòng thủ cuối cùng — vẫn nên validate ở Service/DTO trước.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-5">
+                            <h3>7.5. VÍ DỤ — MÃ HÓA PASSWORD</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+public class User {
+
+    private String password;
+
+    @PrePersist
+    @PreUpdate
+    protected void encodePassword() {
+        if (password != null && !password.startsWith("$2a$")) {
+            // Chỉ encode nếu chưa được encode
+            password = BCrypt.hashpw(password, BCrypt.gensalt());
+        }
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>ỨNG DỤNG:</strong> Callback đảm bảo password <strong>luôn được mã hóa</strong> trước khi lưu — ngay cả khi ai đó quên encode ở Service. Đây là lớp bảo vệ thứ hai.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-6">
+                            <h3>7.6. @PostLoad — TÍNH TOÁN SAU KHI LOAD</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+public class Product {
+
+    private BigDecimal price;
+
+    @Transient  // Không lưu vào DB
+    private String priceFormatted;
+
+    @PostLoad
+    protected void onLoad() {
+        if (price != null) {
+            priceFormatted = String.format("%,.0f đ", price);
+        }
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>ỨNG DỤNG:</strong> <code>@PostLoad</code> hữu ích khi cần tính toán field phụ <strong>không lưu DB</strong> (dùng <code>@Transient</code>). Ví dụ: format giá, ghép chuỗi hiển thị, tính tổng tạm thời.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-7">
+                            <h3>7.7. ENTITY LISTENER — TÁCH CALLBACK RA NGOÀI</h3>
+
+                            <p>Nếu logic callback phức tạp, có thể tách ra một class riêng — <strong>EntityListener</strong>:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Class listener
+public class ProductAuditListener {
+
+    @PrePersist
+    public void prePersist(Product product) {
+        product.setCreatedAt(LocalDateTime.now());
+        product.setUpdatedAt(LocalDateTime.now());
+    }
+
+    @PreUpdate
+    public void preUpdate(Product product) {
+        product.setUpdatedAt(LocalDateTime.now());
+    }
+}
+
+// Entity
+@Entity
+@EntityListeners(ProductAuditListener.class)
+public class Product {
+    // Không cần khai báo callback trong Entity
+}</code></pre>
+                            </div>
+
+                            <div class="lifecycle-box">
+                                <p><strong>LỢI ÍCH:</strong></p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li>Tách logic audit khỏi Entity (Entity chỉ chứa data).</li>
+                                    <li>Tái sử dụng listener cho nhiều Entity khác nhau.</li>
+                                    <li>Dễ test và bảo trì hơn.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 8: THỰC HÀNH & BÀI TẬP
+                         ===================================================== -->
+                    <section id="phan8" class="section">
+                        <h2><i class="fas fa-graduation-cap"></i> THỰC HÀNH &amp; BÀI TẬP</h2>
+
+                        <div id="phan8-1">
+                            <h3>8.1. VÍ DỤ HOÀN CHỈNH — ORDER VỚI TRANSACTION &amp; LIFECYCLE</h3>
+
+                            <h4>Entity với Lifecycle Callbacks</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "orders")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Order {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String orderCode;
+
+    @Column(nullable = false)
+    private String customerName;
+
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal totalAmount;
+
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    // ===== Lifecycle callbacks =====
+    @PrePersist
+    protected void onCreate() {
+        if (orderCode == null) {
+            orderCode = "ORD-" + System.currentTimeMillis();
+        }
+        if (status == null) {
+            status = OrderStatus.PENDING;
+        }
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public enum OrderStatus {
+        PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Service với Transaction</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Slf4j
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final PaymentService paymentService;
+    private final AuditLogRepository auditLogRepository;
+
+    @Transactional(readOnly = true)
+    public List&lt;Order&gt; getAll() {
+        return orderRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Order getById(Long id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException("Order", id));
+    }
+
+    @Transactional(
+        rollbackFor = Exception.class,
+        timeout = 30
+    )
+    public Order create(OrderRequest request) {
+
+        // 1. Tạo Order (lifecycle callback tự set createdAt)
+        Order order = new Order();
+        order.setCustomerName(request.getCustomerName());
+        order.setTotalAmount(request.getTotalAmount());
+
+        // 2. Lưu Order (có transaction)
+        Order saved = orderRepository.save(order);
+
+        // 3. Gọi thanh toán (có transaction riêng)
+        try {
+            paymentService.processPayment(saved);
+            saved.setStatus(OrderStatus.CONFIRMED);
+        } catch (PaymentException e) {
+            log.error("Payment failed", e);
+            saved.setStatus(OrderStatus.CANCELLED);
+            orderRepository.save(saved);
+
+            // Ghi audit log — dùng transaction riêng
+            auditLogRepository.logFailure(saved, e);
+
+            throw e;
+        }
+
+        return saved;
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>PaymentService với REQUIRES_NEW</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PaymentService {
+
+    private final PaymentGateway gateway;
+
+    // Transaction riêng — không ảnh hưởng OrderService
+    @Transactional(
+        propagation = Propagation.REQUIRES_NEW,
+        timeout = 10
+    )
+    public void processPayment(Order order) {
+        log.info("Processing payment for {}", order.getOrderCode());
+
+        try {
+            gateway.charge(order.getTotalAmount());
+        } catch (Exception e) {
+            throw new PaymentException("Payment failed", e);
+        }
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Audit Service với REQUIRES_NEW</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class AuditLogRepository {
+
+    private final AuditLogJpaRepository jpaRepository;
+
+    // REQUIRES_NEW → log được lưu kể cả khi OrderService rollback
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void logFailure(Order order, Exception e) {
+        AuditLog log = new AuditLog();
+        log.setAction("ORDER_FAILED");
+        log.setOrderId(order.getId());
+        log.setErrorMessage(e.getMessage());
+        log.setTimestamp(LocalDateTime.now());
+
+        jpaRepository.save(log);
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tx-box">
+                                <p><strong>PHÂN TÍCH LUỒNG:</strong></p>
+                                <ol style="margin: 8px 0 0 20px;">
+                                    <li>Client gọi <code>create()</code> → Transaction T1 bắt đầu.</li>
+                                    <li>Lưu Order trong T1.</li>
+                                    <li>Gọi <code>processPayment()</code> với <code>REQUIRES_NEW</code> → T1 suspend, T2 bắt đầu.</li>
+                                    <li>Nếu payment fail → T2 rollback. Exception trả về <code>create()</code>.</li>
+                                    <li><code>create()</code> catch exception → ghi audit (T3 <code>REQUIRES_NEW</code>).</li>
+                                    <li>Rethrow → T1 rollback (Order không được lưu).</li>
+                                    <li><strong>Nhưng</strong> audit log vẫn được lưu vì T3 đã commit riêng!</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div id="phan8-2">
+                            <h3>8.2. BÀI TẬP THỰC HÀNH</h3>
+
+                            <div class="card sec-green">
+                                <span class="section-title" style="background-color:#66bb6a;">BÀI 1: TRANSACTION CƠ BẢN</span>
+                                <p><strong>Yêu cầu:</strong> Xây dựng chức năng chuyển tiền giữa 2 tài khoản.</p>
+                                <ol>
+                                    <li>Tạo Entity <code>Account</code> với <code>id</code>, <code>ownerName</code>, <code>balance</code>.</li>
+                                    <li>Service có phương thức <code>transfer(Long fromId, Long toId, BigDecimal amount)</code>.</li>
+                                    <li>Đánh dấu <code>@Transactional</code> và đảm bảo:
+                                        <ul style="margin-top:5px;">
+                                            <li>Trừ tiền tài khoản nguồn.</li>
+                                            <li>Cộng tiền tài khoản đích.</li>
+                                            <li>Nếu bất kỳ bước nào fail → cả 2 phải rollback.</li>
+                                        </ul>
+                                    </li>
+                                    <li>Kiểm tra: nếu tài khoản nguồn không đủ tiền → ném exception → rollback.</li>
+                                    <li>Test bằng cách chuyển tiền giữa 2 account có sẵn.</li>
+                                </ol>
+                            </div>
+
+                            <div class="card sec-orange">
+                                <span class="section-title" style="background-color:#ff9800;">BÀI 2: PROPAGATION REQUIRES_NEW</span>
+                                <p><strong>Yêu cầu:</strong> Mở rộng bài 1 với audit log.</p>
+                                <ol>
+                                    <li>Tạo Entity <code>TransferLog</code> lưu lịch sử chuyển tiền (fromId, toId, amount, status, errorMessage, timestamp).</li>
+                                    <li>Service có phương thức <code>logTransfer()</code> với <code>propagation = REQUIRES_NEW</code>.</li>
+                                    <li>Trong <code>transfer()</code>:
+                                        <ul style="margin-top:5px;">
+                                            <li>Nếu thành công → log với status=SUCCESS.</li>
+                                            <li>Nếu thất bại → log với status=FAILED (phải được lưu lại).</li>
+                                        </ul>
+                                    </li>
+                                    <li>Test: Chuyển tiền fail → verify log vẫn được lưu.</li>
+                                </ol>
+                                <p><strong>Mục đích:</strong> Hiểu rõ <code>REQUIRES_NEW</code> hoạt động thế nào.</p>
+                            </div>
+
+                            <div class="card sec-lifecycle">
+                                <span class="section-title" style="background-color:var(--lifecycle-color);">BÀI 3: ENTITY LIFECYCLE CALLBACKS</span>
+                                <p><strong>Yêu cầu:</strong> Thêm lifecycle callbacks vào 3 Entity.</p>
+                                <ol>
+                                    <li><strong>Category</strong> — thêm <code>@PrePersist</code> set <code>createdAt</code>.</li>
+                                    <li><strong>Product</strong> — thêm <code>@PrePersist</code> + <code>@PreUpdate</code> set <code>createdAt</code>/<code>updatedAt</code>.</li>
+                                    <li><strong>Order</strong> — thêm:
+                                        <ul style="margin-top:5px;">
+                                            <li><code>@PrePersist</code> set <code>orderCode</code> (nếu null), <code>createdAt</code>.</li>
+                                            <li><code>@PreUpdate</code> set <code>updatedAt</code>.</li>
+                                            <li><code>@PreRemove</code> kiểm tra không cho xóa nếu status != CANCELLED.</li>
+                                        </ul>
+                                    </li>
+                                    <li>Test bằng cách tạo/update/xóa và quan sát dữ liệu.</li>
+                                </ol>
+                            </div>
+
+                            <div class="card sec-tx">
+                                <span class="section-title" style="background-color:var(--tx-color);">BÀI 4: SỬA CÁC LỖI @TRANSACTIONAL</span>
+                                <p><strong>Yêu cầu:</strong> Cho đoạn code sau, tìm và sửa các lỗi:</p>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Service
+public class OrderService {
+
+    public void createOrder(OrderRequest request) {
+        this.saveOrder(request);
+    }
+
+    @Transactional
+    private void saveOrder(OrderRequest request) {
+        try {
+            Order order = new Order();
+            order.setCustomerName(request.getName());
+            orderRepository.save(order);
+
+            // Gọi API ngoài
+            externalApi.notify(order);
+        } catch (Exception e) {
+            log.error("Error", e);
+        }
+    }
+}</code></pre>
+                                </div>
+                                <p>Có ít nhất <strong>5 lỗi</strong>. Hãy liệt kê và sửa:</p>
+                                <ol>
+                                    <li>Self-invocation: gọi <code>saveOrder()</code> từ <code>createOrder()</code> cùng class.</li>
+                                    <li>Method <code>saveOrder</code> là private → @Transactional không có tác dụng.</li>
+                                    <li><code>createOrder</code> không có @Transactional → toàn bộ không có transaction.</li>
+                                    <li>Exception bị nuốt (không rethrow) → transaction vẫn commit.</li>
+                                    <li>Gọi API ngoài trong transaction → transaction quá dài.</li>
+                                </ol>
+                            </div>
+
+                            <div class="card sec-tx">
+                                <span class="section-title" style="background-color:var(--tx-color);">BÀI 5: CÂU HỎI LÝ THUYẾT</span>
+                                <ol>
+                                    <li>Transaction là gì? Nêu 4 tính chất ACID.</li>
+                                    <li><code>@Transactional</code> hoạt động qua cơ chế gì? Vì sao self-invocation không có tác dụng?</li>
+                                    <li>Khi nào Spring rollback? Khi nào không?</li>
+                                    <li>Phân biệt <code>REQUIRED</code>, <code>REQUIRES_NEW</code>, <code>NESTED</code>.</li>
+                                    <li><code>readOnly = true</code> có lợi ích gì?</li>
+                                    <li>Nêu 4 trạng thái của Entity trong JPA.</li>
+                                    <li>Phân biệt <code>persist()</code> và <code>merge()</code>.</li>
+                                    <li>Dirty checking là gì? Khi nào nó hoạt động?</li>
+                                    <li>Persistence Context là gì? Lợi ích chính?</li>
+                                    <li>Kể tên 6 lifecycle callback annotation và mục đích.</li>
+                                    <li>Tại sao không nên gọi API ngoài trong transaction?</li>
+                                    <li>Nêu quy trình để migrate từ Entity New → Managed → Detached.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="note-box" style="margin-top:25px;">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            <div>
+                                <strong>TỔNG KẾT:</strong> Transaction Management &amp; Entity Lifecycle là <strong>nền tảng cốt lõi</strong> của mọi ứng dụng Spring Boot sử dụng JPA. Nắm vững <code>@Transactional</code> giúp đảm bảo tính toàn vẹn dữ liệu, tránh rollback sai và tối ưu hiệu năng. Hiểu rõ 4 trạng thái Entity và Persistence Context giúp tránh các lỗi phổ biến như "save nhưng không lưu", "detached entity", "LazyInitializationException". Lifecycle callbacks giúp tự động hóa audit/validation, giảm code lặp trong Service. Đây là kiến thức bắt buộc cho mọi lập trình viên backend chuyên nghiệp.
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const navLinks = document.querySelectorAll('.spring-tx-wrapper .nav-link');
+        const sections = document.querySelectorAll('.spring-tx-wrapper .section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                link.classList.add('active');
+                const targetId = link.getAttribute('href').substring(1);
+                document.getElementById(targetId).classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(highlightVisibleCode, 50);
+            });
+        });
+
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const codeEl = codeBlock.querySelector('pre code') || codeBlock.querySelector('pre');
+            if (!codeEl) return;
+            const text = codeEl.textContent;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    button.textContent = '✓ Copied!';
+                    setTimeout(() => button.textContent = 'Copy', 1500);
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                button.textContent = '✓ Copied!';
+                setTimeout(() => button.textContent = 'Copy', 1500);
+            }
+        }
+
+        function highlightVisibleCode() {
+            if (!window.hljs) return;
+            document.querySelectorAll('.spring-tx-wrapper .section.active pre code:not(.hljs)').forEach(block => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', highlightVisibleCode);
+    </script>
+</body>
+</html>

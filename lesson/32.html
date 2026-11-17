@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RESPONSE &amp; EXCEPTION - SPRING BOOT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        .spring-response-wrapper {
+            --primary-color: #1c2260;
+            --response-color: #1565c0;
+            --exception-color: #c62828;
+            --text-color: #333;
+            --bg-light-blue: #eef2fb;
+            --bg-light-red: #fdf4f4;
+            --bg-light-green: #f1f9f1;
+            --bg-light-orange: #fff4e6;
+            --border-color: #d1d5db;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --danger-color: #dc3545;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        .spring-response-wrapper * { box-sizing: border-box; margin: 0; padding: 0; }
+        .spring-response-wrapper .container { max-width: 1300px;margin: auto; width: 100%; background-color: #F8F7FB; }
+
+        /* Header */
+        .spring-response-wrapper .header { text-align: center; margin-bottom: 30px; padding: 20px; }
+        .spring-response-wrapper .header h1 { font-size: 32px; color: var(--primary-color); font-weight: 900; letter-spacing: 1px; margin-bottom: 5px; line-height: 1.2; }
+        .spring-response-wrapper .header h1 .response-text { color: var(--response-color); }
+        .spring-response-wrapper .header h1 .exception-text { color: var(--exception-color); }
+        .spring-response-wrapper .header p { font-size: 16px; color: #555; }
+
+        /* Section Titles */
+        .spring-response-wrapper .section-title {
+            display: inline-block; background-color: #5c6bc0; color: white;
+            padding: 4px 12px; border-radius: 15px; font-size: 15px;
+            font-weight: bold; margin-bottom: 15px;
+        }
+
+        /* Cards */
+        .spring-response-wrapper .card {
+            border-radius: 8px; padding: 20px; margin-bottom: 20px;
+            border: 1px solid var(--border-color); background: #fff;
+        }
+
+        /* Code Block */
+        .spring-response-wrapper .code-block {
+            background-color: var(--code-bg); color: var(--code-text);
+            padding: 15px; border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px; overflow-x: auto; margin: 10px 0;
+            position: relative;
+        }
+        .spring-response-wrapper .code-block pre { margin: 0; }
+        .spring-response-wrapper .copy-btn {
+            position: absolute; top: 8px; right: 8px;
+            background: rgba(255,255,255,0.15); color: #ddd;
+            border: 1px solid #444; padding: 3px 10px;
+            border-radius: 4px; font-size: 11px; cursor: pointer;
+        }
+        .spring-response-wrapper .copy-btn:hover { background: #6DB33F; color: #fff; }
+
+        /* Layouts */
+        .spring-response-wrapper .flex-row { display: flex; gap: 20px; align-items: stretch; }
+        .spring-response-wrapper .flex-col { flex: 1; }
+        .spring-response-wrapper .two-cols { display: flex; gap: 20px; margin: 15px 0; }
+        .spring-response-wrapper .two-cols > * { flex: 1; }
+
+        /* Section colors */
+        .spring-response-wrapper .sec-response { background: linear-gradient(135deg, #eef2fb 0%, #dde7fa 100%); border-color: #c2d1f0; }
+        .spring-response-wrapper .sec-exception { background: linear-gradient(135deg, #fdf4f4 0%, #fce4e4 100%); border-color: #f5c6cb; }
+        .spring-response-wrapper .sec-green { background-color: var(--bg-light-green); border-color: #c3e6cb; }
+        .spring-response-wrapper .sec-orange { background-color: var(--bg-light-orange); border-color: #ffcc80; }
+
+        /* Tables */
+        .spring-response-wrapper .main-table {
+            width: 100%; border-collapse: collapse; background: white; margin: 10px 0;
+        }
+        .spring-response-wrapper .main-table th {
+            background-color: #f8f9fa; padding: 12px;
+            border: 1px solid var(--border-color); text-align: left;
+        }
+        .spring-response-wrapper .main-table td {
+            padding: 12px; border: 1px solid var(--border-color); vertical-align: top;
+        }
+
+        /* Info boxes */
+        .spring-response-wrapper .note-box {
+            background-color: #fff9e6; border: 1px solid #ffe082;
+            border-radius: 5px; padding: 15px; margin: 15px 0;
+            display: flex; gap: 15px; align-items: flex-start; font-size: 14px;
+        }
+        .spring-response-wrapper .note-box i { color: #fbc02d; font-size: 22px; flex-shrink: 0; }
+        .spring-response-wrapper .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-response-wrapper .warning-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-response-wrapper .tip-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-response-wrapper .danger-box { background: #ffebee; border-left: 4px solid #f44336; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-response-wrapper .response-box { background: #e3f2fd; border-left: 4px solid var(--response-color); padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-response-wrapper .exception-box { background: #ffebee; border-left: 4px solid var(--exception-color); padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+
+        /* Sidebar */
+        .spring-response-wrapper .content-wrapper { display: flex; background: #F8F7FB; }
+        .spring-response-wrapper .sidebar {
+            width: 250px; flex-shrink: 0; background: #1c2260;
+            padding: 20px 0; position: sticky; top: 0;
+            height: 100vh; overflow-y: auto;
+        }
+        .spring-response-wrapper .nav-list { list-style: none; padding: 0 10px; }
+        .spring-response-wrapper .nav-item { margin-bottom: 4px; }
+        .spring-response-wrapper .nav-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 14px; color: #c5cbe8; text-decoration: none;
+            border-radius: 7px; font-size: 13px; transition: all 0.2s; line-height: 1.35;
+        }
+        .spring-response-wrapper .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .spring-response-wrapper .nav-link.active { background: rgba(109,179,63,0.25); color: #fff; border-left: 3px solid #6DB33F; }
+        .spring-response-wrapper .nav-link i { width: 16px; text-align: center; flex-shrink: 0; }
+        .spring-response-wrapper .nav-section {
+            color: #8b95c7; font-size: 11px; font-weight: bold;
+            text-transform: uppercase; padding: 12px 14px 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .spring-response-wrapper .main-content {
+            flex: 1; padding: 30px; max-width: calc(100% - 250px);
+        }
+
+        /* Sections */
+        .spring-response-wrapper .section { display: none; animation: fadeIn 0.3s; }
+        .spring-response-wrapper .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .spring-response-wrapper .section h2 {
+            color: var(--primary-color); font-size: 22px;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 3px solid #5c6bc0;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .spring-response-wrapper .section h2 i { color: #6DB33F; }
+        .spring-response-wrapper .section h3 {
+            color: #2a3366; font-size: 17px;
+            margin: 22px 0 12px; padding-left: 10px;
+            border-left: 4px solid #6DB33F;
+        }
+        .spring-response-wrapper .section h4 { color: #333; font-size: 15px; margin: 15px 0 8px; }
+        .spring-response-wrapper .section p { margin-bottom: 10px; font-size: 14.5px; }
+        .spring-response-wrapper .section ul, .spring-response-wrapper .section ol { margin: 8px 0 12px 25px; font-size: 14.5px; }
+        .spring-response-wrapper .section li { margin-bottom: 5px; }
+        .spring-response-wrapper code {
+            background: #eef2fb; color: #c7254e; padding: 2px 6px;
+            border-radius: 4px; font-family: 'Courier New', monospace;
+            font-size: 13px; border: 1px solid #dde4f0;
+        }
+
+        /* Comparison highlight */
+        .spring-response-wrapper .compare-highlight {
+            display: flex; gap: 0; margin: 20px 0;
+            border-radius: 10px; overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+        .spring-response-wrapper .compare-highlight > div { flex: 1; padding: 22px; }
+        .spring-response-wrapper .compare-highlight .left {
+            background: linear-gradient(135deg, #eef2fb 0%, #dde7fa 100%);
+            border-right: 3px dashed #64b5f6;
+        }
+        .spring-response-wrapper .compare-highlight .right {
+            background: linear-gradient(135deg, #fdf4f4 0%, #fce4e4 100%);
+        }
+        .spring-response-wrapper .compare-highlight h4 {
+            font-size: 16px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .spring-response-wrapper .compare-highlight .left h4 { color: var(--response-color); }
+        .spring-response-wrapper .compare-highlight .right h4 { color: var(--exception-color); }
+        .spring-response-wrapper .compare-highlight ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+        .spring-response-wrapper .compare-highlight li { margin-bottom: 7px; }
+
+        /* Feature tags */
+        .spring-response-wrapper .feature-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .spring-response-wrapper .feature-tag {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #eef2fb; border: 1px solid #c2d1f0;
+            padding: 4px 12px; border-radius: 15px;
+            font-size: 12.5px; font-family: 'Courier New', monospace;
+            color: #1c2260; font-weight: 600;
+        }
+        .spring-response-wrapper .feature-tag.response { background: #e3f2fd; border-color: #90caf9; color: var(--response-color); }
+        .spring-response-wrapper .feature-tag.exception { background: #ffebee; border-color: #ef9a9a; color: var(--exception-color); }
+
+        /* HTTP Status badges */
+        .spring-response-wrapper .http-status {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 3px 10px; border-radius: 5px;
+            font-family: 'Courier New', monospace; font-weight: bold;
+            font-size: 12.5px; color: #fff;
+        }
+        .spring-response-wrapper .http-status.s2xx { background: #4caf50; }
+        .spring-response-wrapper .http-status.s3xx { background: #2196f3; }
+        .spring-response-wrapper .http-status.s4xx { background: #ff9800; }
+        .spring-response-wrapper .http-status.s5xx { background: #f44336; }
+
+        /* Flow diagram */
+        .spring-response-wrapper .flow-diagram {
+            display: flex; align-items: center; justify-content: center;
+            gap: 12px; padding: 20px 15px; background: #fff;
+            border-radius: 10px; border: 2px solid #e0e6f5;
+            margin: 15px 0; flex-wrap: wrap;
+        }
+        .spring-response-wrapper .flow-node {
+            border-radius: 8px; padding: 10px 16px; text-align: center;
+            font-weight: 600; font-size: 13px; min-width: 120px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .spring-response-wrapper .flow-node.blue { background: #e3f2fd; border: 2px solid #1976d2; color: #0d47a1; }
+        .spring-response-wrapper .flow-node.red { background: #ffebee; border: 2px solid #c62828; color: #b71c1c; }
+        .spring-response-wrapper .flow-node.green { background: #e8f5e9; border: 2px solid #388e3c; color: #1b5e20; }
+        .spring-response-wrapper .flow-node.orange { background: #fff3e0; border: 2px solid #f57c00; color: #e65100; }
+        .spring-response-wrapper .flow-node.purple { background: #f3e5f5; border: 2px solid #7b1fa2; color: #4a148c; }
+        .spring-response-wrapper .flow-arrow {
+            font-size: 20px; color: #666; font-weight: bold;
+        }
+
+        /* QA items */
+        .spring-response-wrapper .qa-item {
+            background: #fff; border-radius: 8px; padding: 15px 18px;
+            margin-bottom: 12px; border-left: 4px solid #5c6bc0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .spring-response-wrapper .qa-item .q {
+            font-weight: 700; color: var(--primary-color); margin-bottom: 8px; font-size: 14.5px;
+        }
+        .spring-response-wrapper .qa-item .a { font-size: 14px; color: #444; }
+
+        @media (max-width: 900px) {
+            .spring-response-wrapper .content-wrapper { flex-direction: column; }
+            .spring-response-wrapper .sidebar { width: 100%; height: auto; position: relative; padding: 10px 0; }
+            .spring-response-wrapper .nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+            .spring-response-wrapper .nav-section { display: none; }
+            .spring-response-wrapper .main-content { max-width: 100%; padding: 20px 15px; }
+            .spring-response-wrapper .two-cols { flex-direction: column; }
+            .spring-response-wrapper .flex-row { flex-direction: column; }
+            .spring-response-wrapper .compare-highlight { flex-direction: column; }
+            .spring-response-wrapper .compare-highlight .left { border-right: none; border-bottom: 3px dashed #64b5f6; }
+            .spring-response-wrapper .flow-diagram { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spring-response-wrapper">
+        <div class="container">
+            
+            <div class="content-wrapper">
+                <nav class="sidebar">
+                    <div class="nav-section">RESPONSE</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan1" class="nav-link active">
+                                <i class="fas fa-reply"></i> TỔNG QUAN RESPONSE
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan2" class="nav-link">
+                                <i class="fas fa-http"></i> HTTP STATUS CODE
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan3" class="nav-link">
+                                <i class="fas fa-cube"></i> RESPONSEENTITY
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan4" class="nav-link">
+                                <i class="fas fa-clipboard-list"></i> CẤU TRÚC RESPONSE CHUẨN
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="nav-section">EXCEPTION</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan5" class="nav-link">
+                                <i class="fas fa-bug"></i> XỬ LÝ NGOẠI LỆ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan6" class="nav-link">
+                                <i class="fas fa-shield-alt"></i> GLOBAL HANDLER
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan7" class="nav-link">
+                                <i class="fas fa-th-list"></i> VALIDATION ERROR
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan8" class="nav-link">
+                                <i class="fas fa-graduation-cap"></i> THỰC HÀNH &amp; BÀI TẬP
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <main class="main-content">
+<header class="header">
+                <h1>
+                    <i class="fas fa-exchange-alt" style="color:#6DB33F;"></i>
+                    <span class="response-text">RESPONSE</span> &amp;
+                    <span class="exception-text">EXCEPTION</span>
+                </h1>
+            </header>
+
+                    <!-- =====================================================
+                         PHẦN 1: TỔNG QUAN RESPONSE
+                         ===================================================== -->
+                    <section id="phan1" class="section active">
+                        <h2><i class="fas fa-reply"></i> TỔNG QUAN RESPONSE</h2>
+
+                        <div id="phan1-1">
+                            <h3>1.1. RESPONSE TRONG REST API LÀ GÌ?</h3>
+                            <p>Khi Client gọi một API, Server trả về <strong>HTTP Response</strong>. Response bao gồm:</p>
+                            <ul>
+                                <li><strong>HTTP Status Code:</strong> Mã trạng thái (200, 201, 400, 404, 500, ...).</li>
+                                <li><strong>Headers:</strong> Metadata như Content-Type, Set-Cookie, ...</li>
+                                <li><strong>Body:</strong> Dữ liệu trả về — thường là JSON.</li>
+                            </ul>
+
+                            <p>Ví dụ một Response chuẩn:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "id": 1,
+    "name": "Laptop Dell",
+    "price": 18500000
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan1-2">
+                            <h3>1.2. HAI CÁCH TRẢ RESPONSE TRONG SPRING BOOT</h3>
+
+                            <div class="compare-highlight">
+                                <div class="left">
+                                    <h4><i class="fas fa-cube"></i> ResponseEntity</h4>
+                                    <ul>
+                                        <li><strong>Kiểm soát đầy đủ:</strong> Status, Headers, Body.</li>
+                                        <li><strong>Linh hoạt:</strong> Có thể trả status khác nhau cho từng nhánh.</li>
+                                        <li><strong>Khuyến nghị:</strong> Dùng cho REST API chuyên nghiệp.</li>
+                                    </ul>
+                                </div>
+                                <div class="right">
+                                    <h4><i class="fas fa-code"></i> Object trực tiếp</h4>
+                                    <ul>
+                                        <li><strong>Đơn giản:</strong> Chỉ trả object → Spring tự chuyển JSON.</li>
+                                        <li><strong>Mặc định 200 OK:</strong> Không kiểm soát status được.</li>
+                                        <li><strong>Chỉ dùng khi:</strong> Prototype, demo, hoặc API đơn giản.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Cách 1: Trả trực tiếp object
+@GetMapping("/{id}")
+public Product getById(@PathVariable Long id) {
+    return productService.getById(id);
+}
+
+// Status mặc định: 200 OK</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Cách 2: Dùng ResponseEntity
+@GetMapping("/{id}")
+public ResponseEntity&lt;Product&gt; getById(
+        @PathVariable Long id) {
+    Product product = productService.getById(id);
+    return ResponseEntity.ok(product);
+}
+
+// Kiểm soát được status, headers</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="response-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Với REST API chuyên nghiệp, <strong>luôn dùng ResponseEntity</strong>. Điều này giúp kiểm soát status code chính xác, và dễ mở rộng khi cần trả thêm headers hoặc response khác nhau cho từng tình huống.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-3">
+                            <h3>1.3. LUỒNG RESPONSE TRONG SPRING MVC</h3>
+
+                            <div class="flow-diagram">
+                                <div class="flow-node blue">Client Request</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node purple">DispatcherServlet</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node orange">Controller</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node green">Service</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node blue">Response</div>
+                            </div>
+
+                            <p>Khi Controller trả về <code>ResponseEntity</code>, Spring MVC sẽ:</p>
+                            <ol>
+                                <li>Lấy <strong>status code</strong> từ ResponseEntity → gán vào HTTP Response.</li>
+                                <li>Lấy <strong>headers</strong> từ ResponseEntity → gán vào HTTP Headers.</li>
+                                <li>Chuyển <strong>body</strong> (Java Object) thành JSON (qua Jackson).</li>
+                                <li>Trả về Client.</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 2: HTTP STATUS CODE
+                         ===================================================== -->
+                    <section id="phan2" class="section">
+                        <h2><i class="fas fa-http"></i> HTTP STATUS CODE</h2>
+
+                        <div id="phan2-1">
+                            <h3>2.1. CÁC NHÓM STATUS CODE</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nhóm</th>
+                                        <th>Ý nghĩa</th>
+                                        <th>Ví dụ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="http-status s2xx">2xx</span></td>
+                                        <td>Thành công</td>
+                                        <td>200 OK, 201 Created, 204 No Content</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s3xx">3xx</span></td>
+                                        <td>Redirect</td>
+                                        <td>301 Moved Permanently, 304 Not Modified</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s4xx">4xx</span></td>
+                                        <td>Lỗi từ Client</td>
+                                        <td>400 Bad Request, 401, 403, 404 Not Found</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s5xx">5xx</span></td>
+                                        <td>Lỗi từ Server</td>
+                                        <td>500 Internal Server Error, 503 Service Unavailable</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan2-2">
+                            <h3>2.2. CÁC STATUS CODE PHỔ BIẾN TRONG REST API</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:20%;">Status</th>
+                                        <th style="width:30%;">Tên</th>
+                                        <th style="width:50%;">Khi nào dùng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="http-status s2xx">200</span></td>
+                                        <td>OK</td>
+                                        <td>GET thành công, PUT thành công</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s2xx">201</span></td>
+                                        <td>Created</td>
+                                        <td>POST tạo mới thành công (thường trả kèm Location header)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s2xx">204</span></td>
+                                        <td>No Content</td>
+                                        <td>DELETE thành công, không có body trả về</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s4xx">400</span></td>
+                                        <td>Bad Request</td>
+                                        <td>Request sai format, validation fail, JSON parse lỗi</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s4xx">401</span></td>
+                                        <td>Unauthorized</td>
+                                        <td>Chưa đăng nhập, token hết hạn</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s4xx">403</span></td>
+                                        <td>Forbidden</td>
+                                        <td>Đã đăng nhập nhưng không có quyền</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s4xx">404</span></td>
+                                        <td>Not Found</td>
+                                        <td>Không tìm thấy resource theo ID</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s4xx">409</span></td>
+                                        <td>Conflict</td>
+                                        <td>Trùng dữ liệu (email đã tồn tại), tranh chấp version</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="http-status s5xx">500</span></td>
+                                        <td>Internal Server Error</td>
+                                        <td>Lỗi không mong đợi từ phía Server</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan2-3">
+                            <h3>2.3. CHỌN STATUS CODE PHÙ HỢP</h3>
+
+                            <div class="two-cols">
+                                <div class="card sec-response">
+                                    <span class="section-title" style="background-color:var(--response-color);">THÀNH CÔNG</span>
+                                    <table class="main-table" style="margin:0;">
+                                        <tr><td><strong>GET /products</strong></td><td><span class="http-status s2xx">200</span></td></tr>
+                                        <tr><td><strong>GET /products/1</strong></td><td><span class="http-status s2xx">200</span></td></tr>
+                                        <tr><td><strong>POST /products</strong></td><td><span class="http-status s2xx">201</span></td></tr>
+                                        <tr><td><strong>PUT /products/1</strong></td><td><span class="http-status s2xx">200</span></td></tr>
+                                        <tr><td><strong>DELETE /products/1</strong></td><td><span class="http-status s2xx">204</span></td></tr>
+                                    </table>
+                                </div>
+                                <div class="card sec-exception">
+                                    <span class="section-title" style="background-color:var(--exception-color);">LỖI</span>
+                                    <table class="main-table" style="margin:0;">
+                                        <tr><td><strong>Dữ liệu sai</strong></td><td><span class="http-status s4xx">400</span></td></tr>
+                                        <tr><td><strong>Không tìm thấy</strong></td><td><span class="http-status s4xx">404</span></td></tr>
+                                        <tr><td><strong>Trùng lặp</strong></td><td><span class="http-status s4xx">409</span></td></tr>
+                                        <tr><td><strong>Chưa login</strong></td><td><span class="http-status s4xx">401</span></td></tr>
+                                        <tr><td><strong>Không có quyền</strong></td><td><span class="http-status s4xx">403</span></td></tr>
+                                        <tr><td><strong>Lỗi Server</strong></td><td><span class="http-status s5xx">500</span></td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 3: RESPONSEENTITY
+                         ===================================================== -->
+                    <section id="phan3" class="section">
+                        <h2><i class="fas fa-cube"></i> RESPONSEENTITY</h2>
+
+                        <div id="phan3-1">
+                            <h3>3.1. RESPONSEENTITY LÀ GÌ?</h3>
+                            <p><code>ResponseEntity</code> là một class của Spring Framework đại diện cho <strong>toàn bộ HTTP Response</strong>: status, headers, body.</p>
+
+                            <div class="response-box">
+                                <p><strong>Cấu trúc:</strong> <code>ResponseEntity&lt;T&gt;</code> gồm 3 phần:</p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li><strong>Status:</strong> Mã HTTP (200, 404, ...).</li>
+                                    <li><strong>Headers:</strong> Metadata.</li>
+                                    <li><strong>Body:</strong> Dữ liệu kiểu T (có thể null).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="phan3-2">
+                            <h3>3.2. CÁC CÁCH TẠO RESPONSEENTITY</h3>
+
+                            <h4>Cách 1: Dùng static factory methods (khuyến nghị)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// 200 OK với body
+return ResponseEntity.ok(product);
+
+// 201 Created với body
+return ResponseEntity.status(HttpStatus.CREATED).body(product);
+
+// 201 Created với Location header
+URI location = URI.create("/api/products/" + product.getId());
+return ResponseEntity.created(location).body(product);
+
+// 204 No Content (không có body)
+return ResponseEntity.noContent().build();
+
+// 404 Not Found
+return ResponseEntity.notFound().build();
+
+// 400 Bad Request với body
+return ResponseEntity.badRequest().body(error);</code></pre>
+                            </div>
+
+                            <h4>Cách 2: Dùng builder</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">return ResponseEntity
+        .status(HttpStatus.CREATED)
+        .header("X-Custom-Header", "value")
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(product);</code></pre>
+                            </div>
+
+                            <h4>Cách 3: Khởi tạo trực tiếp (ít dùng)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">return new ResponseEntity&lt;&gt;(product, HttpStatus.OK);</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan3-3">
+                            <h3>3.3. CÁC PHƯƠNG THỨC PHỔ BIẾN</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Phương thức</th>
+                                        <th>Status</th>
+                                        <th>Mô tả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>ResponseEntity.ok(body)</code></td>
+                                        <td><span class="http-status s2xx">200</span></td>
+                                        <td>Thành công, có body</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ResponseEntity.ok().build()</code></td>
+                                        <td><span class="http-status s2xx">200</span></td>
+                                        <td>Thành công, không body</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ResponseEntity.created(uri).body(body)</code></td>
+                                        <td><span class="http-status s2xx">201</span></td>
+                                        <td>Tạo mới thành công + Location header</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ResponseEntity.noContent().build()</code></td>
+                                        <td><span class="http-status s2xx">204</span></td>
+                                        <td>Thành công, không body</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ResponseEntity.badRequest().body(...)</code></td>
+                                        <td><span class="http-status s4xx">400</span></td>
+                                        <td>Request không hợp lệ</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ResponseEntity.notFound().build()</code></td>
+                                        <td><span class="http-status s4xx">404</span></td>
+                                        <td>Không tìm thấy</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ResponseEntity.status(code).body(body)</code></td>
+                                        <td>Tùy</td>
+                                        <td>Status tùy chỉnh</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan3-4">
+                            <h3>3.4. VÍ DỤ CRUD VỚI RESPONSEENTITY</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@RestController
+@RequestMapping("/api/products")
+@RequiredArgsConstructor
+public class ProductController {
+
+    private final ProductService productService;
+
+    @PostMapping
+    public ResponseEntity&lt;ProductResponse&gt; create(
+            @Valid @RequestBody ProductRequest request) {
+
+        ProductResponse response = productService.create(request);
+
+        URI location = URI.create("/api/products/" + response.getId());
+
+        return ResponseEntity
+                .created(location)
+                .body(response);
+        // → HTTP 201 Created
+        // → Location: /api/products/1
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;ProductResponse&gt;&gt; getAll() {
+        List&lt;ProductResponse&gt; products = productService.getAll();
+        return ResponseEntity.ok(products);
+        // → HTTP 200 OK
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;ProductResponse&gt; getById(@PathVariable Long id) {
+        return ResponseEntity.ok(productService.getById(id));
+        // → HTTP 200 OK
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity&lt;ProductResponse&gt; update(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductRequest request) {
+
+        return ResponseEntity.ok(productService.update(id, request));
+        // → HTTP 200 OK
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity&lt;Void&gt; delete(@PathVariable Long id) {
+
+        productService.delete(id);
+
+        return ResponseEntity.noContent().build();
+        // → HTTP 204 No Content
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>QUAN SÁT:</strong> Với cùng một API, mỗi endpoint trả <strong>status khác nhau</strong> phụ thuộc vào ngữ nghĩa nghiệp vụ. Đây là lợi thế lớn của <code>ResponseEntity</code>.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan3-5">
+                            <h3>3.5. Custom Headers</h3>
+                            <p>Đôi khi cần trả thêm thông tin qua HTTP Headers — ví dụ: total count cho pagination, custom token, ...</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@GetMapping
+public ResponseEntity&lt;List&lt;ProductResponse&gt;&gt; getAll(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size) {
+
+    Page&lt;ProductResponse&gt; pageResult = productService.getAll(page, size);
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.add("X-Total-Count", String.valueOf(pageResult.getTotalElements()));
+    headers.add("X-Page", String.valueOf(page));
+    headers.add("X-Size", String.valueOf(size));
+
+    return ResponseEntity.ok()
+            .headers(headers)
+            .body(pageResult.getContent());
+}</code></pre>
+                            </div>
+
+                            <p>Response trả về:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json
+X-Total-Count: 150
+X-Page: 0
+X-Size: 20
+
+[
+  { "id": 1, "name": "Laptop Dell", ... },
+  { "id": 2, "name": "Chuột Logitech", ... }
+]</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 4: CẤU TRÚC RESPONSE CHUẨN
+                         ===================================================== -->
+                    <section id="phan4" class="section">
+                        <h2><i class="fas fa-clipboard-list"></i> CẤU TRÚC RESPONSE CHUẨN</h2>
+
+                        <div id="phan4-1">
+                            <h3>4.1. VẤN ĐỀ VỚI RESPONSE "TRẦN"</h3>
+                            <p>Nếu trả về trực tiếp object, mỗi API sẽ có cấu trúc khác nhau:</p>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-json">// GET /products/1
+{
+  "id": 1,
+  "name": "Laptop Dell",
+  "price": 18500000
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-json">// GET /products (pagination)
+{
+  "content": [...],
+  "totalElements": 150,
+  "totalPages": 8
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <p>Client phải xử lý <strong>nhiều format khác nhau</strong>. Không có metadata chung (như message, code, timestamp). Khó phân biệt response thành công và response lỗi.</p>
+
+                            <div class="warning-box">
+                                <p><strong>VẤN ĐỀ:</strong> Khi lỗi xảy ra, API thường trả về object lỗi với <strong>cấu trúc hoàn toàn khác</strong>. Client phải check status code và parse nhiều format → phức tạp, dễ sai.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-2">
+                            <h3>4.2. GIẢI PHÁP — API RESPONSE WRAPPER</h3>
+                            <p>Bọc tất cả response trong một <strong>envelope</strong> (phong bì) chung — gọi là <strong>ApiResponse</strong> hoặc <strong>ResponseWrapper</strong>.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class ApiResponse&lt;T&gt; {
+
+    private int code;           // Mã nội bộ (200, 1001, ...)
+    private String message;     // Thông báo
+    private T data;             // Dữ liệu chính
+    private LocalDateTime timestamp;
+
+    // ===== Static helper =====
+
+    public static &lt;T&gt; ApiResponse&lt;T&gt; success(T data) {
+        return ApiResponse.&lt;T&gt;builder()
+                .code(200)
+                .message("Success")
+                .data(data)
+                .timestamp(LocalDateTime.now())
+                .build();
+    }
+
+    public static &lt;T&gt; ApiResponse&lt;T&gt; success(String message, T data) {
+        return ApiResponse.&lt;T&gt;builder()
+                .code(200)
+                .message(message)
+                .data(data)
+                .timestamp(LocalDateTime.now())
+                .build();
+    }
+
+    public static &lt;T&gt; ApiResponse&lt;T&gt; error(int code, String message) {
+        return ApiResponse.&lt;T&gt;builder()
+                .code(code)
+                .message(message)
+                .data(null)
+                .timestamp(LocalDateTime.now())
+                .build();
+    }
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan4-3">
+                            <h3>4.3. RESPONSE THỐNG NHẤT</h3>
+
+                            <div class="two-cols">
+                                <div>
+                                    <p><strong>Response thành công:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+  "code": 200,
+  "message": "Success",
+  "data": {
+    "id": 1,
+    "name": "Laptop Dell",
+    "price": 18500000
+  },
+  "timestamp": "2026-11-15T10:30:00"
+}</code></pre>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p><strong>Response lỗi:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+  "code": 404,
+  "message": "Product not found",
+  "data": null,
+  "timestamp": "2026-11-15T10:30:00"
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>LỢI ÍCH:</strong> Client luôn parse cùng một cấu trúc. Có thể thêm metadata (timestamp, requestId, ...). Dễ phân biệt thành công/lỗi qua trường <code>code</code> và <code>data</code>. Dễ mở rộng sau này.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-4">
+                            <h3>4.4. ÁP DỤNG VÀO CONTROLLER</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@RestController
+@RequestMapping("/api/products")
+@RequiredArgsConstructor
+public class ProductController {
+
+    private final ProductService productService;
+
+    @PostMapping
+    public ResponseEntity&lt;ApiResponse&lt;ProductResponse&gt;&gt; create(
+            @Valid @RequestBody ProductRequest request) {
+
+        ProductResponse data = productService.create(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Product created", data));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;ApiResponse&lt;ProductResponse&gt;&gt; getById(
+            @PathVariable Long id) {
+
+        ProductResponse data = productService.getById(id);
+
+        return ResponseEntity.ok(ApiResponse.success(data));
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;ApiResponse&lt;List&lt;ProductResponse&gt;&gt;&gt; getAll() {
+
+        List&lt;ProductResponse&gt; data = productService.getAll();
+
+        return ResponseEntity.ok(ApiResponse.success(data));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; delete(@PathVariable Long id) {
+
+        productService.delete(id);
+
+        return ResponseEntity.ok(
+                ApiResponse.success("Product deleted", null));
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="response-box">
+                                <p><strong>QUAN SÁT:</strong> Response giờ có <strong>cấu trúc đồng nhất</strong> — luôn có code, message, data, timestamp. Client không cần lo format khác nhau nữa.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-5">
+                            <h3>4.5. CẤU TRÚC API RESPONSE NÂNG CAO — PHÂN TRANG</h3>
+                            <p>Với API có phân trang, cần thêm metadata:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class PageResponse&lt;T&gt; {
+
+    private List&lt;T&gt; content;
+    private int page;
+    private int size;
+    private long totalElements;
+    private int totalPages;
+    private boolean first;
+    private boolean last;
+
+    public static &lt;T&gt; PageResponse&lt;T&gt; from(Page&lt;T&gt; page) {
+        return PageResponse.&lt;T&gt;builder()
+                .content(page.getContent())
+                .page(page.getNumber())
+                .size(page.getSize())
+                .totalElements(page.getTotalElements())
+                .totalPages(page.getTotalPages())
+                .first(page.isFirst())
+                .last(page.isLast())
+                .build();
+    }
+}</code></pre>
+                            </div>
+
+                            <p>Sử dụng:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@GetMapping
+public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;ProductResponse&gt;&gt;&gt; getAll(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size) {
+
+    Page&lt;ProductResponse&gt; pageResult = productService.getAll(page, size);
+
+    return ResponseEntity.ok(
+            ApiResponse.success(PageResponse.from(pageResult)));
+}</code></pre>
+                            </div>
+
+                            <p>Response:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-json">{
+  "code": 200,
+  "message": "Success",
+  "data": {
+    "content": [
+      { "id": 1, "name": "Laptop Dell" },
+      { "id": 2, "name": "Chuột Logitech" }
+    ],
+    "page": 0,
+    "size": 20,
+    "totalElements": 150,
+    "totalPages": 8,
+    "first": true,
+    "last": false
+  },
+  "timestamp": "2026-11-15T10:30:00"
+}</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 5: XỬ LÝ NGOẠI LỆ
+                         ===================================================== -->
+                    <section id="phan5" class="section">
+                        <h2><i class="fas fa-bug"></i> XỬ LÝ NGOẠI LỆ</h2>
+
+                        <div id="phan5-1">
+                            <h3>5.1. VẤN ĐỀ KHI KHÔNG XỬ LÝ NGOẠI LỆ</h3>
+                            <p>Nếu không xử lý ngoại lệ, Spring Boot sẽ trả về response mặc định rất khó hiểu:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-json">// Khi có exception — response mặc định của Spring
+{
+  "timestamp": "2026-11-15T10:30:00.123+00:00",
+  "status": 500,
+  "error": "Internal Server Error",
+  "path": "/api/products/1"
+}</code></pre>
+                            </div>
+
+                            <p>Vấn đề:</p>
+                            <ul>
+                                <li><strong>Không có thông tin hữu ích</strong> cho Client.</li>
+                                <li><strong>Lộ thông tin nội bộ</strong> (nếu bật <code>debug</code>).</li>
+                                <li><strong>Không đồng nhất</strong> với response thành công.</li>
+                                <li>Không phân biệt được lỗi do validation, business, hay hệ thống.</li>
+                            </ul>
+                        </div>
+
+                        <div id="phan5-2">
+                            <h3>5.2. CÁC CÁCH XỬ LÝ NGOẠI LỆ</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Cách</th>
+                                        <th>Mô tả</th>
+                                        <th>Nhược điểm</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>try-catch trong từng API</strong></td>
+                                        <td>Bọc code trong try-catch, trả response tương ứng</td>
+                                        <td>Lặp code, khó bảo trì</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>@ExceptionHandler trong Controller</strong></td>
+                                        <td>Khai báo phương thức xử lý ngoại lệ ngay trong Controller</td>
+                                        <td>Chỉ áp dụng cho Controller đó</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>@RestControllerAdvice</strong></td>
+                                        <td>Xử lý ngoại lệ tập trung cho toàn bộ ứng dụng</td>
+                                        <td><strong>Khuyến nghị</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan5-3">
+                            <h3>5.3. CUSTOM EXCEPTION</h3>
+                            <p>Để xử lý tập trung, đầu tiên cần có các custom exception cho từng loại lỗi nghiệp vụ.</p>
+
+                            <h4>ResourceNotFoundException — Không tìm thấy dữ liệu</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">public class ResourceNotFoundException extends RuntimeException {
+
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
+
+    public ResourceNotFoundException(String resource, Long id) {
+        super(resource + " not found with id: " + id);
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>BadRequestException — Request không hợp lệ</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">public class BadRequestException extends RuntimeException {
+
+    public BadRequestException(String message) {
+        super(message);
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>BusinessException — Lỗi nghiệp vụ</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Getter
+public class BusinessException extends RuntimeException {
+
+    private final int code;
+
+    public BusinessException(int code, String message) {
+        super(message);
+        this.code = code;
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Nên kế thừa <code>RuntimeException</code> (unchecked) để không phải khai báo <code>throws</code> khắp nơi. Spring sẽ tự động rollback transaction khi có RuntimeException.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan5-4">
+                            <h3>5.4. NÉM EXCEPTION TRONG SERVICE</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class ProductService {
+
+    private final ProductRepository productRepository;
+
+    public ProductResponse getById(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException("Product", id));
+        return convertToResponse(product);
+    }
+
+    public ProductResponse create(ProductRequest request) {
+
+        // Kiểm tra nghiệp vụ
+        if (productRepository.existsByName(request.getName())) {
+            throw new BusinessException(
+                1001,
+                "Product name already exists"
+            );
+        }
+
+        if (request.getPrice().compareTo(BigDecimal.ZERO) < 0) {
+            throw new BadRequestException("Price must be positive");
+        }
+
+        Product product = new Product();
+        product.setName(request.getName());
+        product.setPrice(request.getPrice());
+
+        Product saved = productRepository.save(product);
+        return convertToResponse(saved);
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="exception-box">
+                                <p><strong>LƯU Ý:</strong> Service chỉ <strong>ném exception</strong>, không cần lo lắng về việc trả HTTP status. Việc mapping exception → HTTP status sẽ do <code>@RestControllerAdvice</code> đảm nhận.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan5-5">
+                            <h3>5.5. LUỒNG XỬ LÝ NGOẠI LỆ TỔNG QUÁT</h3>
+
+                            <div class="flow-diagram">
+                                <div class="flow-node blue">Client Request</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node orange">Controller</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node green">Service</div>
+                                <div class="flow-arrow" style="color:#c62828;">✗</div>
+                                <div class="flow-node red">Exception</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node purple">@RestControllerAdvice</div>
+                                <div class="flow-arrow">→</div>
+                                <div class="flow-node red">Error Response</div>
+                            </div>
+
+                            <p>Khi exception được ném từ Service, Spring sẽ:</p>
+                            <ol>
+                                <li>Kiểm tra xem có <code>@ExceptionHandler</code> tương ứng trong <code>@RestControllerAdvice</code> không.</li>
+                                <li>Nếu có → gọi phương thức handler đó → trả về response tương ứng.</li>
+                                <li>Nếu không có → dùng handler mặc định của Spring (thường trả 500).</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 6: GLOBAL HANDLER
+                         ===================================================== -->
+                    <section id="phan6" class="section">
+                        <h2><i class="fas fa-shield-alt"></i> GLOBAL EXCEPTION HANDLER</h2>
+
+                        <div id="phan6-1">
+                            <h3>6.1. @ControllerAdvice VÀ @RestControllerAdvice</h3>
+
+                            <div class="two-cols">
+                                <div class="card sec-response">
+                                    <span class="section-title" style="background-color:var(--response-color);">@ControllerAdvice</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li>Xử lý ngoại lệ cho các Controller <strong>truyền thống</strong> (trả HTML, JSP).</li>
+                                        <li>Phải tự ghi response body qua <code>ResponseEntity</code>.</li>
+                                        <li>Phù hợp cho ứng dụng web server-side rendering.</li>
+                                    </ul>
+                                </div>
+                                <div class="card sec-exception">
+                                    <span class="section-title" style="background-color:var(--exception-color);">@RestControllerAdvice</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li>Xử lý ngoại lệ cho các <strong>REST Controller</strong> (trả JSON).</li>
+                                        <li>Tự động chuyển response body thành JSON.</li>
+                                        <li><strong>Khuyến nghị cho REST API.</strong></li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>GHI NHỚ:</strong> <code>@RestControllerAdvice</code> = <code>@ControllerAdvice</code> + <code>@ResponseBody</code>. Với REST API, luôn dùng <code>@RestControllerAdvice</code>.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-2">
+                            <h3>6.2. XÂY DỰNG GLOBAL HANDLER</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    // ===== 404 - Không tìm thấy =====
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleNotFound(
+            ResourceNotFoundException ex) {
+
+        log.warn("Resource not found: {}", ex.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(404, ex.getMessage()));
+    }
+
+    // ===== 400 - Request không hợp lệ =====
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleBadRequest(
+            BadRequestException ex) {
+
+        log.warn("Bad request: {}", ex.getMessage());
+
+        return ResponseEntity
+                .badRequest()
+                .body(ApiResponse.error(400, ex.getMessage()));
+    }
+
+    // ===== 409 - Lỗi nghiệp vụ (trùng lặp) =====
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleBusiness(
+            BusinessException ex) {
+
+        log.warn("Business error: {}", ex.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(ex.getCode(), ex.getMessage()));
+    }
+
+    // ===== 500 - Lỗi không xác định =====
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleAll(
+            Exception ex) {
+
+        log.error("Unexpected error", ex);
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.error(500,
+                    "Internal server error"));
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>QUY TẮC QUAN TRỌNG:</strong> Các handler cụ thể (như <code>ResourceNotFoundException</code>) phải được xử lý <strong>trước</strong> handler tổng quát (<code>Exception</code>). Spring sẽ chọn handler <strong>cụ thể nhất</strong> — không phải handler đầu tiên trong file.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-3">
+                            <h3>6.3. RESPONSE LỖI THỐNG NHẤT</h3>
+
+                            <div class="two-cols">
+                                <div>
+                                    <p><strong>Lỗi 404:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+  "code": 404,
+  "message": "Product not found with id: 99",
+  "data": null,
+  "timestamp": "2026-11-15T10:30:00"
+}</code></pre>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p><strong>Lỗi 400:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+  "code": 400,
+  "message": "Price must be positive",
+  "data": null,
+  "timestamp": "2026-11-15T10:30:00"
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="response-box">
+                                <p><strong>LỢI ÍCH:</strong> Cả response thành công và lỗi đều có cấu trúc <code>ApiResponse</code>. Client chỉ cần kiểm tra trường <code>code</code> để biết kết quả — không cần đọc status khác nhau.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-4">
+                            <h3>6.4. XỬ LÝ NHIỀU EXCEPTION CÙNG LÚC</h3>
+                            <p>Một <code>@ExceptionHandler</code> có thể xử lý nhiều exception:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@ExceptionHandler({
+    IllegalArgumentException.class,
+    IllegalStateException.class
+})
+public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleBadInput(
+        RuntimeException ex) {
+
+    return ResponseEntity
+            .badRequest()
+            .body(ApiResponse.error(400, ex.getMessage()));
+}</code></pre>
+                            </div>
+
+                            <div class="exception-box">
+                                <p><strong>ỨNG DỤNG:</strong> Gom nhóm các exception có cùng cách xử lý để giảm số phương thức handler. Ví dụ: nhóm tất cả exception do client gây ra vào cùng một handler trả 400.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-5">
+                            <h3>6.5. CÁC EXCEPTION MẶC ĐỊNH CỦA SPRING</h3>
+                            <p>Spring có sẵn nhiều exception cần xử lý:</p>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Exception</th>
+                                        <th>Nguyên nhân</th>
+                                        <th>Nên trả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>MethodArgumentNotValidException</code></td>
+                                        <td>Validation fail (<code>@Valid</code>)</td>
+                                        <td><span class="http-status s4xx">400</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>HttpMessageNotReadableException</code></td>
+                                        <td>JSON sai format</td>
+                                        <td><span class="http-status s4xx">400</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>MethodArgumentTypeMismatchException</code></td>
+                                        <td>Sai kiểu path variable/param</td>
+                                        <td><span class="http-status s4xx">400</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>MissingServletRequestParameterException</code></td>
+                                        <td>Thiếu query param</td>
+                                        <td><span class="http-status s4xx">400</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>AccessDeniedException</code></td>
+                                        <td>Không có quyền</td>
+                                        <td><span class="http-status s4xx">403</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>AuthenticationException</code></td>
+                                        <td>Chưa đăng nhập</td>
+                                        <td><span class="http-status s4xx">401</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>DataIntegrityViolationException</code></td>
+                                        <td>Vi phạm constraint DB</td>
+                                        <td><span class="http-status s4xx">409</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>NoHandlerFoundException</code></td>
+                                        <td>URL không tồn tại</td>
+                                        <td><span class="http-status s4xx">404</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan6-6">
+                            <h3>6.6. GLOBAL HANDLER HOÀN CHỈNH</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    // ===== 400: Validation fail =====
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Map&lt;String, String&gt;&gt;&gt; handleValidation(
+            MethodArgumentNotValidException ex) {
+
+        Map&lt;String, String&gt; errors = new LinkedHashMap&lt;&gt;();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(err -> errors.put(
+                        err.getField(),
+                        err.getDefaultMessage()));
+
+        return ResponseEntity.badRequest().body(
+                ApiResponse.&lt;Map&lt;String, String&gt;&gt;builder()
+                        .code(400)
+                        .message("Validation failed")
+                        .data(errors)
+                        .timestamp(LocalDateTime.now())
+                        .build());
+    }
+
+    // ===== 400: JSON sai format =====
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleMalformedJson(
+            HttpMessageNotReadableException ex) {
+
+        return ResponseEntity.badRequest().body(
+                ApiResponse.error(400, "Malformed JSON request"));
+    }
+
+    // ===== 400: Sai kiểu path variable =====
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        return ResponseEntity.badRequest().body(
+                ApiResponse.error(400,
+                        "Invalid value for parameter: " + ex.getName()));
+    }
+
+    // ===== 404: Không tìm thấy =====
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleNotFound(
+            ResourceNotFoundException ex) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(404, ex.getMessage()));
+    }
+
+    // ===== 409: Vi phạm constraint DB =====
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleDataIntegrity(
+            DataIntegrityViolationException ex) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error(409,
+                        "Data conflict: " + ex.getMostSpecificCause().getMessage()));
+    }
+
+    // ===== 500: Lỗi không xác định =====
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleAll(
+            Exception ex) {
+
+        log.error("Unexpected error", ex);
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiResponse.error(500,
+                        "Internal server error"));
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>QUAN TRỌNG:</strong> Luôn có một handler tổng quát <code>@ExceptionHandler(Exception.class)</code> để bắt mọi exception không đoán trước. Điều này đảm bảo Client <strong>luôn nhận được response có cấu trúc</strong>, không bị lộ stack trace hay thông tin nội bộ.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 7: VALIDATION ERROR
+                         ===================================================== -->
+                    <section id="phan7" class="section">
+                        <h2><i class="fas fa-th-list"></i> XỬ LÝ LỖI VALIDATION</h2>
+
+                        <div id="phan7-1">
+                            <h3>7.1. VALIDATION FAIL XẢY RA KHI NÀO?</h3>
+                            <p>Khi Request DTO có annotation validation và Controller có <code>@Valid</code>, Spring tự động kiểm tra. Nếu fail → ném <code>MethodArgumentNotValidException</code>.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">public class ProductRequest {
+
+    @NotBlank(message = "Name must not be blank")
+    private String name;
+
+    @NotNull(message = "Price is required")
+    @DecimalMin(value = "0.01", message = "Price must be positive")
+    private BigDecimal price;
+
+    @PositiveOrZero(message = "Quantity must not be negative")
+    private Integer quantity;
+}</code></pre>
+                            </div>
+
+                            <p>Client gửi dữ liệu không hợp lệ:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-json">{
+  "name": "",
+  "price": -100,
+  "quantity": -5
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan7-2">
+                            <h3>7.2. TRÍCH XUẤT CHI TIẾT LỖI</h3>
+                            <p><code>MethodArgumentNotValidException</code> chứa rất nhiều thông tin hữu ích:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@ExceptionHandler(MethodArgumentNotValidException.class)
+public ResponseEntity&lt;ApiResponse&lt;Map&lt;String, String&gt;&gt;&gt; handleValidation(
+        MethodArgumentNotValidException ex) {
+
+    Map&lt;String, String&gt; errors = new LinkedHashMap&lt;&gt;();
+
+    // Lấy lỗi theo từng trường
+    for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+        errors.put(
+                fieldError.getField(),
+                fieldError.getDefaultMessage());
+    }
+
+    // Lấy lỗi ở cấp object (nếu có)
+    for (ObjectError objectError : ex.getBindingResult().getGlobalErrors()) {
+        errors.put(
+                objectError.getObjectName(),
+                objectError.getDefaultMessage());
+    }
+
+    return ResponseEntity.badRequest().body(
+            ApiResponse.&lt;Map&lt;String, String&gt;&gt;builder()
+                    .code(400)
+                    .message("Validation failed")
+                    .data(errors)
+                    .timestamp(LocalDateTime.now())
+                    .build());
+}</code></pre>
+                            </div>
+
+                            <p>Response trả về:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-json">{
+  "code": 400,
+  "message": "Validation failed",
+  "data": {
+    "name": "Name must not be blank",
+    "price": "Price must be positive",
+    "quantity": "Quantity must not be negative"
+  },
+  "timestamp": "2026-11-15T10:30:00"
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>ƯU ĐIỂM:</strong> Client nhận được <strong>chính xác trường nào sai và tại sao</strong> → dễ dàng hiển thị lỗi ngay dưới input field tương ứng. Đây là UX tốt nhất cho form validation.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-3">
+                            <h3>7.3. XỬ LÝ CONSTRAINT VIOLATION</h3>
+                            <p>Khi validate ở tầng khác (không phải Controller DTO) — ví dụ trong Service hoặc khi có <code>@Validated</code> ở class — exception là <code>ConstraintViolationException</code>.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@ExceptionHandler(ConstraintViolationException.class)
+public ResponseEntity&lt;ApiResponse&lt;Map&lt;String, String&gt;&gt;&gt; handleConstraintViolation(
+        ConstraintViolationException ex) {
+
+    Map&lt;String, String&gt; errors = new LinkedHashMap&lt;&gt;();
+
+    for (ConstraintViolation&lt;?&gt; violation : ex.getConstraintViolations()) {
+        String path = violation.getPropertyPath().toString();
+        String field = path.substring(path.lastIndexOf('.') + 1);
+        errors.put(field, violation.getMessage());
+    }
+
+    return ResponseEntity.badRequest().body(
+            ApiResponse.&lt;Map&lt;String, String&gt;&gt;builder()
+                    .code(400)
+                    .message("Validation failed")
+                    .data(errors)
+                    .timestamp(LocalDateTime.now())
+                    .build());
+}</code></pre>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>PHÂN BIỆT:</strong></p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li><code>MethodArgumentNotValidException</code> — validation DTO tại Controller.</li>
+                                    <li><code>ConstraintViolationException</code> — validation method params (khi class có <code>@Validated</code>) hoặc validate thủ công.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 8: THỰC HÀNH & BÀI TẬP
+                         ===================================================== -->
+                    <section id="phan8" class="section">
+                        <h2><i class="fas fa-graduation-cap"></i> THỰC HÀNH &amp; BÀI TẬP</h2>
+
+                        <div id="phan8-1">
+                            <h3>8.1. VÍ DỤ HOÀN CHỈNH</h3>
+
+                            <h4>Bước 1: Định nghĩa Custom Exception</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// exception/ResourceNotFoundException.java
+public class ResourceNotFoundException extends RuntimeException {
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
+}
+
+// exception/BusinessException.java
+@Getter
+public class BusinessException extends RuntimeException {
+    private final int code;
+
+    public BusinessException(int code, String message) {
+        super(message);
+        this.code = code;
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Bước 2: Định nghĩa ApiResponse</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// dto/ApiResponse.java
+@Getter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class ApiResponse&lt;T&gt; {
+    private int code;
+    private String message;
+    private T data;
+    private LocalDateTime timestamp;
+
+    public static &lt;T&gt; ApiResponse&lt;T&gt; success(T data) {
+        return ApiResponse.&lt;T&gt;builder()
+                .code(200).message("Success").data(data)
+                .timestamp(LocalDateTime.now()).build();
+    }
+
+    public static &lt;T&gt; ApiResponse&lt;T&gt; error(int code, String message) {
+        return ApiResponse.&lt;T&gt;builder()
+                .code(code).message(message).data(null)
+                .timestamp(LocalDateTime.now()).build();
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Bước 3: Global Handler</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleNotFound(
+            ResourceNotFoundException ex) {
+        return ResponseEntity.status(404)
+                .body(ApiResponse.error(404, ex.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Map&lt;String, String&gt;&gt;&gt; handleValidation(
+            MethodArgumentNotValidException ex) {
+        Map&lt;String, String&gt; errors = new LinkedHashMap&lt;&gt;();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(e -> errors.put(e.getField(), e.getDefaultMessage()));
+
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.&lt;Map&lt;String, String&gt;&gt;builder()
+                        .code(400).message("Validation failed")
+                        .data(errors).timestamp(LocalDateTime.now()).build());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleAll(Exception ex) {
+        log.error("Unexpected error", ex);
+        return ResponseEntity.status(500)
+                .body(ApiResponse.error(500, "Internal server error"));
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Bước 4: Controller sử dụng</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@RestController
+@RequestMapping("/api/products")
+@RequiredArgsConstructor
+public class ProductController {
+
+    private final ProductService productService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;ApiResponse&lt;ProductResponse&gt;&gt; getById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(productService.getById(id)));
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;ApiResponse&lt;ProductResponse&gt;&gt; create(
+            @Valid @RequestBody ProductRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(productService.create(request)));
+    }
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan8-2">
+                            <h3>8.2. TEST CÁC TRƯỜNG HỢP</h3>
+
+                            <div class="qa-item">
+                                <div class="q">Test 1: Lấy sản phẩm tồn tại</div>
+                                <div class="a">
+                                    <span class="http-status s2xx">200</span> Response có <code>data</code> và <code>code=200</code>.
+                                </div>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="q">Test 2: Lấy sản phẩm không tồn tại</div>
+                                <div class="a">
+                                    <span class="http-status s4xx">404</span> Response có <code>message="Product not found"</code>, <code>data=null</code>.
+                                </div>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="q">Test 3: Tạo sản phẩm với dữ liệu hợp lệ</div>
+                                <div class="a">
+                                    <span class="http-status s2xx">201</span> Response có <code>data</code> là sản phẩm mới.
+                                </div>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="q">Test 4: Tạo sản phẩm với dữ liệu không hợp lệ</div>
+                                <div class="a">
+                                    <span class="http-status s4xx">400</span> Response có <code>data</code> là object chứa các lỗi theo trường.
+                                </div>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="q">Test 5: Gửi JSON sai format</div>
+                                <div class="a">
+                                    <span class="http-status s4xx">400</span> Response có <code>message="Malformed JSON request"</code>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan8-3">
+                            <h3>8.3. BÀI TẬP THỰC HÀNH</h3>
+
+                            <div class="card sec-green">
+                                <span class="section-title" style="background-color:#66bb6a;">BÀI 1: API RESPONSE WRAPPER</span>
+                                <p><strong>Yêu cầu:</strong> Tạo class <code>ApiResponse&lt;T&gt;</code> có các trường:</p>
+                                <ul>
+                                    <li><code>code</code> (int): Mã nội bộ.</li>
+                                    <li><code>message</code> (String): Thông báo.</li>
+                                    <li><code>data</code> (T): Dữ liệu.</li>
+                                    <li><code>timestamp</code> (LocalDateTime).</li>
+                                    <li><code>requestId</code> (String): Mã request để trace.</li>
+                                </ul>
+                                <p>Yêu cầu:</p>
+                                <ol>
+                                    <li>Tạo các static helper: <code>success(data)</code>, <code>success(message, data)</code>, <code>error(code, message)</code>.</li>
+                                    <li>Tự sinh <code>requestId</code> bằng <code>UUID.randomUUID()</code>.</li>
+                                    <li>Áp dụng vào Controller cho cả response thành công và lỗi.</li>
+                                </ol>
+                            </div>
+
+                            <div class="card sec-orange">
+                                <span class="section-title" style="background-color:#ff9800;">BÀI 2: XỬ LÝ EXCEPTION CHO CATEGORY</span>
+                                <p><strong>Yêu cầu:</strong> Xây dựng chức năng CRUD cho <code>Category</code> với:</p>
+                                <ol>
+                                    <li>Tạo custom exception <code>CategoryNotFoundException</code>, <code>CategoryAlreadyExistsException</code>.</li>
+                                    <li>Service ném exception tương ứng khi không tìm thấy / trùng tên.</li>
+                                    <li>Global handler xử lý:
+                                        <ul style="margin-top:5px;">
+                                            <li><code>CategoryNotFoundException</code> → 404.</li>
+                                            <li><code>CategoryAlreadyExistsException</code> → 409.</li>
+                                            <li><code>MethodArgumentNotValidException</code> → 400 với chi tiết trường lỗi.</li>
+                                            <li><code>Exception</code> → 500.</li>
+                                        </ul>
+                                    </li>
+                                    <li>Test tất cả các case bằng Postman.</li>
+                                </ol>
+                            </div>
+
+                            <div class="card sec-response">
+                                <span class="section-title" style="background-color:var(--response-color);">BÀI 3: XỬ LÝ LỖI NÂNG CAO</span>
+                                <p><strong>Yêu cầu:</strong> Xây dựng Global Handler xử lý đầy đủ các exception sau:</p>
+                                <table class="main-table">
+                                    <thead>
+                                        <tr><th>Exception</th><th>Status</th><th>Message</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td><code>MethodArgumentNotValidException</code></td><td>400</td><td>Chi tiết lỗi theo trường</td></tr>
+                                        <tr><td><code>HttpMessageNotReadableException</code></td><td>400</td><td>"Malformed JSON"</td></tr>
+                                        <tr><td><code>MethodArgumentTypeMismatchException</code></td><td>400</td><td>"Invalid parameter: {name}"</td></tr>
+                                        <tr><td><code>ResourceNotFoundException</code></td><td>404</td><td>Message từ exception</td></tr>
+                                        <tr><td><code>BusinessException</code></td><td>409</td><td>Message từ exception</td></tr>
+                                        <tr><td><code>DataIntegrityViolationException</code></td><td>409</td><td>"Data conflict"</td></tr>
+                                        <tr><td><code>Exception</code></td><td>500</td><td>"Internal server error"</td></tr>
+                                    </tbody>
+                                </table>
+                                <p>Yêu cầu thêm: Log các lỗi 5xx ở mức ERROR, lỗi 4xx ở mức WARN.</p>
+                            </div>
+
+                            <div class="card sec-exception">
+                                <span class="section-title" style="background-color:var(--exception-color);">BÀI 4: CÂU HỎI LÝ THUYẾT</span>
+                                <ol>
+                                    <li>ResponseEntity là gì? Khác gì so với trả về object trực tiếp?</li>
+                                    <li>Kể tên 3 cách tạo ResponseEntity với status 201 Created.</li>
+                                    <li>Tại sao cần có API Response Wrapper? Cho ví dụ response trước và sau khi áp dụng.</li>
+                                    <li>Sự khác nhau giữa <code>@ControllerAdvice</code> và <code>@RestControllerAdvice</code>?</li>
+                                    <li>Tại sao nên kế thừa RuntimeException cho custom exception?</li>
+                                    <li><code>MethodArgumentNotValidException</code> khác gì <code>ConstraintViolationException</code>?</li>
+                                    <li>Làm thế nào để lấy được chi tiết lỗi validation theo từng trường?</li>
+                                    <li>Tại sao phải có handler tổng quát <code>@ExceptionHandler(Exception.class)</code>?</li>
+                                    <li>Nêu luồng xử lý exception tổng quát trong Spring Boot.</li>
+                                    <li>Làm thế nào để trả response lỗi có cùng cấu trúc với response thành công?</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="note-box" style="margin-top:25px;">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            <div>
+                                <strong>TỔNG KẾT:</strong> Response và Exception Handling là <strong>hai mặt của cùng một đồng xu</strong>. Một API chuyên nghiệp cần: (1) dùng <strong>ResponseEntity</strong> để kiểm soát status/headers/body, (2) trả response theo <strong>cấu trúc ApiResponse thống nhất</strong>, (3) ném exception từ Service cho mọi lỗi nghiệp vụ, (4) dùng <strong>@RestControllerAdvice</strong> để xử lý tập trung, (5) luôn có handler tổng quát trả 500. Khi làm đúng, Client sẽ có trải nghiệm nhất quán và lập trình viên dễ bảo trì.
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const navLinks = document.querySelectorAll('.spring-response-wrapper .nav-link');
+        const sections = document.querySelectorAll('.spring-response-wrapper .section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                link.classList.add('active');
+                const targetId = link.getAttribute('href').substring(1);
+                document.getElementById(targetId).classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(highlightVisibleCode, 50);
+            });
+        });
+
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const codeEl = codeBlock.querySelector('pre code') || codeBlock.querySelector('pre');
+            if (!codeEl) return;
+            const text = codeEl.textContent;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    button.textContent = '✓ Copied!';
+                    setTimeout(() => button.textContent = 'Copy', 1500);
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                button.textContent = '✓ Copied!';
+                setTimeout(() => button.textContent = 'Copy', 1500);
+            }
+        }
+
+        function highlightVisibleCode() {
+            if (!window.hljs) return;
+            document.querySelectorAll('.spring-response-wrapper .section.active pre code:not(.hljs)').forEach(block => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', highlightVisibleCode);
+    </script>
+</body>
+</html>

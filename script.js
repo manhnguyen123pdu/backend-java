@@ -299,18 +299,10 @@ const lessons = [
         icon: "fa-diagram-project"
     },
 
-    {
-        id: 30,
-        phase: 4,
-        category: "Spring Boot",
-        title: "Cascade Operations & Fetch Strategies",
-        description: "Cascade, Lazy Loading và Eager Loading.",
-        duration: 120,
-        icon: "fa-bolt"
-    },
+   
 
     {
-        id: 31,
+        id: 30,
         phase: 4,
         category: "Spring Boot",
         title: "Many-to-Many Relationship - Phần 1",
@@ -320,7 +312,7 @@ const lessons = [
     },
 
     {
-        id: 32,
+        id: 31,
         phase: 4,
         category: "Spring Boot",
         title: "Many-to-Many Relationship - Phần 2",
@@ -328,7 +320,15 @@ const lessons = [
         duration: 120,
         icon: "fa-network-wired"
     },
-
+ {
+        id: 32,
+        phase: 4,
+        category: "Spring Boot",
+        title: "RESPONSE & EXCEPTION",
+        description: "Cascade, LazyRESPONSE & EXCEPTION",
+        duration: 120,
+        icon: "fa-bolt"
+    },
     {
         id: 33,
         phase: 4,

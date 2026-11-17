@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE-TO-MANY &amp; MANY-TO-ONE - SPRING BOOT &amp; JPA/HIBERNATE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        /* =========================================================
+           CSS SCOPE TRONG .jpa-mapping-wrapper
+           ========================================================= */
+        .jpa-mapping-wrapper {
+            --primary-color: #1c2260;
+            --text-color: #333;
+            --bg-light-blue: #eef2fb;
+            --bg-light-red: #fdf4f4;
+            --bg-light-green: #f1f9f1;
+            --border-color: #d1d5db;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --code-keyword: #569cd6;
+            --code-string: #ce9178;
+            --code-class: #4ec9b0;
+            --code-method: #dcdcaa;
+            --danger-color: #dc3545;
+
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+        }
+
+        .jpa-mapping-wrapper * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        .jpa-mapping-wrapper .container {
+            max-width: 1300px;
+            width: 100%;
+            background-color: #F8F7FB;
+        }
+
+        /* Header */
+        .jpa-mapping-wrapper .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        .jpa-mapping-wrapper .header h1 {
+            font-size: 34px;
+            color: var(--primary-color);
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .jpa-mapping-wrapper .header p {
+            font-size: 16px;
+            color: #555;
+        }
+
+        /* Section Titles */
+        .jpa-mapping-wrapper .section-title {
+            display: inline-block;
+            background-color: #5c6bc0;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Common Card Style */
+        .jpa-mapping-wrapper .card {
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+        }
+
+        /* Code Block */
+        .jpa-mapping-wrapper .code-block {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            position: relative;
+        }
+        .jpa-mapping-wrapper .code-block pre { margin: 0; }
+        .jpa-mapping-wrapper .code-block .keyword { color: var(--code-keyword); }
+        .jpa-mapping-wrapper .code-block .string { color: var(--code-string); }
+        .jpa-mapping-wrapper .code-block .class { color: var(--code-class); }
+        .jpa-mapping-wrapper .code-block .method { color: var(--code-method); }
+        .jpa-mapping-wrapper .code-block .annotation { color: #ffd700; font-weight: bold; }
+
+        .jpa-mapping-wrapper .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255,255,255,0.15);
+            color: #ddd;
+            border: 1px solid #444;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .jpa-mapping-wrapper .copy-btn:hover { background: #6DB33F; color: #fff; }
+
+        /* Flex Layouts */
+        .jpa-mapping-wrapper .flex-row {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+        .jpa-mapping-wrapper .flex-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Section Colors */
+        .jpa-mapping-wrapper .sec-1 { background-color: var(--bg-light-blue); border-color: #c2d1f0; }
+        .jpa-mapping-wrapper .sec-2 { background-color: var(--bg-light-red); border-color: #f5c6cb; }
+        .jpa-mapping-wrapper .sec-3 { background-color: var(--bg-light-green); border-color: #c3e6cb; }
+        .jpa-mapping-wrapper .sec-4 { background-color: #fffde7; border-color: #ffe082; }
+
+        /* Diagram Box */
+        .jpa-mapping-wrapper .diagram-box {
+            border: 2px solid #5c6bc0;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+            background: white;
+            width: 150px;
+            font-weight: bold;
+        }
+
+        /* Tables */
+        .jpa-mapping-wrapper .table-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .jpa-mapping-wrapper .mini-table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+            text-align: left;
+        }
+        .jpa-mapping-wrapper .mini-table th {
+            background-color: #e3f2fd;
+            padding: 8px;
+            border: 1px solid #90caf9;
+            text-align: center;
+        }
+        .jpa-mapping-wrapper .mini-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+        .jpa-mapping-wrapper .text-danger { color: var(--danger-color); font-weight: bold; text-align: center; }
+
+        /* Main Table */
+        .jpa-mapping-wrapper .main-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin: 10px 0;
+        }
+        .jpa-mapping-wrapper .main-table th {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+        .jpa-mapping-wrapper .main-table td {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+        .jpa-mapping-wrapper .main-table .icon-cell {
+            width: 60px;
+            text-align: center;
+            font-size: 22px;
+        }
+        .jpa-mapping-wrapper .main-table .type-cell { width: 30%; font-weight: bold;}
+        .jpa-mapping-wrapper .main-table .type-cell span { display: block; font-weight: normal; color: #555; margin-top: 5px; font-size: 14px;}
+
+        .jpa-mapping-wrapper .icon-persist { color: #4caf50; }
+        .jpa-mapping-wrapper .icon-merge { color: #2196f3; }
+        .jpa-mapping-wrapper .icon-remove { color: #f44336; }
+        .jpa-mapping-wrapper .icon-refresh { color: #9c27b0; }
+        .jpa-mapping-wrapper .icon-detach { color: #ff9800; }
+        .jpa-mapping-wrapper .icon-all { color: #ffc107; }
+
+        /* Flow */
+        .jpa-mapping-wrapper .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .jpa-mapping-wrapper .flow-box {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .jpa-mapping-wrapper .flow-box.save { border: 2px solid #4caf50; }
+        .jpa-mapping-wrapper .flow-box.update { border: 2px solid #2196f3; }
+        .jpa-mapping-wrapper .flow-box.delete { border: 2px solid #f44336; }
+        .jpa-mapping-wrapper .flow-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .jpa-mapping-wrapper .flow-box.save .flow-header { color: #4caf50; }
+        .jpa-mapping-wrapper .flow-box.update .flow-header { color: #2196f3; }
+        .jpa-mapping-wrapper .flow-box.delete .flow-header { color: #f44336; }
+        .jpa-mapping-wrapper .flow-list { list-style: none; padding-left: 5px;}
+        .jpa-mapping-wrapper .flow-list li { margin-bottom: 5px; font-size: 14px;}
+        .jpa-mapping-wrapper .flow-arrow { color: #666; font-size: 24px; }
+
+        /* Note box */
+        .jpa-mapping-wrapper .note-box {
+            background-color: #fff9e6;
+            border: 1px solid #ffe082;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .note-box i { color: #fbc02d; font-size: 22px; flex-shrink: 0; }
+
+        /* Info box */
+        .jpa-mapping-wrapper .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .tip-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .danger-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        /* Comparison Two-cols */
+        .jpa-mapping-wrapper .two-cols {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        .jpa-mapping-wrapper .two-cols > * { flex: 1; }
+
+        /* API endpoint */
+        .jpa-mapping-wrapper .api-endpoint {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #2d2d2d;
+            border-radius: 5px;
+            padding: 8px 14px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #ddd;
+            margin: 5px 0;
+        }
+        .jpa-mapping-wrapper .method {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 11px;
+            color: white;
+        }
+        .jpa-mapping-wrapper .method.post { background: #4caf50; }
+        .jpa-mapping-wrapper .method.get { background: #2196f3; }
+        .jpa-mapping-wrapper .method.put { background: #ff9800; }
+        .jpa-mapping-wrapper .method.delete { background: #f44336; }
+
+        /* Sidebar Navigation */
+        .jpa-mapping-wrapper .content-wrapper {
+            display: flex;
+            background: #F8F7FB;
+        }
+        .jpa-mapping-wrapper .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: #1c2260;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .jpa-mapping-wrapper .nav-list { list-style: none; padding: 0 10px; }
+        .jpa-mapping-wrapper .nav-item { margin-bottom: 4px; }
+        .jpa-mapping-wrapper .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            color: #c5cbe8;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .jpa-mapping-wrapper .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .jpa-mapping-wrapper .nav-link.active {
+            background: rgba(109,179,63,0.25);
+            color: #fff;
+            border-left: 3px solid #6DB33F;
+        }
+        .jpa-mapping-wrapper .nav-link i { width: 16px; text-align: center; }
+
+        .jpa-mapping-wrapper .main-content {
+            flex: 1;
+            padding: 30px;
+            max-width: calc(100% - 240px);
+        }
+
+        /* Sections */
+        .jpa-mapping-wrapper .section { display: none; animation: fadeIn 0.3s; }
+        .jpa-mapping-wrapper .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .jpa-mapping-wrapper .section h2 {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #5c6bc0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .jpa-mapping-wrapper .section h2 i { color: #6DB33F; }
+        .jpa-mapping-wrapper .section h3 {
+            color: #2a3366;
+            font-size: 17px;
+            margin: 22px 0 12px;
+            padding-left: 10px;
+            border-left: 4px solid #6DB33F;
+        }
+        .jpa-mapping-wrapper .section h4 { color: #333; font-size: 15px; margin: 15px 0 8px; }
+        .jpa-mapping-wrapper .section p { margin-bottom: 10px; font-size: 14.5px; }
+        .jpa-mapping-wrapper .section ul, .jpa-mapping-wrapper .section ol { margin: 8px 0 12px 25px; font-size: 14.5px; }
+        .jpa-mapping-wrapper .section li { margin-bottom: 5px; }
+        .jpa-mapping-wrapper code {
+            background: #eef2fb;
+            color: #c7254e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            border: 1px solid #dde4f0;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .jpa-mapping-wrapper .content-wrapper { flex-direction: column; }
+            .jpa-mapping-wrapper .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 10px 0;
+            }
+            .jpa-mapping-wrapper .nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+            .jpa-mapping-wrapper .main-content { max-width: 100%; padding: 20px 15px; }
+            .jpa-mapping-wrapper .two-cols { flex-direction: column; }
+            .jpa-mapping-wrapper .flex-row { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="jpa-mapping-wrapper">
+        <div class="container">
+           
+
+            <div class="content-wrapper">
+                <nav class="sidebar">
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan1" class="nav-link active">
+                                <i class="fas fa-project-diagram"></i> LÝ THUYẾT &amp; DATABASE
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan2" class="nav-link">
+                                <i class="fas fa-code"></i> ÁNH XẠ TRONG JPA
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan3" class="nav-link">
+                                <i class="fas fa-cogs"></i> CƠ CHẾ &amp; LƯU Ý
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan4" class="nav-link">
+                                <i class="fas fa-laptop-code"></i> THỰC HÀNH CRUD
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan5" class="nav-link">
+                                <i class="fas fa-chart-line"></i> BÀI TẬP
+                            </a>
+                        </li>
+                    </ul>
+            <p style="color: white; position: fixed; bottom: 20px;">GV: Nguyễn Đình Mạnh</p>
+                    
+                </nav>
+
+                <main class="main-content">
+            <header  class="header">
+                <h1><i class="fas fa-sitemap"></i> ONE-TO-MANY &amp; MANY-TO-ONE</h1>
+            </header>
+                    <!-- =====================================================
+                         PHẦN 1: LÝ THUYẾT & THIẾT KẾ DATABASE
+                         ===================================================== -->
+                    <section id="phan1" class="section active">
+                        <h2><i class="fas fa-project-diagram"></i> LÝ THUYẾT &amp; THIẾT KẾ DATABASE</h2>
+
+                        <div id="phan1-1">
+                            <h3>1.1. GIỚI THIỆU VỀ ONE-TO-MANY &amp; MANY-TO-ONE</h3>
+                            <p>Trong các ứng dụng Backend, dữ liệu thường được tổ chức thành nhiều bảng và có mối quan hệ với nhau. Một trong những mối quan hệ phổ biến nhất là <strong>One-to-Many</strong> (Một-Nhiều) và chiều ngược lại của nó là <strong>Many-to-One</strong> (Nhiều-Một).</p>
+                            <p>Ví dụ, trong một hệ thống bán hàng:</p>
+                            <ul>
+                                <li>Một <code>Category</code> (danh mục) có thể chứa nhiều <code>Product</code> (sản phẩm).</li>
+                                <li>Ngược lại, mỗi <code>Product</code> chỉ thuộc về một <code>Category</code>.</li>
+                            </ul>
+                            <p>Trong cơ sở dữ liệu quan hệ, đây chính là quan hệ <strong>One-to-Many</strong> nhìn từ phía Category và <strong>Many-to-One</strong> nhìn từ phía Product.</p>
+
+                            <div class="info-box">
+                                <p><strong>Ghi nhớ:</strong> One-to-Many và Many-to-One thực chất là <strong>hai cách nhìn của cùng một mối quan hệ</strong>. Category có nhiều Product (One-to-Many), và Product thuộc một Category (Many-to-One).</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-2">
+                            <h3>1.2. ONE-TO-MANY &amp; MANY-TO-ONE LÀ GÌ?</h3>
+                            <p><strong>One-to-Many (1-N)</strong> là mối quan hệ mà một bản ghi ở Entity A có thể liên kết với nhiều bản ghi ở Entity B, nhưng mỗi bản ghi ở Entity B chỉ liên kết với tối đa một bản ghi ở Entity A.</p>
+                            <p><strong>Many-to-One (N-1)</strong> là chiều ngược lại: nhiều bản ghi ở Entity B cùng trỏ về một bản ghi ở Entity A.</p>
+
+                            <p><strong>Một số ví dụ thực tế:</strong></p>
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr>
+                                            <th>One (1)</th>
+                                            <th>Many (N)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Category</td><td>Product</td></tr>
+                                        <tr><td>Department</td><td>Employee</td></tr>
+                                        <tr><td>Author</td><td>Book</td></tr>
+                                        <tr><td>Order</td><td>OrderItem</td></tr>
+                                        <tr><td>Customer</td><td>Order</td></tr>
+                                        <tr><td>Post</td><td>Comment</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <p>Ví dụ quan hệ <code>Category</code> và <code>Product</code>:</p>
+
+                            <div style="display: flex; justify-content: center; gap: 40px; padding: 20px 0; align-items: center;">
+                                <div class="diagram-box" style="border-color: #5c6bc0;">
+                                    Category<br><span style="font-size:12px; font-weight:normal;">(1)</span>
+                                </div>
+                                <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+                                    <div style="font-size:13px; color:#666;">1 - N</div>
+                                    <div style="width:80px; height:2px; background:#666; position:relative;">
+                                        <div style="position:absolute; right:-2px; top:-4px; width:0; height:0; border-left:8px solid #666; border-top:5px solid transparent; border-bottom:5px solid transparent;"></div>
+                                    </div>
+                                </div>
+                                <div class="diagram-box" style="border-color:#6DB33F;">
+                                    Product<br><span style="font-size:12px; font-weight:normal;">(N)</span>
+                                </div>
+                            </div>
+
+                            <ul>
+                                <li><code>Category</code> có thể có nhiều <code>Product</code>.</li>
+                                <li>Mỗi <code>Product</code> chỉ thuộc về một <code>Category</code>.</li>
+                                <li>Một <code>Category</code> có thể chưa có <code>Product</code> nào.</li>
+                                <li>Một <code>Product</code> có thể chưa thuộc <code>Category</code> nào (nếu nghiệp vụ cho phép).</li>
+                            </ul>
+
+                            <div class="warning-box">
+                                <p><strong>Lưu ý:</strong> Mặc dù nghe có vẻ ngược nhau, nhưng One-to-Many và Many-to-One là hai mặt của cùng một quan hệ. Trong JPA, việc sử dụng <code>@OneToMany</code> hay <code>@ManyToOne</code> phụ thuộc vào phía nào đang được khai báo.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-3">
+                            <h3>1.3. THIẾT KẾ ONE-TO-MANY TRONG DATABASE</h3>
+                            <p>Trước khi tìm hiểu JPA, cần hiểu cách thiết kế quan hệ này ở cấp độ cơ sở dữ liệu. Giả sử có hai bảng:</p>
+
+                            <h4>Bảng categories</h4>
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr><th>id</th><th>name</th><th>description</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>1</td><td>Laptop</td><td>Máy tính xách tay</td></tr>
+                                        <tr><td>2</td><td>Phụ kiện</td><td>Phụ kiện máy tính</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h4>Bảng products</h4>
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr><th>id</th><th>name</th><th>price</th><th>category_id</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>1</td><td>Laptop Dell</td><td>18500000</td><td>1</td></tr>
+                                        <tr><td>2</td><td>Laptop HP</td><td>17000000</td><td>1</td></tr>
+                                        <tr><td>3</td><td>Chuột Logitech</td><td>350000</td><td>2</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <p>Trong thiết kế trên:</p>
+                            <ul>
+                                <li><code>categories.id</code> là Primary Key.</li>
+                                <li><code>products.id</code> là Primary Key.</li>
+                                <li><code>products.category_id</code> là <strong>Foreign Key</strong> tham chiếu đến <code>categories.id</code>.</li>
+                                <li><code>products.category_id</code> <strong>KHÔNG có ràng buộc UNIQUE</strong>, vì nhiều Product có thể cùng trỏ về một Category.</li>
+                            </ul>
+
+                            <h4>Điểm khác biệt so với One-to-One</h4>
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu chí</th>
+                                        <th>One-to-One</th>
+                                        <th>One-to-Many</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Foreign Key đặt ở đâu?</td>
+                                        <td>Một trong hai bảng</td>
+                                        <td>Bảng "Many" (phía N)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Có UNIQUE constraint?</td>
+                                        <td>Có</td>
+                                        <td>Không</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Ví dụ</td>
+                                        <td>User - UserProfile</td>
+                                        <td>Category - Product</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="info-box">
+                                <p><strong>Điểm quan trọng:</strong> Với quan hệ One-to-Many, khóa ngoại <strong>luôn được đặt ở bảng phía "Many"</strong>. Bảng "One" không cần lưu thông tin về bảng "Many".</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-4">
+                            <h3>1.4. SQL TẠO BẢNG</h3>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-sql">CREATE TABLE categories (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description VARCHAR(500)
+);
+
+CREATE TABLE products (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    price DECIMAL(15, 2) NOT NULL,
+    quantity INT NOT NULL,
+
+    category_id BIGINT,
+
+    CONSTRAINT fk_product_category
+    FOREIGN KEY (category_id)
+    REFERENCES categories(id)
+);</code></pre>
+                            </div>
+
+                            <div class="note-box">
+                                <i class="fa-regular fa-lightbulb"></i>
+                                <div>
+                                    <strong>LƯU Ý:</strong> Cột <code>category_id</code> ở bảng <code>products</code> không có ràng buộc UNIQUE. Nhiều sản phẩm có thể cùng thuộc một danh mục. Đây chính là điểm khác biệt cốt lõi so với quan hệ One-to-One.
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 2: ÁNH XẠ TRONG JPA
+                         ===================================================== -->
+                    <section id="phan2" class="section">
+                        <h2><i class="fas fa-code"></i> ÁNH XẠ ONE-TO-MANY &amp; MANY-TO-ONE TRONG JPA</h2>
+
+                        <div id="phan2-1">
+                            <h3>2.1. CÁC KIỂU ÁNH XẠ</h3>
+                            <p>Trong JPA, quan hệ One-to-Many có thể được khai báo theo hai kiểu chính:</p>
+                            <ul>
+                                <li><strong>Unidirectional</strong> (một chiều): Chỉ một phía biết đến phía còn lại.</li>
+                                <li><strong>Bidirectional</strong> (hai chiều): Cả hai phía đều biết đến nhau.</li>
+                            </ul>
+
+                            <h4>2.1.1. Unidirectional One-to-Many (chỉ Category biết Product)</h4>
+                            <p>Category biết danh sách Product, nhưng Product không biết Category của mình.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "categories")
+@Getter
+@Setter
+public class Category {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @OneToMany
+    @JoinColumn(name = "category_id")
+    private List&lt;Product&gt; products = new ArrayList&lt;&gt;;
+}</code></pre>
+                            </div>
+
+                            <p>Trong ví dụ trên:</p>
+                            <ul>
+                                <li><code>@OneToMany</code>: khai báo quan hệ một-nhiều.</li>
+                                <li><code>@JoinColumn(name = "category_id")</code>: chỉ định khóa ngoại nằm ở bảng <code>products</code>.</li>
+                            </ul>
+
+                            <div class="warning-box">
+                                <p><strong>Hạn chế:</strong> Kiểu Unidirectional One-to-Many thường ít được sử dụng vì JPA sẽ tạo thêm câu lệnh UPDATE phụ khi thêm Product vào danh sách. Ngoài ra, phía Product không thể truy cập ngược lại Category.</p>
+                            </div>
+
+                            <h4>2.1.2. Unidirectional Many-to-One (chỉ Product biết Category)</h4>
+                            <p>Product biết Category của mình, nhưng Category không biết danh sách Product.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "products")
+@Getter
+@Setter
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private BigDecimal price;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
+}</code></pre>
+                            </div>
+
+                            <p>Trong ví dụ trên:</p>
+                            <ul>
+                                <li><code>@ManyToOne</code>: khai báo quan hệ nhiều-một.</li>
+                                <li><code>@JoinColumn(name = "category_id")</code>: chỉ định khóa ngoại <code>category_id</code> trong bảng <code>products</code>.</li>
+                            </ul>
+
+                            <div class="tip-box">
+                                <p><strong>Ưu điểm:</strong> Đây là cách tiếp cận phổ biến và được khuyến nghị. Phía Many-to-One là owning side, chịu trách nhiệm quản lý khóa ngoại, giúp code đơn giản và hiệu quả hơn.</p>
+                            </div>
+
+                            <h4>2.1.3. Bidirectional One-to-Many / Many-to-One (khuyến nghị)</h4>
+                            <p>Cả hai phía đều biết đến nhau:</p>
+                            <ul>
+                                <li><code>Category</code> có danh sách <code>products</code>.</li>
+                                <li><code>Product</code> có <code>category</code>.</li>
+                            </ul>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Entity
+public class Category {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @OneToMany(
+        mappedBy = "category",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private List&lt;Product&gt; products = new ArrayList&lt;&gt;;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Entity
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private BigDecimal price;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <p>Điểm quan trọng nằm ở hai annotation:</p>
+                            <ul>
+                                <li><code>@OneToMany(mappedBy = "category")</code></li>
+                                <li><code>@ManyToOne @JoinColumn(name = "category_id")</code></li>
+                            </ul>
+                            <p>Trong đó:</p>
+                            <ul>
+                                <li><code>Product</code> là <strong>owning side</strong> (bên sở hữu quan hệ).</li>
+                                <li><code>Category</code> là <strong>inverse side</strong> (bên nghịch đảo).</li>
+                                <li><code>@JoinColumn</code> xác định khóa ngoại — chỉ khai báo ở owning side.</li>
+                                <li><code>mappedBy</code> tham chiếu đến thuộc tính <code>category</code> trong <code>Product</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div id="phan2-2">
+                            <h3>2.2. OWNING SIDE VÀ INVERSE SIDE</h3>
+                            <p>Đây là khái niệm rất quan trọng khi học JPA Relationship Mapping.</p>
+                            <p><strong>Owning Side</strong> là Entity chịu trách nhiệm quản lý quan hệ ở cấp độ cơ sở dữ liệu — chính là Entity chứa khóa ngoại.</p>
+                            <p><strong>Inverse Side</strong> là Entity ánh xạ ngược lại quan hệ thông qua <code>mappedBy</code>.</p>
+
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tiêu chí</th>
+                                            <th>Owning Side</th>
+                                            <th>Inverse Side</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Vai trò</td><td>Sở hữu quan hệ</td><td>Ánh xạ ngược</td></tr>
+                                        <tr><td>Annotation</td><td><code>@ManyToOne</code> + <code>@JoinColumn</code></td><td><code>@OneToMany</code> + <code>mappedBy</code></td></tr>
+                                        <tr><td>Quản lý FK</td><td>Có</td><td>Không</td></tr>
+                                        <tr><td>Ví dụ</td><td>Product</td><td>Category</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>Quy tắc:</strong> Phía "Many" (<code>@ManyToOne</code>) luôn là owning side. Phía "One" (<code>@OneToMany</code>) luôn là inverse side và phải có <code>mappedBy</code>.</p>
+                            </div>
+
+                            <h4>Tại sao Many-to-One là owning side?</h4>
+                            <p>Vì khóa ngoại <code>category_id</code> được lưu trong bảng <code>products</code> — tức là phía "Many". Hibernate cần biết cột khóa ngoại đó ở đâu để thực hiện INSERT/UPDATE, và nó chỉ có thể biết được điều này thông qua <code>@ManyToOne @JoinColumn</code> ở phía Product.</p>
+
+                            <div class="warning-box">
+                                <p><strong>Lỗi thường gặp:</strong> Chỉ thêm Product vào danh sách <code>category.getProducts().add(product)</code> mà không gán <code>product.setCategory(category)</code>.</p>
+                                <p>Khi đó, Hibernate không biết cần cập nhật <code>category_id</code> cho Product mới, nên dữ liệu sẽ không được lưu đúng.</p>
+                                <p><strong>Giải pháp:</strong> Luôn cập nhật cả hai phía của quan hệ — đặc biệt là phía owning side.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan2-3">
+                            <h3>2.3. CASCADE TRONG ONE-TO-MANY</h3>
+                            <p>Cascade là cơ chế cho phép thao tác trên một Entity được lan truyền sang Entity liên quan. Ví dụ, khi lưu Category, chúng ta muốn các Product trong danh sách cũng được lưu theo.</p>
+
+                            <!-- Section 1 -->
+                            <div class="card sec-1">
+                                <span class="section-title">1. MÔ HÌNH VÀ ANNOTATION</span>
+                                <div class="flex-row">
+                                    <div class="flex-col">
+                                        <div class="code-block">
+                                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                            <pre><code class="language-java">@OneToMany(
+    mappedBy = "category",
+    cascade = CascadeType.ALL,
+    orphanRemoval = true
+)
+private List&lt;Product&gt; products;</code></pre>
+                                        </div>
+                                    </div>
+                                    <div class="flex-col" style="text-align: center;">
+                                        <div class="diagram-box" style="margin: 0 auto 8px;">Category<br><span style="font-size:12px; font-weight:normal;">(1)</span></div>
+                                        <div style="font-size:20px; color:#666; margin: 5px 0;"><i class="fa-solid fa-arrow-down"></i></div>
+                                        <div class="diagram-box" style="margin: 0 auto; border-color:#6DB33F;">Product<br><span style="font-size:12px; font-weight:normal;">(N)</span></div>
+                                    </div>
+                                    <div class="flex-col">
+                                        <div style="background:#fff; border:1px solid #c2d1f0; border-radius:5px; padding:15px; font-size:14px;">
+                                            <p style="text-align:center; border-bottom:1px solid #eee; padding-bottom:5px; margin-bottom:10px;"><strong>Ý nghĩa</strong></p>
+                                            <p><strong>1</strong> : Một Category có nhiều Product</p>
+                                            <p><strong>N</strong> : Mỗi Product thuộc một Category</p>
+                                            <p style="font-size:12px; color:#666; margin-top:10px;"><code style="background:#eef2fb; padding:2px 6px; border-radius:3px;">orphanRemoval</code>: Tự xóa Product khi bị loại khỏi danh sách</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2 -->
+                            <div class="card sec-2">
+                                <span class="section-title" style="background-color: #e57373;">2. NẾU KHÔNG CÓ CASCADE</span>
+                                <div class="flex-row">
+                                    <div class="flex-col" style="flex: 0.8;">
+                                        <div class="code-block">
+                                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                            <pre><code class="language-java">categoryRepository
+.<span class="method">save</span>(category);</code></pre>
+                                        </div>
+                                    </div>
+                                    <div class="flex-col" style="align-items: center; justify-content: center; flex: 0.2;">
+                                        <i class="fa-solid fa-arrow-right" style="font-size: 24px; color: #333;"></i>
+                                    </div>
+                                    <div class="flex-col" style="flex: 2;">
+                                        <div class="table-container">
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #1c2260; margin-bottom: 5px;">Categories</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td>1</td><td>Laptop</td></tr>
+                                                </table>
+                                            </div>
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #28a745; margin-bottom: 5px;">Products</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td class="text-danger">(empty)</td><td></td></tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 15px; font-size: 14px; display: flex; align-items: center; gap: 10px;">
+                                    <i class="fa-solid fa-circle-xmark text-danger"></i>
+                                    <div>
+                                        <strong>Chỉ lưu Category, Product KHÔNG được lưu.</strong><br>
+                                        <span style="font-size: 13px; color: #555;">Có thể gây lỗi TransientObjectException nếu Product chưa được persist.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 3 -->
+                            <div class="card sec-3">
+                                <span class="section-title" style="background-color: #66bb6a;">3. CÓ CASCADE</span>
+                                <div class="flex-row">
+                                    <div class="flex-col" style="flex: 0.8;">
+                                        <div class="code-block">
+                                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                            <pre><code class="language-java">categoryRepository
+.<span class="method">save</span>(category);</code></pre>
+                                        </div>
+                                    </div>
+                                    <div class="flex-col" style="align-items: center; justify-content: center; flex: 0.2;">
+                                        <i class="fa-solid fa-arrow-right" style="font-size: 24px; color: #333;"></i>
+                                    </div>
+                                    <div class="flex-col" style="flex: 2;">
+                                        <div class="table-container">
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #1c2260; margin-bottom: 5px;">Categories</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td>1</td><td>Laptop</td></tr>
+                                                </table>
+                                            </div>
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #28a745; margin-bottom: 5px;">Products</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td>1</td><td>Dell</td></tr>
+                                                    <tr><td>2</td><td>HP</td></tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 15px; font-size: 14px; display: flex; align-items: center; gap: 10px;">
+                                    <i class="fa-solid fa-circle-check" style="color: #28a745;"></i>
+                                    <div>
+                                        <strong>Lưu Category và TỰ ĐỘNG lưu tất cả Product.</strong><br>
+                                        <span style="font-size: 13px; color: #555;">Tương đương: save(category) &rarr; save(product1), save(product2), ...</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 4: Cascade Types -->
+                            <div class="card sec-4">
+                                <span class="section-title">4. CÁC LOẠI CASCADE TRONG JPA</span>
+                                <table class="main-table">
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-download icon-persist"></i></td>
+                                        <td class="type-cell">CascadeType.PERSIST<br><span>Lan truyền thao tác SAVE.<br>Lưu cha thì lưu luôn con.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#9c27b0; margin-bottom:5px;">Ví dụ:</div>
+                                            <div style="font-family:monospace; font-size:12px;">categoryRepository.save(category);<br><span style="color:#888;">// Category và tất cả Product đều được lưu</span></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-arrows-rotate icon-merge"></i></td>
+                                        <td class="type-cell">CascadeType.MERGE<br><span>Lan truyền thao tác UPDATE.<br>Cập nhật cha thì cập nhật con.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#9c27b0; margin-bottom:5px;">Ví dụ:</div>
+                                            <div style="font-family:monospace; font-size:12px;">entityManager.merge(category);<br><span style="color:#888;">// Product trong danh sách cũng được cập nhật</span></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-circle-xmark icon-remove"></i></td>
+                                        <td class="type-cell" style="color:var(--danger-color);">CascadeType.REMOVE<br><span>Lan truyền thao tác DELETE.<br>Xóa cha thì xóa luôn con.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#9c27b0; margin-bottom:5px;">Ví dụ:</div>
+                                            <div style="font-family:monospace; font-size:12px;">categoryRepository.delete(category);<br><span style="color:#888;">// Tất cả Product liên quan cũng bị xóa</span></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-rotate-right icon-refresh"></i></td>
+                                        <td class="type-cell">CascadeType.REFRESH<br><span>Lan truyền thao tác REFRESH.<br>Đọc lại dữ liệu từ DB.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#9c27b0; margin-bottom:5px;">Ví dụ:</div>
+                                            <div style="font-family:monospace; font-size:12px;">entityManager.refresh(category);<br><span style="color:#888;">// Category và Product đều đọc lại từ DB</span></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-arrow-right-from-bracket icon-detach"></i></td>
+                                        <td class="type-cell">CascadeType.DETACH<br><span>Lan truyền thao tác DETACH.<br>Tách khỏi Persistence Context.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#9c27b0; margin-bottom:5px;">Ví dụ:</div>
+                                            <div style="font-family:monospace; font-size:12px;">entityManager.detach(category);<br><span style="color:#888;">// Category và Product đều bị detach</span></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-star icon-all"></i></td>
+                                        <td class="type-cell">CascadeType.ALL<br><span>Bao gồm tất cả các loại trên.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#333; margin-bottom:5px;">Tương đương:</div>
+                                            <div style="font-family:monospace; font-size:12px;">cascade = { PERSIST, MERGE, REMOVE, REFRESH, DETACH }</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Section 5: Flow -->
+                            <div class="card sec-1">
+                                <span class="section-title">5. MINH HỌA LUỒNG CASCADE</span>
+                                <div class="flow-container">
+                                    <div class="flow-box save">
+                                        <div class="flow-header"><i class="fa-solid fa-floppy-disk"></i> SAVE</div>
+                                        <ul class="flow-list">
+                                            <li>1. save Category</li>
+                                            <li>2. save Product 1</li>
+                                            <li>3. save Product 2</li>
+                                            <li>4. ...</li>
+                                        </ul>
+                                    </div>
+                                    <i class="fa-solid fa-arrow-right flow-arrow"></i>
+                                    <div class="flow-box update">
+                                        <div class="flow-header"><i class="fa-solid fa-pen"></i> UPDATE</div>
+                                        <ul class="flow-list">
+                                            <li>1. update Category</li>
+                                            <li>2. update Product 1</li>
+                                            <li>3. update Product 2</li>
+                                        </ul>
+                                    </div>
+                                    <i class="fa-solid fa-arrow-right flow-arrow"></i>
+                                    <div class="flow-box delete">
+                                        <div class="flow-header"><i class="fa-solid fa-trash"></i> DELETE</div>
+                                        <ul class="flow-list">
+                                            <li>1. delete Product 1</li>
+                                            <li>2. delete Product 2</li>
+                                            <li>3. delete Category</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- orphanRemoval -->
+                            <div class="card sec-3">
+                                <span class="section-title" style="background-color: #66bb6a;">6. ORPHANREMOVAL LÀ GÌ?</span>
+                                <p style="margin-bottom:10px;"><code>orphanRemoval = true</code> có nghĩa là: nếu một Product bị loại khỏi danh sách <code>products</code> của Category, Product đó sẽ bị <strong>xóa khỏi database</strong>.</p>
+                                <div class="two-cols">
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-java">// Category có 3 Product
+category.getProducts().size(); // 3
+
+// Loại bỏ 1 Product khỏi danh sách
+category.getProducts()
+    .remove(product);
+
+categoryRepository.save(category);
+
+// Product đó bị XÓA khỏi database
+// do orphanRemoval = true</code></pre>
+                                    </div>
+                                    <div style="background:#fff; padding:15px; border-radius:6px; border:1px solid #c3e6cb;">
+                                        <p style="font-weight:bold; color:#2e7d32; margin-bottom:8px;"><i class="fa-solid fa-circle-info"></i> So sánh</p>
+                                        <p style="font-size:13.5px; margin-bottom:6px;"><strong>Không có orphanRemoval:</strong> Product bị loại khỏi danh sách nhưng vẫn tồn tại trong DB (với <code>category_id = NULL</code>).</p>
+                                        <p style="font-size:13.5px;"><strong>Có orphanRemoval:</strong> Product bị loại khỏi danh sách sẽ bị <strong>xóa hoàn toàn</strong> khỏi DB.</p>
+                                    </div>
+                                </div>
+                                <div class="note-box" style="margin-top:15px;">
+                                    <i class="fa-regular fa-lightbulb"></i>
+                                    <div>
+                                        <strong>KHUYẾN NGHỊ:</strong> Chỉ dùng <code>orphanRemoval = true</code> khi Product thực sự không có ý nghĩa nếu không thuộc Category nào. Nếu Product có thể tồn tại độc lập, không nên dùng.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan2-4">
+                            <h3>2.4. FETCHTYPE TRONG ONE-TO-MANY</h3>
+                            <p><code>FetchType</code> quyết định cách Hibernate tải dữ liệu liên quan. Với One-to-Many, mặc định là <code>LAZY</code> — điều này rất quan trọng vì liên quan đến <strong>vấn đề N+1 Query</strong>.</p>
+
+                            <div class="two-cols">
+                                <div class="card sec-3">
+                                    <span class="section-title" style="background-color:#66bb6a;">LAZY (MẶC ĐỊNH)</span>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-java">@OneToMany(
+    mappedBy = "category",
+    fetch = FetchType.LAZY
+)
+private List&lt;Product&gt; products;</code></pre>
+                                    </div>
+                                    <p style="margin-top:10px; font-size:13.5px;"><strong>Đặc điểm:</strong></p>
+                                    <ul style="font-size:13.5px;">
+                                        <li>Chỉ tải danh sách Product khi gọi <code>getProducts()</code>.</li>
+                                        <li>Tránh tải dữ liệu thừa khi không cần.</li>
+                                        <li>Có thể gây <code>LazyInitializationException</code> nếu Session đóng.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="card sec-1">
+                                    <span class="section-title">EAGER</span>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-java">@OneToMany(
+    mappedBy = "category",
+    fetch = FetchType.EAGER
+)
+private List&lt;Product&gt; products;</code></pre>
+                                    </div>
+                                    <p style="margin-top:10px; font-size:13.5px;"><strong>Đặc điểm:</strong></p>
+                                    <ul style="font-size:13.5px;">
+                                        <li>Luôn tải danh sách Product ngay khi query Category.</li>
+                                        <li>Có thể gây <strong>vấn đề hiệu năng</strong> nếu danh sách quá lớn.</li>
+                                        <li>Không nên dùng cho One-to-Many.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="danger-box">
+                                <p><strong>CẢNH BÁO:</strong> Với <code>@OneToMany</code>, mặc định là <code>LAZY</code> và <strong>KHÔNG NÊN đổi sang EAGER</strong>. Lý do: nếu Category có 1000 Product, mỗi lần lấy Category sẽ tải toàn bộ 1000 Product → cực kỳ tốn bộ nhớ và thời gian.</p>
+                            </div>
+
+                            <h4>Ví dụ cụ thể</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Giả sử có 100 Category, mỗi Category có 1000 Product
+
+// Với LAZY:
+categoryRepository.findAll(); // Chỉ query 1 lần: SELECT * FROM categories
+// → Rất nhanh
+
+// Với EAGER:
+categoryRepository.findAll(); // Query 1 lần categories + 100 lần products
+// → Chậm, tốn bộ nhớ</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 3: CƠ CHẾ & LƯU Ý
+                         ===================================================== -->
+                    <section id="phan3" class="section">
+                        <h2><i class="fas fa-cogs"></i> CƠ CHẾ HOẠT ĐỘNG &amp; LƯU Ý</h2>
+
+                        <div id="phan3-1">
+                            <h3>3.1. CƠ CHẾ HOẠT ĐỘNG CỦA HIBERNATE</h3>
+                            <p>Khi thực hiện lưu một Category kèm danh sách Product, quá trình có thể hình dung như sau:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-text">Java Object
+   │  Category + List&lt;Product&gt;
+   ▼
+Spring Data JPA
+   │  categoryRepository.save(category)
+   ▼
+Hibernate ORM
+   │  Kiểm tra Entity và Cascade
+   ▼
+MySQL Database
+   ├─ INSERT categories
+   ├─ INSERT products (id=1, category_id=1)
+   ├─ INSERT products (id=2, category_id=1)
+   └─ INSERT products (id=3, category_id=1)</code></pre>
+                            </div>
+
+                            <p>Hibernate chịu trách nhiệm chuyển đổi giữa đối tượng Java và dữ liệu trong cơ sở dữ liệu. Đây chính là bản chất của <strong>ORM (Object Relational Mapping)</strong>.</p>
+                        </div>
+
+                        <div id="phan3-2">
+                            <h3>3.2. VẤN ĐỀ N+1 QUERY</h3>
+                            <p>Đây là vấn đề <strong>cực kỳ phổ biến</strong> khi làm việc với One-to-Many sử dụng LAZY fetch.</p>
+
+                            <h4>Ví dụ minh họa</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Query 1: SELECT * FROM categories
+List&lt;Category&gt; categories = categoryRepository.findAll();
+
+// Duyệt từng Category để lấy products
+for (Category category : categories) {
+    // Với mỗi category, Hibernate chạy thêm 1 query
+    // SELECT * FROM products WHERE category_id = ?
+    List&lt;Product&gt; products = category.getProducts();
+    System.out.println(products.size());
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Vấn đề:</strong> Nếu có 100 Category, sẽ có <strong>1 query lấy categories + 100 query lấy products = 101 query</strong>. Đây chính là vấn đề "N+1 Query" — 1 query gốc + N query phụ.</p>
+                                <p>Với 1000 Category, sẽ có 1001 query → hiệu năng cực kém.</p>
+                            </div>
+
+                            <h4>Giải pháp 1: JOIN FETCH trong JPQL</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT DISTINCT c FROM Category c LEFT JOIN FETCH c.products")
+List&lt;Category&gt; findAllWithProducts();</code></pre>
+                            </div>
+                            <p>→ Chỉ 1 query duy nhất, tải cả Category và Product.</p>
+
+                            <h4>Giải pháp 2: @EntityGraph</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@EntityGraph(attributePaths = "products")
+@Query("SELECT c FROM Category c")
+List&lt;Category&gt; findAllWithProducts();</code></pre>
+                            </div>
+
+                            <h4>Giải pháp 3: Batch Size</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@BatchSize(size = 20)
+@OneToMany(mappedBy = "category")
+private List&lt;Product&gt; products;</code></pre>
+                            </div>
+                            <p>→ Hibernate sẽ query theo lô 20 Category một lần, giảm số query xuống đáng kể.</p>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Ưu tiên dùng <code>JOIN FETCH</code> hoặc <code>@EntityGraph</code> khi cần tải cả danh sách liên quan. Chỉ dùng LAZY mặc định khi không cần duyệt qua danh sách Product.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan3-3">
+                            <h3>3.3. LAZYINITIALIZATIONEXCEPTION</h3>
+                            <p>Lỗi này xuất hiện khi truy cập Entity LAZY sau khi Hibernate Session đã đóng.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Bên trong Service (Session còn mở):
+Category category = categoryRepository.findById(1L).orElseThrow();
+
+// Nhưng khi trả ra Controller (Session đã đóng):
+// Gây lỗi: LazyInitializationException
+return category.getProducts();</code></pre>
+                            </div>
+
+                            <p><strong>Cách xử lý:</strong></p>
+                            <ul>
+                                <li>Truy cập <code>getProducts()</code> ngay trong Service khi Session còn mở.</li>
+                                <li>Chuyển sang DTO ngay trong Service (khuyến nghị).</li>
+                                <li>Dùng <code>JOIN FETCH</code> hoặc <code>@EntityGraph</code>.</li>
+                                <li>Đánh dấu Service method là <code>@Transactional</code>.</li>
+                            </ul>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+public class CategoryService {
+
+    @Transactional(readOnly = true)
+    public CategoryResponse getById(Long id) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow();
+
+        // Chuyển sang DTO ngay trong Session
+        CategoryResponse response = new CategoryResponse();
+        response.setId(category.getId());
+        response.setName(category.getName());
+
+        // Truy cập products ngay tại đây
+        response.setProductCount(category.getProducts().size());
+
+        return response;
+    }
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan3-4">
+                            <h3>3.4. ĐỒNG BỘ HAI PHÍA CỦA QUAN HỆ</h3>
+                            <p>Khi làm việc với quan hệ hai chiều, cần đồng bộ cả hai phía:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+public class Category {
+
+    // ... fields
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
+    private List&lt;Product&gt; products = new ArrayList&lt;&gt;;
+
+    // Phương thức tiện ích để đồng bộ hai phía
+    public void addProduct(Product product) {
+        products.add(product);
+        product.setCategory(this);
+    }
+
+    public void removeProduct(Product product) {
+        products.remove(product);
+        product.setCategory(null);
+    }
+}</code></pre>
+                            </div>
+
+                            <p>Khi thêm Product vào Category:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// ĐÚNG - Đồng bộ cả hai phía
+category.addProduct(product);
+categoryRepository.save(category);
+
+// SAI - Chỉ thêm vào danh sách
+category.getProducts().add(product);
+// → product.category vẫn là null
+// → Hibernate không cập nhật category_id</code></pre>
+                            </div>
+
+                            <div class="danger-box">
+                                <p><strong>LỖI PHỔ BIẾN:</strong> Chỉ thêm Product vào danh sách của Category mà quên set <code>product.setCategory(category)</code>. Kết quả là <code>category_id</code> của Product trong database không được cập nhật (vẫn là <code>NULL</code>).</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 4: THỰC HÀNH CRUD
+                         ===================================================== -->
+                    <section id="phan4" class="section">
+                        <h2><i class="fas fa-laptop-code"></i> THỰC HÀNH CRUD</h2>
+
+                        <p>Trong phần này, chúng ta sẽ xây dựng REST API quản lý danh mục sản phẩm với quan hệ One-to-Many: <strong>Category (1) - Product (N)</strong>.</p>
+
+                        <h3>Danh sách chức năng</h3>
+                        <table class="main-table">
+                            <thead>
+                                <tr>
+                                    <th>Chức năng</th>
+                                    <th>HTTP Method</th>
+                                    <th>API</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Thêm danh mục</td><td>POST</td><td><code>/api/categories</code></td></tr>
+                                <tr><td>Lấy danh sách danh mục</td><td>GET</td><td><code>/api/categories</code></td></tr>
+                                <tr><td>Lấy danh mục theo ID</td><td>GET</td><td><code>/api/categories/{id}</code></td></tr>
+                                <tr><td>Cập nhật danh mục</td><td>PUT</td><td><code>/api/categories/{id}</code></td></tr>
+                                <tr><td>Xóa danh mục</td><td>DELETE</td><td><code>/api/categories/{id}</code></td></tr>
+                                <tr><td>Thêm sản phẩm vào danh mục</td><td>POST</td><td><code>/api/categories/{id}/products</code></td></tr>
+                                <tr><td>Lấy sản phẩm của danh mục</td><td>GET</td><td><code>/api/categories/{id}/products</code></td></tr>
+                                <tr><td>Cập nhật sản phẩm</td><td>PUT</td><td><code>/api/products/{id}</code></td></tr>
+                                <tr><td>Xóa sản phẩm</td><td>DELETE</td><td><code>/api/products/{id}</code></td></tr>
+                            </tbody>
+                        </table>
+
+                        <div id="phan4-1">
+                            <h3>4.1. XÂY DỰNG ENTITY</h3>
+
+                            <h4>Entity Category</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "categories")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Category {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(length = 500)
+    private String description;
+
+    @OneToMany(
+        mappedBy = "category",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true,
+        fetch = FetchType.LAZY
+    )
+    private List&lt;Product&gt; products = new ArrayList&lt;&gt;;
+
+    // Phương thức đồng bộ hai chiều
+    public void addProduct(Product product) {
+        products.add(product);
+        product.setCategory(this);
+    }
+
+    public void removeProduct(Product product) {
+        products.remove(product);
+        product.setCategory(null);
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Entity Product</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "products")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String name;
+
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal price;
+
+    @Column(nullable = false)
+    private Integer quantity;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+}</code></pre>
+                            </div>
+
+                            <h4>Giải thích</h4>
+                            <p>Trong Entity <code>Category</code>:</p>
+                            <ul>
+                                <li><code>mappedBy = "category"</code>: Category là phía nghịch đảo của quan hệ.</li>
+                                <li><code>cascade = CascadeType.ALL</code>: các thao tác trên Category được lan truyền sang Product.</li>
+                                <li><code>orphanRemoval = true</code>: Product bị loại khỏi danh sách sẽ bị xóa.</li>
+                                <li><code>fetch = FetchType.LAZY</code>: mặc định và nên giữ LAZY.</li>
+                            </ul>
+
+                            <p>Trong Entity <code>Product</code>:</p>
+                            <ul>
+                                <li><code>@ManyToOne(fetch = FetchType.LAZY)</code>: đây là owning side. Nên để LAZY để tránh query thừa khi chỉ cần thông tin Product.</li>
+                                <li><code>@JoinColumn(name = "category_id")</code>: quản lý khóa ngoại <code>category_id</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div id="phan4-2">
+                            <h3>4.2. XÂY DỰNG DTO</h3>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+public class CategoryRequest {
+
+    private String name;
+
+    private String description;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+public class ProductRequest {
+
+    private String name;
+
+    private BigDecimal price;
+
+    private Integer quantity;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+@AllArgsConstructor
+public class ProductResponse {
+
+    private Long id;
+
+    private String name;
+
+    private BigDecimal price;
+
+    private Integer quantity;
+
+    private Long categoryId;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+@AllArgsConstructor
+public class CategoryResponse {
+
+    private Long id;
+
+    private String name;
+
+    private String description;
+
+    private Integer productCount;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <p><code>CategoryResponse</code> có thêm <code>productCount</code> để hiển thị số lượng sản phẩm trong danh mục — một thông tin tổng hợp hữu ích mà Entity không trực tiếp cung cấp.</p>
+                        </div>
+
+                        <div id="phan4-3">
+                            <h3>4.3. XÂY DỰNG REPOSITORY</h3>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">public interface CategoryRepository
+        extends JpaRepository&lt;Category, Long&gt; {
+
+    // Tải Category kèm Products (tránh N+1)
+    @EntityGraph(attributePaths = "products")
+    @Query("SELECT c FROM Category c")
+    List&lt;Category&gt; findAllWithProducts();
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">public interface ProductRepository
+        extends JpaRepository&lt;Product, Long&gt; {
+
+    List&lt;Product&gt; findByCategoryId(Long categoryId);
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan4-4">
+                            <h3>4.4. SERVICE — CREATE CATEGORY</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class CategoryService {
+
+    private final CategoryRepository categoryRepository;
+
+    // CREATE
+    @Transactional
+    public CategoryResponse createCategory(CategoryRequest request) {
+
+        Category category = new Category();
+        category.setName(request.getName());
+        category.setDescription(request.getDescription());
+
+        Category savedCategory = categoryRepository.save(category);
+
+        return convertToResponse(savedCategory);
+    }
+
+    // ... các phương thức khác
+}</code></pre>
+                            </div>
+
+                            <div class="api-endpoint post">
+                                <span class="method post">POST</span>
+                                <span>http://localhost:8080/api/categories</span>
+                            </div>
+
+                            <div class="two-cols">
+                                <div>
+                                    <p><strong>Request Body:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "name": "Laptop",
+    "description": "Máy tính xách tay"
+}</code></pre>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p><strong>Response:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "id": 1,
+    "name": "Laptop",
+    "description": "Máy tính xách tay",
+    "productCount": 0
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan4-5">
+                            <h3>4.5. SERVICE — READ</h3>
+
+                            <h4>A. Lấy danh sách Category</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(readOnly = true)
+public List&lt;CategoryResponse&gt; getAllCategories() {
+
+    return categoryRepository.findAll()
+            .stream()
+            .map(this::convertToResponse)
+            .toList();
+}</code></pre>
+                            </div>
+
+                            <h4>B. Lấy Category theo ID</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(readOnly = true)
+public CategoryResponse getCategoryById(Long id) {
+
+    Category category = categoryRepository.findById(id)
+            .orElseThrow(() ->
+                new RuntimeException("Category not found"));
+
+    return convertToResponse(category);
+}</code></pre>
+                            </div>
+
+                            <h4>C. Lấy danh sách Product của Category</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(readOnly = true)
+public List&lt;ProductResponse&gt; getProducts(Long categoryId) {
+
+    // Kiểm tra Category tồn tại
+    if (!categoryRepository.existsById(categoryId)) {
+        throw new RuntimeException("Category not found");
+    }
+
+    return productRepository.findByCategoryId(categoryId)
+            .stream()
+            .map(this::convertToProductResponse)
+            .toList();
+}</code></pre>
+                            </div>
+
+                            <div class="api-endpoint get">
+                                <span class="method get">GET</span>
+                                <span>http://localhost:8080/api/categories/1/products</span>
+                            </div>
+                        </div>
+
+                        <div id="phan4-6">
+                            <h3>4.6. SERVICE — UPDATE</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public CategoryResponse updateCategory(
+        Long id,
+        CategoryRequest request) {
+
+    Category category = categoryRepository.findById(id)
+            .orElseThrow(() ->
+                new RuntimeException("Category not found"));
+
+    category.setName(request.getName());
+    category.setDescription(request.getDescription());
+
+    Category updatedCategory = categoryRepository.save(category);
+
+    return convertToResponse(updatedCategory);
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>Điểm quan trọng:</strong> Phải tìm Category hiện tại trước khi cập nhật. Danh sách Products không bị mất khi cập nhật thông tin Category.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-7">
+                            <h3>4.7. SERVICE — DELETE</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void deleteCategory(Long id) {
+
+    Category category = categoryRepository.findById(id)
+            .orElseThrow(() ->
+                new RuntimeException("Category not found"));
+
+    // Cascade REMOVE sẽ xóa luôn tất cả Products
+    categoryRepository.delete(category);
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Lưu ý:</strong> Vì <code>cascade = CascadeType.ALL</code> bao gồm REMOVE, khi xóa Category, tất cả Product của nó sẽ bị xóa theo. Nếu không muốn điều này, cần cấu hình cascade phù hợp hoặc kiểm tra trước khi xóa.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-8">
+                            <h3>4.8. THÊM SẢN PHẨM VÀO DANH MỤC</h3>
+                            <p>Đây là phần quan trọng nhất để hiểu cách thiết lập quan hệ One-to-Many.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public ProductResponse createProduct(
+        Long categoryId,
+        ProductRequest request) {
+
+    Category category = categoryRepository.findById(categoryId)
+            .orElseThrow(() ->
+                new RuntimeException("Category not found"));
+
+    Product product = new Product();
+    product.setName(request.getName());
+    product.setPrice(request.getPrice());
+    product.setQuantity(request.getQuantity());
+
+    // Đồng bộ hai phía của quan hệ
+    category.addProduct(product);
+
+    // Cascade tự động lưu Product
+    categoryRepository.save(category);
+
+    return convertToProductResponse(product);
+}</code></pre>
+                            </div>
+
+                            <h4>Điểm quan trọng</h4>
+                            <p><code>category.addProduct(product);</code> — Phương thức này thực hiện:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">public void addProduct(Product product) {
+    products.add(product);      // Thêm vào danh sách
+    product.setCategory(this);  // ← QUAN TRỌNG: Set phía owning side
+}</code></pre>
+                            </div>
+
+                            <p>Sau đó <code>categoryRepository.save(category)</code> — Vì Category có <code>cascade = CascadeType.ALL</code>, Hibernate sẽ tự động lưu Product mới mà không cần gọi <code>productRepository.save()</code>.</p>
+
+                            <div class="api-endpoint post">
+                                <span class="method post">POST</span>
+                                <span>http://localhost:8080/api/categories/1/products</span>
+                            </div>
+
+                            <div class="two-cols">
+                                <div>
+                                    <p><strong>Request Body:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "name": "Laptop Dell",
+    "price": 18500000,
+    "quantity": 10
+}</code></pre>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p><strong>Response:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "id": 1,
+    "name": "Laptop Dell",
+    "price": 18500000,
+    "quantity": 10,
+    "categoryId": 1
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan4-9">
+                            <h3>4.9. CHUYỂN ĐỔI DTO</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">private CategoryResponse convertToResponse(Category category) {
+
+    CategoryResponse response = new CategoryResponse();
+    response.setId(category.getId());
+    response.setName(category.getName());
+    response.setDescription(category.getDescription());
+    response.setProductCount(category.getProducts().size());
+
+    return response;
+}
+
+private ProductResponse convertToProductResponse(Product product) {
+
+    ProductResponse response = new ProductResponse();
+    response.setId(product.getId());
+    response.setName(product.getName());
+    response.setPrice(product.getPrice());
+    response.setQuantity(product.getQuantity());
+
+    if (product.getCategory() != null) {
+        response.setCategoryId(product.getCategory().getId());
+    }
+
+    return response;
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Lưu ý:</strong> Trong <code>convertToResponse</code>, khi gọi <code>category.getProducts().size()</code> sẽ kích hoạt query LAZY (nếu chưa được tải). Để tránh N+1, hãy đảm bảo phương thức được gọi trong ngữ cảnh <code>@Transactional</code> và dùng <code>@EntityGraph</code> nếu cần tối ưu.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-10">
+                            <h3>4.10. CẬP NHẬT &amp; XÓA SẢN PHẨM</h3>
+
+                            <h4>Cập nhật Product</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public ProductResponse updateProduct(
+        Long productId,
+        ProductRequest request) {
+
+    Product product = productRepository.findById(productId)
+            .orElseThrow(() ->
+                new RuntimeException("Product not found"));
+
+    product.setName(request.getName());
+    product.setPrice(request.getPrice());
+    product.setQuantity(request.getQuantity());
+
+    Product updated = productRepository.save(product);
+
+    return convertToProductResponse(updated);
+}</code></pre>
+                            </div>
+
+                            <h4>Xóa Product</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void deleteProduct(Long productId) {
+
+    Product product = productRepository.findById(productId)
+            .orElseThrow(() ->
+                new RuntimeException("Product not found"));
+
+    productRepository.delete(product);
+}</code></pre>
+                            </div>
+
+                            <div class="api-endpoint put">
+                                <span class="method put">PUT</span>
+                                <span>http://localhost:8080/api/products/1</span>
+                            </div>
+                            <div class="api-endpoint delete">
+                                <span class="method delete">DELETE</span>
+                                <span>http://localhost:8080/api/products/1</span>
+                            </div>
+                        </div>
+
+                        <div id="phan4-11">
+                            <h3>4.11. CONTROLLER</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@RestController
+@RequestMapping("/api/categories")
+@RequiredArgsConstructor
+public class CategoryController {
+
+    private final CategoryService categoryService;
+
+    @PostMapping
+    public ResponseEntity&lt;CategoryResponse&gt; create(
+            @RequestBody CategoryRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(categoryService.createCategory(request));
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;CategoryResponse&gt;&gt; getAll() {
+        return ResponseEntity.ok(
+                categoryService.getAllCategories());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;CategoryResponse&gt; getById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                categoryService.getCategoryById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity&lt;CategoryResponse&gt; update(
+            @PathVariable Long id,
+            @RequestBody CategoryRequest request) {
+
+        return ResponseEntity.ok(
+                categoryService.updateCategory(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity&lt;Void&gt; delete(@PathVariable Long id) {
+        categoryService.deleteCategory(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/products")
+    public ResponseEntity&lt;ProductResponse&gt; addProduct(
+            @PathVariable Long id,
+            @RequestBody ProductRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(categoryService.createProduct(id, request));
+    }
+
+    @GetMapping("/{id}/products")
+    public ResponseEntity&lt;List&lt;ProductResponse&gt;&gt; getProducts(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                categoryService.getProducts(id));
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 5: BÀI TẬP
+                         ===================================================== -->
+                    <section id="phan5" class="section">
+                        <h2><i class="fas fa-chart-line"></i> BÀI TẬP VẬN DỤNG</h2>
+
+                        <div class="card sec-1">
+                            <span class="section-title">BÀI 1: QUẢN LÝ BLOG</span>
+                            <p><strong>Yêu cầu:</strong> Xây dựng REST API quản lý blog với quan hệ One-to-Many giữa <code>Post</code> (bài viết) và <code>Comment</code> (bình luận).</p>
+
+                            <p><strong>Entity:</strong></p>
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">Post
+- id
+- title
+- content
+- createdAt
+- comments (List&lt;Comment&gt;)</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">Comment
+- id
+- author
+- content
+- createdAt
+- post</code></pre>
+                                </div>
+                            </div>
+
+                            <p><strong>Chức năng cần làm:</strong></p>
+                            <ol>
+                                <li>Tạo bài viết mới.</li>
+                                <li>Lấy danh sách bài viết (kèm số lượng comment).</li>
+                                <li>Lấy chi tiết bài viết kèm tất cả comment.</li>
+                                <li>Thêm comment vào bài viết.</li>
+                                <li>Xóa một comment.</li>
+                                <li>Xóa bài viết (xóa luôn tất cả comment).</li>
+                            </ol>
+
+                            <p><strong>Gợi ý:</strong></p>
+                            <ul>
+                                <li><code>Post</code> có <code>@OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)</code>.</li>
+                                <li><code>Comment</code> có <code>@ManyToOne(fetch = FetchType.LAZY)</code>.</li>
+                                <li>Sử dụng <code>@EntityGraph</code> khi lấy chi tiết Post để tránh N+1.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card sec-3">
+                            <span class="section-title" style="background-color:#66bb6a;">BÀI 2: QUẢN LÝ ĐƠN HÀNG</span>
+                            <p><strong>Yêu cầu:</strong> Xây dựng REST API quản lý đơn hàng với quan hệ <code>Order</code> (đơn hàng) - <code>OrderItem</code> (chi tiết đơn hàng).</p>
+
+                            <p><strong>Entity:</strong></p>
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">Order
+- id
+- orderCode
+- customerName
+- createdAt
+- status
+- totalAmount
+- items (List&lt;OrderItem&gt;)</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">OrderItem
+- id
+- productName
+- price
+- quantity
+- subtotal
+- order</code></pre>
+                                </div>
+                            </div>
+
+                            <p><strong>Chức năng cần làm:</strong></p>
+                            <ol>
+                                <li>Tạo đơn hàng với nhiều OrderItem cùng lúc.</li>
+                                <li>Tính tổng tiền của đơn hàng.</li>
+                                <li>Lấy danh sách đơn hàng.</li>
+                                <li>Lấy chi tiết đơn hàng kèm tất cả items.</li>
+                                <li>Thêm một item vào đơn hàng.</li>
+                                <li>Xóa một item khỏi đơn hàng.</li>
+                                <li>Hủy đơn hàng (xóa toàn bộ).</li>
+                            </ol>
+
+                            <p><strong>Gợi ý:</strong></p>
+                            <ul>
+                                <li><code>Order</code> có <code>@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)</code>.</li>
+                                <li><code>OrderItem</code> có <code>@ManyToOne(fetch = FetchType.LAZY)</code>.</li>
+                                <li>Khi tạo Order, dùng phương thức <code>addItem()</code> để đồng bộ hai phía.</li>
+                                <li>Tổng tiền có thể tính bằng <code>items.stream().mapToDouble(...).sum()</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card sec-2">
+                            <span class="section-title" style="background-color:#e57373;">BÀI 3: CÂU HỎI LÝ THUYẾT</span>
+                            <ol>
+                                <li>Phân biệt One-to-Many và Many-to-One.</li>
+                                <li>Khóa ngoại trong quan hệ One-to-Many được đặt ở đâu?</li>
+                                <li>Owning side và Inverse side khác nhau như thế nào trong quan hệ One-to-Many?</li>
+                                <li>Tại sao không nên dùng <code>FetchType.EAGER</code> cho <code>@OneToMany</code>?</li>
+                                <li>Vấn đề N+1 Query là gì? Cách khắc phục?</li>
+                                <li><code>orphanRemoval = true</code> có tác dụng gì?</li>
+                                <li>Tại sao cần đồng bộ hai phía của quan hệ khi thêm Product vào Category?</li>
+                                <li>Điều gì xảy ra nếu chỉ thêm Product vào danh sách mà không set <code>product.setCategory()</code>?</li>
+                            </ol>
+                        </div>
+
+                        <div class="note-box" style="margin-top: 25px;">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            <div>
+                                <strong>TỔNG KẾT:</strong> One-to-Many và Many-to-One là hai mặt của cùng một quan hệ. Phía <code>@ManyToOne</code> luôn là owning side và quản lý khóa ngoại. Luôn sử dụng <code>FetchType.LAZY</code> cho <code>@OneToMany</code>, và chú ý đến vấn đề N+1 Query. Cần đồng bộ hai phía của quan hệ để đảm bảo dữ liệu được lưu đúng.
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar navigation
+        const navLinks = document.querySelectorAll('.jpa-mapping-wrapper .nav-link');
+        const sections = document.querySelectorAll('.jpa-mapping-wrapper .section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                navLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+
+                link.classList.add('active');
+                const targetId = link.getAttribute('href').substring(1);
+                document.getElementById(targetId).classList.add('active');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(highlightVisibleCode, 50);
+            });
+        });
+
+        // Copy code
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const codeEl = codeBlock.querySelector('pre code') || codeBlock.querySelector('pre');
+            if (!codeEl) return;
+
+            const text = codeEl.textContent;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    button.textContent = '✓ Copied!';
+                    setTimeout(() => button.textContent = 'Copy', 1500);
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                button.textContent = '✓ Copied!';
+                setTimeout(() => button.textContent = 'Copy', 1500);
+            }
+        }
+
+        // Highlight
+        function highlightVisibleCode() {
+            if (!window.hljs) return;
+            document.querySelectorAll('.jpa-mapping-wrapper .section.active pre code:not(.hljs)').forEach(block => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', highlightVisibleCode);
+    </script>
+</body>
+</html>

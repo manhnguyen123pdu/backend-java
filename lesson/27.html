@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI HỌC: DTO PATTERN, VALIDATION & ENTITY MAPPING - SPRING BOOT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        .dto-pattern-wrapper {
+            --primary-color: #1c2260;
+            --spring-green: #6DB33F;
+            --spring-dark: #4e8a2a;
+            --text-color: #333;
+            --bg-light-blue: #eef2fb;
+            --bg-light-red: #fdf4f4;
+            --bg-light-green: #f1f9f1;
+            --bg-light-yellow: #fffde7;
+            --border-color: #d1d5db;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+            --warning-color: #fbc02d;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        .dto-pattern-wrapper * { box-sizing: border-box; margin: 0; padding: 0; }
+        .dto-pattern-wrapper .container {
+            max-width: 1400px; width: 100%; margin: 0 auto;
+            display: flex; background-color: #F8F7FB; min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .dto-pattern-wrapper .sidebar {
+            width: 300px; flex-shrink: 0; background: #1c2260;
+            padding: 25px 0; position: sticky; top: 0;
+            height: 100vh; overflow-y: auto;
+        }
+        .dto-pattern-wrapper .sidebar::-webkit-scrollbar { width: 6px; }
+        .dto-pattern-wrapper .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2); border-radius: 3px;
+        }
+        .dto-pattern-wrapper .sidebar-logo {
+            color: #fff; text-align: center; padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.15); margin-bottom: 18px;
+        }
+        .dto-pattern-wrapper .sidebar-logo i { font-size: 30px; color: #8bc34a; margin-bottom: 8px; }
+        .dto-pattern-wrapper .sidebar-logo h2 { font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #fff; }
+        .dto-pattern-wrapper .sidebar-logo p { font-size: 11px; color: #a8b0d8; margin-top: 4px; }
+        .dto-pattern-wrapper .nav-list { list-style: none; padding: 0 10px; }
+        .dto-pattern-wrapper .nav-item { margin-bottom: 4px; }
+        .dto-pattern-wrapper .nav-link {
+            display: flex; align-items: center; gap: 11px;
+            padding: 11px 14px; color: #c5cbe8; text-decoration: none;
+            border-radius: 8px; font-size: 13px; font-weight: 500;
+            transition: all 0.2s; border-left: 3px solid transparent; line-height: 1.35;
+        }
+        .dto-pattern-wrapper .nav-link i { width: 16px; text-align: center; font-size: 13px; flex-shrink: 0; }
+        .dto-pattern-wrapper .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .dto-pattern-wrapper .nav-link.active {
+            background: rgba(109,179,63,0.2); color: #fff; border-left-color: var(--spring-green);
+        }
+        .dto-pattern-wrapper .nav-link.active i { color: #8bc34a; }
+
+        /* MAIN */
+        .dto-pattern-wrapper .main-content {
+            flex: 1; padding: 40px 50px 80px;
+            max-width: calc(100% - 300px); overflow-x: hidden;
+        }
+        .dto-pattern-wrapper .header {
+            text-align: center; margin-bottom: 35px; padding-bottom: 25px;
+            border-bottom: 3px solid var(--spring-green);
+        }
+        .dto-pattern-wrapper .header h1 {
+            font-size: 28px; color: var(--primary-color); font-weight: 900;
+            letter-spacing: 0.5px; margin-bottom: 8px; line-height: 1.25;
+        }
+        .dto-pattern-wrapper .header h1 i { color: var(--spring-green); }
+        .dto-pattern-wrapper .header p { font-size: 14.5px; color: #666; }
+
+        .dto-pattern-wrapper .section { display: none; animation: fadeIn 0.4s ease; }
+        .dto-pattern-wrapper .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .dto-pattern-wrapper .section > h2.part-title {
+            font-size: 22px; color: var(--primary-color); margin: 40px 0 20px;
+            padding: 12px 18px; border-left: 5px solid var(--spring-green);
+            background: #eef2fb; border-radius: 6px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .dto-pattern-wrapper .section > h2.part-title:first-child { margin-top: 0; }
+        .dto-pattern-wrapper .section h3 {
+            font-size: 18px; color: var(--primary-color); margin: 25px 0 12px;
+            padding-left: 12px; border-left: 4px solid var(--spring-green);
+        }
+        .dto-pattern-wrapper .section h4 { font-size: 15.5px; color: #2a3366; margin: 18px 0 10px; }
+        .dto-pattern-wrapper .section p { margin-bottom: 12px; font-size: 14.5px; color: #444; }
+        .dto-pattern-wrapper .section ul,
+        .dto-pattern-wrapper .section ol { margin: 10px 0 15px 25px; font-size: 14.5px; }
+        .dto-pattern-wrapper .section li { margin-bottom: 6px; }
+        .dto-pattern-wrapper code {
+            background: #eef2fb; color: #c7254e; padding: 2px 6px;
+            border-radius: 4px; font-family: 'Consolas','Courier New',monospace;
+            font-size: 13px; font-weight: 600; border: 1px solid #dde4f0;
+        }
+
+        .dto-pattern-wrapper .section-title {
+            display: inline-block; background-color: #5c6bc0; color: white;
+            padding: 5px 15px; border-radius: 15px; font-size: 14px;
+            font-weight: bold; margin-bottom: 15px; letter-spacing: 0.3px;
+        }
+        .dto-pattern-wrapper .card {
+            border-radius: 10px; padding: 20px; margin-bottom: 20px;
+            border: 1px solid var(--border-color); background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .dto-pattern-wrapper .sec-1 { background-color: var(--bg-light-blue); border-color: #c2d1f0; }
+        .dto-pattern-wrapper .sec-2 { background-color: var(--bg-light-red); border-color: #f5c6cb; }
+        .dto-pattern-wrapper .sec-3 { background-color: var(--bg-light-green); border-color: #c3e6cb; }
+        .dto-pattern-wrapper .sec-4 { background-color: var(--bg-light-yellow); border-color: #ffe082; }
+
+        .dto-pattern-wrapper .info-box {
+            background-color: #e7f3ff; border: 1px solid #90caf9;
+            border-left: 4px solid #2196f3; border-radius: 6px;
+            padding: 13px 18px; margin: 15px 0; font-size: 14px; color: #0d3c61;
+        }
+        .dto-pattern-wrapper .warning {
+            background-color: #fff8e1; border: 1px solid #ffe082;
+            border-left: 4px solid var(--warning-color); border-radius: 6px;
+            padding: 13px 18px; margin: 15px 0; font-size: 14px; color: #6d5300;
+        }
+        .dto-pattern-wrapper .tip {
+            background-color: #e8f5e9; border: 1px solid #a5d6a7;
+            border-left: 4px solid var(--spring-green); border-radius: 6px;
+            padding: 13px 18px; margin: 15px 0; font-size: 14px; color: #1b5e20;
+        }
+        .dto-pattern-wrapper .note {
+            background-color: #f3e5f5; border: 1px solid #ce93d8;
+            border-left: 4px solid #9c27b0; border-radius: 6px;
+            padding: 13px 18px; margin: 15px 0; font-size: 14px; color: #4a148c;
+        }
+
+        /* Code blocks */
+        .dto-pattern-wrapper .code-block {
+            background-color: var(--code-bg); color: var(--code-text);
+            border-radius: 8px; margin: 15px 0; overflow: hidden;
+            border: 1px solid #000; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .dto-pattern-wrapper .code-header {
+            background-color: #2d2d2d; padding: 9px 16px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #444; font-size: 12px; color: #aaa;
+            font-family: 'Consolas', monospace;
+        }
+        .dto-pattern-wrapper .code-header span { display: flex; align-items: center; gap: 8px; }
+        .dto-pattern-wrapper .code-header span::before {
+            content: ''; display: inline-block; width: 10px; height: 10px;
+            border-radius: 50%; background: #f44336;
+            box-shadow: 15px 0 0 #ff9800, 30px 0 0 #4caf50; margin-right: 30px;
+        }
+        .dto-pattern-wrapper .copy-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid #555;
+            color: #ccc; padding: 4px 12px; border-radius: 4px;
+            font-size: 11px; cursor: pointer; transition: all 0.2s;
+            font-family: inherit;
+        }
+        .dto-pattern-wrapper .copy-btn:hover {
+            background: var(--spring-green); color: #fff; border-color: var(--spring-green);
+        }
+        .dto-pattern-wrapper .copy-btn.copied {
+            background: var(--success-color); border-color: var(--success-color); color: #fff;
+        }
+        .dto-pattern-wrapper .code-block pre {
+            padding: 16px; margin: 0; overflow-x: auto;
+            font-family: 'Consolas','Courier New',monospace;
+            font-size: 13px; line-height: 1.55; white-space: pre;
+        }
+        .dto-pattern-wrapper .code-block pre code {
+            background: transparent !important; padding: 0 !important;
+            border: none !important; color: inherit !important;
+            font-size: 13px !important; font-weight: 400 !important;
+        }
+
+        /* Tables */
+        .dto-pattern-wrapper table {
+            border-collapse: collapse; width: 100%; background: white;
+            font-size: 13.5px; text-align: left; border-radius: 6px;
+            overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin: 15px 0;
+        }
+        .dto-pattern-wrapper table th {
+            background-color: #e3f2fd; padding: 10px 12px;
+            border: 1px solid #90caf9; font-weight: 600; color: #0d3c61;
+        }
+        .dto-pattern-wrapper table td {
+            padding: 9px 12px; border: 1px solid #ddd; vertical-align: top;
+        }
+        .dto-pattern-wrapper table tr:nth-child(even) { background-color: #f9fbfd; }
+
+        .dto-pattern-wrapper .two-cols { display: flex; gap: 20px; margin: 15px 0; }
+        .dto-pattern-wrapper .two-cols > * { flex: 1; }
+        .dto-pattern-wrapper .two-cols > .card { margin-bottom: 0; }
+
+        .dto-pattern-wrapper .qa-item {
+            background: #fff; border-radius: 8px; padding: 16px 18px;
+            margin-bottom: 14px; border-left: 4px solid #5c6bc0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .dto-pattern-wrapper .qa-item .q {
+            font-weight: 700; color: var(--primary-color); margin-bottom: 8px; font-size: 14.5px;
+        }
+        .dto-pattern-wrapper .qa-item .a {
+            font-size: 14.5px; color: #444;
+        }
+
+        @media (max-width: 1024px) {
+            .dto-pattern-wrapper .container { flex-direction: column; }
+            .dto-pattern-wrapper .sidebar {
+                width: 100%; height: auto; position: relative; padding: 15px 0;
+            }
+            .dto-pattern-wrapper .nav-list { display: flex; flex-wrap: wrap; gap: 5px; }
+            .dto-pattern-wrapper .nav-link { padding: 8px 12px; font-size: 12px; }
+            .dto-pattern-wrapper .main-content { max-width: 100%; padding: 25px 20px 60px; }
+            .dto-pattern-wrapper .two-cols { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dto-pattern-wrapper">
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>DTO MASTERCLASS</h2>
+                <p>Validation & Mapping</p>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#sec-c1-c2" class="nav-link active">
+                        <i class="fas fa-cubes"></i> DTO PATTERN &amp; CÁC LOẠI DTO
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#sec-c3" class="nav-link">
+                        <i class="fas fa-check-circle"></i> BEAN VALIDATION
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#sec-c4-c5" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>MAPPING &amp; CRUD
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#sec-c6-c7" class="nav-link">
+                        <i class="fas fa-exclamation-triangle"></i>LỖI &amp; TỔNG KẾT
+                    </a>
+                </li>
+               
+            </ul>
+            <p style="color: white; position: fixed; bottom: 20px;">GV: Nguyễn Đình Mạnh</p>
+        </nav>
+
+        <!-- MAIN -->
+        <main class="main-content">
+
+            <div class="header">
+                <h1><i class="fas fa-graduation-cap"></i> DTO PATTERN, VALIDATION </h1>
+            </div>
+
+            <!-- =========================================================
+                 SECTION 1: CHƯƠNG 1 & 2
+                 ========================================================= -->
+            <section id="sec-c1-c2" class="section active">
+
+              
+                <h2 class="part-title"> 1. DTO PATTERN TRONG KIẾN TRÚC ỨNG DỤNG</h2>
+
+                <h3>1.1. Vấn đề khi sử dụng Entity trực tiếp trong REST API</h3>
+                <p>Khi xây dựng ứng dụng Spring Boot sử dụng Spring Data JPA, chúng ta thường tạo Entity để ánh xạ với bảng trong cơ sở dữ liệu.</p>
+                <p>Ví dụ, một bảng <code>users</code> có các trường:</p>
+                <table>
+                    <thead><tr><th>Trường</th><th>Ý nghĩa</th></tr></thead>
+                    <tbody>
+                        <tr><td>id</td><td>Mã người dùng</td></tr>
+                        <tr><td>username</td><td>Tên đăng nhập</td></tr>
+                        <tr><td>email</td><td>Địa chỉ email</td></tr>
+                        <tr><td>password</td><td>Mật khẩu</td></tr>
+                        <tr><td>phone</td><td>Số điện thoại</td></tr>
+                        <tr><td>role</td><td>Vai trò</td></tr>
+                        <tr><td>createdAt</td><td>Ngày tạo</td></tr>
+                    </tbody>
+                </table>
+                <p>Entity tương ứng:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>User.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@Entity
+@Table(name = "users")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String username;
+
+    private String email;
+
+    private String password;
+
+    private String phone;
+
+    private String role;
+
+    private LocalDateTime createdAt;
+}</code></pre>
+                </div>
+                <p>Giả sử chúng ta xây dựng API lấy thông tin người dùng:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Controller trả Entity</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@GetMapping("/{id}")
+public User getUser(@PathVariable Long id) {
+    return userRepository.findById(id)
+            .orElseThrow();
+}</code></pre>
+                </div>
+                <p>Cách viết này có thể hoạt động. Spring Boot sẽ chuyển đối tượng <code>User</code> thành JSON để trả về cho Client.</p>
+                <p>Ví dụ kết quả:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>JSON Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "username": "nguyenmanh",
+  "email": "manh@gmail.com",
+  "password": "123456",
+  "phone": "0987654321",
+  "role": "ADMIN",
+  "createdAt": "2026-11-15T09:00:00"
+}</code></pre>
+                </div>
+                <p>Tuy nhiên, cách tiếp cận này có nhiều vấn đề.</p>
+                <p><strong>Vấn đề thứ nhất: Lộ dữ liệu không cần thiết.</strong></p>
+                <p>Thông tin <code>password</code> không được phép trả về Client. Nếu trả trực tiếp Entity, lập trình viên có thể vô tình làm lộ các trường nhạy cảm.</p>
+                <p><strong>Vấn đề thứ hai: Client phụ thuộc vào cấu trúc Database.</strong></p>
+                <p>Entity được thiết kế để ánh xạ với cơ sở dữ liệu. Nếu cấu trúc Entity thay đổi, cấu trúc JSON trả về cũng có thể thay đổi theo.</p>
+                <p><strong>Vấn đề thứ ba: Không kiểm soát được dữ liệu đầu vào.</strong></p>
+                <p>Khi Client gửi dữ liệu để tạo User, nếu nhận trực tiếp Entity thì Client có thể gửi thêm những trường không nên được phép tự thiết lập như <code>id</code>, <code>role</code>, <code>createdAt</code>.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request nguy hiểm</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "username": "manh",
+  "email": "manh@gmail.com",
+  "password": "123456",
+  "role": "ADMIN",
+  "createdAt": "2026-11-15T09:00:00"
+}</code></pre>
+                </div>
+                <p>Một người dùng bình thường không nên có quyền tự gửi <code>role = ADMIN</code> để nâng cấp tài khoản của mình.</p>
+                <p><strong>Vấn đề thứ tư: Entity và giao diện API có mục đích khác nhau.</strong></p>
+                <p>Database cần lưu nhiều thông tin phục vụ hệ thống. Trong khi đó, Client chỉ cần một phần thông tin để hiển thị.</p>
+                <p>Vì vậy, cần có một lớp trung gian để kiểm soát dữ liệu trao đổi giữa Client và Backend. Đó chính là DTO.</p>
+
+                <h3>1.2. DTO là gì?</h3>
+                <p>DTO là viết tắt của Data Transfer Object, có nghĩa là đối tượng truyền tải dữ liệu.</p>
+                <p>DTO là một đối tượng được sử dụng để trao đổi dữ liệu giữa các thành phần của ứng dụng hoặc giữa Backend và Client.</p>
+                <p>DTO thường chỉ chứa những trường dữ liệu cần thiết cho một mục đích cụ thể.</p>
+                <p>Ví dụ, khi Client cần xem thông tin người dùng, chúng ta không nhất thiết phải trả toàn bộ Entity. Thay vào đó, tạo một DTO:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>UserResponse.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class UserResponse {
+
+    private Long id;
+
+    private String username;
+
+    private String email;
+
+    private String phone;
+}</code></pre>
+                </div>
+                <p>Kết quả JSON:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>JSON Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "username": "nguyenmanh",
+  "email": "manh@gmail.com",
+  "phone": "0987654321"
+}</code></pre>
+                </div>
+                <p>Lúc này, các trường như <code>password</code>, <code>role</code>, <code>createdAt</code> không xuất hiện trong dữ liệu trả về.</p>
+                <p>Đây chính là mục đích quan trọng của DTO: <strong>kiểm soát cấu trúc và nội dung dữ liệu được truyền đi.</strong></p>
+
+                <h3>1.3. DTO nằm ở đâu trong kiến trúc Spring Boot?</h3>
+                <p>Trong một ứng dụng Spring Boot phân tầng, chúng ta thường có các thành phần:</p>
+                <ul>
+                    <li>Controller: Tiếp nhận HTTP Request và trả HTTP Response.</li>
+                    <li>Service: Xử lý nghiệp vụ.</li>
+                    <li>Repository: Làm việc với cơ sở dữ liệu.</li>
+                    <li>Entity: Đại diện cho dữ liệu được lưu trữ.</li>
+                    <li>DTO: Đại diện cho dữ liệu được trao đổi.</li>
+                </ul>
+                <p>Sơ đồ tổng quát:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request Flow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">              CLIENT
+                 |
+                 | HTTP Request (JSON)
+                 v
+             CONTROLLER
+                 |
+                 | Request DTO
+                 v
+              SERVICE
+                 |
+                 | Entity
+                 v
+             REPOSITORY
+                 |
+                 v
+              DATABASE</code></pre>
+                </div>
+                <p>Chiều trả dữ liệu:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Response Flow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">              DATABASE
+                 |
+                 v
+             REPOSITORY
+                 |
+                 | Entity
+                 v
+              SERVICE
+                 |
+                 | Response DTO
+                 v
+             CONTROLLER
+                 |
+                 | HTTP Response (JSON)
+                 v
+               CLIENT</code></pre>
+                </div>
+                <p>DTO giúp tách biệt mô hình dữ liệu của API với mô hình dữ liệu của Database.</p>
+                <p>Điều này đặc biệt quan trọng khi ứng dụng phát triển lớn, có nhiều chức năng, nhiều loại người dùng hoặc nhiều Client khác nhau.</p>
+
+                <h3>1.4. Nguyên tắc thiết kế DTO</h3>
+                <p>Một DTO tốt nên tuân theo các nguyên tắc sau:</p>
+                <p><strong>Nguyên tắc 1: DTO chỉ chứa dữ liệu cần thiết.</strong></p>
+                <p>Không nên đưa toàn bộ trường của Entity vào DTO nếu nghiệp vụ không cần sử dụng.</p>
+                <p><strong>Nguyên tắc 2: DTO không nên chứa logic nghiệp vụ phức tạp.</strong></p>
+                <p>DTO chủ yếu dùng để chứa dữ liệu và có thể có một số phương thức hỗ trợ đơn giản. Logic nghiệp vụ nên nằm trong Service hoặc các thành phần phù hợp.</p>
+                <p><strong>Nguyên tắc 3: Tách DTO theo mục đích sử dụng.</strong></p>
+                <p>Không nên sử dụng duy nhất một DTO cho tất cả chức năng tạo, cập nhật và hiển thị dữ liệu.</p>
+                <p><strong>Nguyên tắc 4: Không xem DTO là bản sao của Entity.</strong></p>
+                <p>DTO được thiết kế theo nhu cầu trao đổi dữ liệu, không bắt buộc có cùng cấu trúc với Entity.</p>
+
+                <h2 class="part-title"> 2. CÁC LOẠI DTO VÀ CÁCH THIẾT KẾ</h2>
+
+                <h3>2.1. Phân biệt Entity và DTO</h3>
+                <table>
+                    <thead>
+                        <tr><th>Tiêu chí</th><th>Entity</th><th>DTO</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Mục đích</td><td>Đại diện dữ liệu trong Database</td><td>Trao đổi dữ liệu</td></tr>
+                        <tr><td>Liên quan JPA</td><td>Có</td><td>Không bắt buộc</td></tr>
+                        <tr><td>Annotation thường gặp</td><td><code>@Entity</code>, <code>@Id</code>, <code>@Column</code></td><td>Có thể dùng Validation</td></tr>
+                        <tr><td>Cấu trúc</td><td>Theo mô hình lưu trữ</td><td>Theo nhu cầu nghiệp vụ/API</td></tr>
+                        <tr><td>Trả về Client</td><td>Không nên dùng trực tiếp</td><td>Thường dùng</td></tr>
+                        <tr><td>Quan hệ Database</td><td>Có thể ánh xạ quan hệ</td><td>Có thể biểu diễn dữ liệu quan hệ theo dạng khác</td></tr>
+                    </tbody>
+                </table>
+                <p>Ví dụ:</p>
+                <p>Entity:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Product.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@Entity
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private Double price;
+
+    private Integer quantity;
+
+    private String internalCode;
+}</code></pre>
+                </div>
+                <p>Response DTO:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductResponse.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class ProductResponse {
+
+    private Long id;
+
+    private String name;
+
+    private Double price;
+}</code></pre>
+                </div>
+                <p>Nhận xét:</p>
+                <ul>
+                    <li>Entity có <code>quantity</code> và <code>internalCode</code>.</li>
+                    <li>Response DTO chỉ có <code>id</code>, <code>name</code>, <code>price</code>.</li>
+                    <li>Hai đối tượng phục vụ hai mục đích khác nhau.</li>
+                </ul>
+
+                <h3>2.2. Request DTO là gì?</h3>
+                <p>Request DTO là đối tượng đại diện cho dữ liệu Client gửi lên Server.</p>
+                <p>Ví dụ, chức năng tạo sản phẩm:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Endpoint</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">POST /api/products</code></pre>
+                </div>
+                <p>Client gửi:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "quantity": 10
+}</code></pre>
+                </div>
+                <p>Backend sử dụng <code>ProductCreateRequest</code> để tiếp nhận dữ liệu:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductCreateRequest.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class ProductCreateRequest {
+
+    private String name;
+
+    private Double price;
+
+    private Integer quantity;
+}</code></pre>
+                </div>
+                <p>Request DTO giúp Backend xác định rõ Client được phép gửi những trường nào.</p>
+                <p>Client không cần gửi <code>id</code> vì Database sẽ tự sinh ID.</p>
+                <p>Client cũng không nên tự gửi các trường nội bộ như <code>createdAt</code> nếu đây là thông tin do Server quản lý.</p>
+
+                <h3>2.3. Response DTO là gì?</h3>
+                <p>Response DTO là đối tượng đại diện cho dữ liệu Backend trả về Client.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductResponse.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class ProductResponse {
+
+    private Long id;
+
+    private String name;
+
+    private Double price;
+
+    private Integer quantity;
+}</code></pre>
+                </div>
+                <p>JSON trả về:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>JSON Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "quantity": 10
+}</code></pre>
+                </div>
+                <p>Response DTO cho phép Backend kiểm soát chính xác những thông tin được công khai.</p>
+                <p>Ngoài ra, Response DTO có thể chứa dữ liệu tổng hợp từ nhiều Entity khác nhau.</p>
+                <p>Ví dụ, một sản phẩm có thể có thông tin danh mục. API có thể trả về:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Response có categoryName</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "categoryName": "Laptop"
+}</code></pre>
+                </div>
+                <p>Trong trường hợp này, <code>categoryName</code> có thể được lấy từ Entity <code>Category</code>, nhưng không nhất thiết phải đưa toàn bộ đối tượng Category vào Response DTO.</p>
+<table>
+                    <thead>
+                        <tr>
+                            <th>Tiêu chí</th>
+                            <th>Entity</th>
+                            <th>Request DTO</th>
+                            <th>Response DTO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Mục đích</td><td>Lưu trữ dữ liệu</td><td>Nhận dữ liệu</td><td>Trả dữ liệu</td></tr>
+                        <tr><td>Ánh xạ DB</td><td>Có</td><td>Không</td><td>Không</td></tr>
+                        <tr><td>Có ID</td><td>Thường có</td><td>Tùy yêu cầu</td><td>Thường có</td></tr>
+                        <tr><td>Validation</td><td>Không phải vai trò chính</td><td>Có</td><td>Thường không</td></tr>
+                        <tr><td>Password</td><td>Có thể có</td><td>Có thể nhận riêng</td><td>Không nên trả</td></tr>
+                        <tr><td>Sử dụng Controller</td><td>Không nên</td><td>Có</td><td>Có</td></tr>
+                    </tbody>
+                </table>
+                <h3>2.4. Tại sao nên tách Create DTO và Update DTO?</h3>
+                <p>Một câu hỏi thường gặp: Tại sao không dùng một DTO cho cả tạo mới và cập nhật?</p>
+                <p>Vấn đề nằm ở quy tắc dữ liệu của hai nghiệp vụ.</p>
+
+                <h4>Create DTO</h4>
+                <p>Khi tạo mới sản phẩm, các trường quan trọng thường bắt buộc phải có:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductCreateRequest.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class ProductCreateRequest {
+
+    private String name;
+
+    private Double price;
+
+    private Integer quantity;
+}</code></pre>
+                </div>
+                <p>Ví dụ yêu cầu:</p>
+                <ul>
+                    <li>Tên sản phẩm không được để trống.</li>
+                    <li>Giá phải lớn hơn 0.</li>
+                    <li>Số lượng không được âm.</li>
+                </ul>
+
+                <h4>Update DTO</h4>
+                <p>Khi cập nhật, tùy loại API mà dữ liệu có thể được xử lý khác nhau.</p>
+                <p>Nếu sử dụng PUT theo nghĩa thay thế toàn bộ tài nguyên, các trường bắt buộc thường phải được gửi đầy đủ.</p>
+                <p>Nếu sử dụng PATCH để cập nhật một phần, các trường không được gửi có thể được giữ nguyên.</p>
+                <p>Ví dụ PATCH:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>PATCH Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "price": 17000000
+}</code></pre>
+                </div>
+                <p>Chỉ cập nhật giá, không thay đổi tên và số lượng.</p>
+                <p>Vì vậy, DTO cập nhật một phần có thể được thiết kế:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductUpdateRequest.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class ProductUpdateRequest {
+
+    private String name;
+
+    private Double price;
+
+    private Integer quantity;
+}</code></pre>
+                </div>
+                <p>Các trường có thể để <code>null</code> khi Client không muốn cập nhật.</p>
+                <p>Lưu ý: Không được mặc định rằng mọi trường <code>null</code> đều có nghĩa là bỏ qua. Cần xác định rõ quy tắc API, đặc biệt nếu cần phân biệt giữa "không gửi trường" và "gửi trường với giá trị null".</p>
+
+                <h3>2.5. DTO cho quan hệ giữa các Entity</h3>
+                <p>Trong JPA, các Entity có thể liên kết với nhau thông qua:</p>
+                <ul>
+                    <li>One-to-One.</li>
+                    <li>One-to-Many.</li>
+                    <li>Many-to-One.</li>
+                    <li>Many-to-Many.</li>
+                </ul>
+                <p>Ví dụ: Một sản phẩm thuộc một danh mục.</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Product.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@Entity
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
+}</code></pre>
+                </div>
+                <p>Khi trả Entity trực tiếp, dữ liệu quan hệ có thể gây ra JSON lồng nhau phức tạp hoặc vòng lặp tuần hoàn.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Vòng lặp</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">Product
+   |
+   v
+Category
+   |
+   v
+Products
+   |
+   v
+Category
+   |
+   v
+...</code></pre>
+                </div>
+                <p>Đây là một trong những vấn đề thường gặp khi tuần tự hóa Entity có quan hệ hai chiều.</p>
+                <p>Một cách xử lý là thiết kế DTO theo đúng dữ liệu Client cần:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductResponse.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class ProductResponse {
+
+    private Long id;
+
+    private String name;
+
+    private String categoryName;
+}</code></pre>
+                </div>
+                <p>JSON:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>JSON Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "name": "Laptop Dell",
+  "categoryName": "Laptop"
+}</code></pre>
+                </div>
+                <p>Thay vì trả toàn bộ Category và danh sách Product bên trong Category, API chỉ trả tên danh mục.</p>
+                <div class="info-box">
+                    <p><strong>Kết luận:</strong> DTO không cần phản ánh đầy đủ cấu trúc Entity. DTO phải phản ánh đúng nhu cầu của từng chức năng.</p>
+                </div>
+
+            </section>
+
+            <!-- =========================================================
+                 SECTION 2: CHƯƠNG 3
+                 ========================================================= -->
+            <section id="sec-c3" class="section">
+
+                <h2 class="part-title"> 3. BEAN VALIDATION TRONG SPRING BOOT</h2>
+
+                <h3>3.1. Validation là gì?</h3>
+                <p>Validation là quá trình kiểm tra tính hợp lệ của dữ liệu.</p>
+                <p>Khi Client gửi dữ liệu lên Server, Backend không nên mặc định rằng dữ liệu đó luôn chính xác.</p>
+                <p>Ví dụ, khi tạo tài khoản:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request sai</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "username": "",
+  "email": "abc",
+  "password": "123"
+}</code></pre>
+                </div>
+                <p>Dữ liệu trên có nhiều vấn đề:</p>
+                <ul>
+                    <li>Username rỗng.</li>
+                    <li>Email không đúng định dạng.</li>
+                    <li>Password quá ngắn.</li>
+                </ul>
+                <p>Nếu không kiểm tra, dữ liệu không hợp lệ có thể đi sâu vào Service và Database, gây ra lỗi hoặc làm sai lệch dữ liệu hệ thống.</p>
+                <p>Validation giúp phát hiện lỗi ngay từ đầu.</p>
+
+                <h3>3.2. Bean Validation hoạt động như thế nào?</h3>
+                <p>Spring Boot hỗ trợ Bean Validation thông qua Jakarta Validation.</p>
+                <p>Luồng xử lý:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Validation Flow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">CLIENT
+   |
+   | JSON Request
+   v
+CONTROLLER
+   |
+   | @Valid
+   v
+VALIDATION ENGINE
+   |
+   +------ Dữ liệu hợp lệ ------> SERVICE
+   |
+   +------ Dữ liệu không hợp lệ
+                  |
+                  v
+             HTTP 400</code></pre>
+                </div>
+                <p>Khi Controller nhận một Request DTO có <code>@Valid</code>, Spring sẽ yêu cầu Validation Engine kiểm tra các ràng buộc được khai báo trên DTO.</p>
+                <p>Nếu dữ liệu không hợp lệ, phương thức Controller thông thường sẽ không được thực thi và Spring phát sinh lỗi validation.</p>
+
+                <h3>3.3. Các annotation Validation thường sử dụng</h3>
+                <table>
+                    <thead><tr><th>Annotation</th><th>Chức năng</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>@NotNull</code></td><td>Giá trị không được null</td></tr>
+                        <tr><td><code>@NotBlank</code></td><td>Chuỗi không được null, rỗng hoặc chỉ chứa khoảng trắng</td></tr>
+                        <tr><td><code>@NotEmpty</code></td><td>Chuỗi hoặc Collection không được null và không rỗng</td></tr>
+                        <tr><td><code>@Size</code></td><td>Giới hạn độ dài chuỗi hoặc kích thước Collection</td></tr>
+                        <tr><td><code>@Min</code></td><td>Giá trị số nguyên không được nhỏ hơn giới hạn</td></tr>
+                        <tr><td><code>@Max</code></td><td>Giá trị số nguyên không được lớn hơn giới hạn</td></tr>
+                        <tr><td><code>@DecimalMin</code></td><td>Giá trị số thập phân không được nhỏ hơn giới hạn</td></tr>
+                        <tr><td><code>@DecimalMax</code></td><td>Giá trị số thập phân không được lớn hơn giới hạn</td></tr>
+                        <tr><td><code>@Positive</code></td><td>Giá trị phải lớn hơn 0</td></tr>
+                        <tr><td><code>@PositiveOrZero</code></td><td>Giá trị phải lớn hơn hoặc bằng 0</td></tr>
+                        <tr><td><code>@Email</code></td><td>Kiểm tra định dạng email</td></tr>
+                        <tr><td><code>@Pattern</code></td><td>Kiểm tra dữ liệu theo biểu thức chính quy</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Phân biệt @NotNull, @NotEmpty và @NotBlank</h4>
+                <p>Đây là ba annotation dễ nhầm lẫn.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dữ liệu</th>
+                            <th><code>@NotNull</code></th>
+                            <th><code>@NotEmpty</code></th>
+                            <th><code>@NotBlank</code></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>null</code></td><td>Không hợp lệ</td><td>Không hợp lệ</td><td>Không hợp lệ</td></tr>
+                        <tr><td><code>""</code></td><td>Hợp lệ</td><td>Không hợp lệ</td><td>Không hợp lệ</td></tr>
+                        <tr><td><code>"   "</code></td><td>Hợp lệ</td><td>Hợp lệ</td><td>Không hợp lệ</td></tr>
+                        <tr><td><code>"Manh"</code></td><td>Hợp lệ</td><td>Hợp lệ</td><td>Hợp lệ</td></tr>
+                    </tbody>
+                </table>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>@NotNull</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@NotNull
+private String code;</code></pre>
+                </div>
+                <p>Chỉ yêu cầu code không phải null. Chuỗi rỗng vẫn có thể hợp lệ.</p>
+                <div class="code-block">
+                    <div class="code-header"><span>@NotEmpty</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@NotEmpty
+private String code;</code></pre>
+                </div>
+                <p>Yêu cầu code không null và có ít nhất một ký tự.</p>
+                <div class="code-block">
+                    <div class="code-header"><span>@NotBlank</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@NotBlank
+private String name;</code></pre>
+                </div>
+                <p>Yêu cầu name phải có nội dung thực sự, không được chỉ chứa khoảng trắng.</p>
+                <p>Đối với các trường tên, username, tiêu đề, <code>@NotBlank</code> thường phù hợp hơn.</p>
+
+                <h3>3.4. Kết hợp nhiều điều kiện Validation</h3>
+                <p>Một trường có thể cần nhiều điều kiện cùng lúc.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>UserCreateRequest.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class UserCreateRequest {
+
+    @NotBlank(message = "Username không được để trống")
+    @Size(min = 4, max = 20,
+          message = "Username phải từ 4 đến 20 ký tự")
+    private String username;
+
+    @NotBlank(message = "Email không được để trống")
+    @Email(message = "Email không đúng định dạng")
+    private String email;
+
+    @NotBlank(message = "Password không được để trống")
+    @Size(min = 8,
+          message = "Password phải có ít nhất 8 ký tự")
+    private String password;
+}</code></pre>
+                </div>
+                <p>Ở đây, một trường có thể chịu nhiều ràng buộc.</p>
+                <p>Ví dụ <code>username</code> phải:</p>
+                <ol>
+                    <li>Không null.</li>
+                    <li>Không rỗng.</li>
+                    <li>Không chỉ chứa khoảng trắng.</li>
+                    <li>Có độ dài từ 4 đến 20 ký tự.</li>
+                </ol>
+                <p>Các điều kiện này kết hợp để tạo thành quy tắc hợp lệ của dữ liệu.</p>
+
+                <h3>3.5. Vai trò của @Valid</h3>
+                <p><code>@Valid</code> yêu cầu Spring thực hiện kiểm tra Validation trên đối tượng được đánh dấu.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Controller với @Valid</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@PostMapping
+public ResponseEntity&lt;?&gt; create(
+        @Valid @RequestBody UserCreateRequest request) {
+
+    return ResponseEntity.ok(
+            userService.create(request)
+    );
+}</code></pre>
+                </div>
+                <p>Trong đó:</p>
+                <ul>
+                    <li><code>@RequestBody</code>: Chuyển JSON thành Java Object.</li>
+                    <li><code>@Valid</code>: Kiểm tra các ràng buộc trên Object.</li>
+                    <li>Nếu dữ liệu không hợp lệ, Spring phát sinh lỗi trước khi đi vào phần xử lý thông thường của Controller.</li>
+                </ul>
+                <p>Nếu bỏ <code>@Valid</code>, các annotation như <code>@NotBlank</code>, <code>@Email</code> trên DTO sẽ không tự động được kích hoạt chỉ vì DTO được nhận qua <code>@RequestBody</code>.</p>
+
+                <h3>3.6. @Valid và @Validated</h3>
+                <p>Hai annotation này có mục đích gần nhau nhưng không hoàn toàn giống nhau.</p>
+                <table>
+                    <thead>
+                        <tr><th>Tiêu chí</th><th>@Valid</th><th>@Validated</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Nguồn gốc</td><td>Jakarta Validation</td><td>Spring Framework</td></tr>
+                        <tr><td>Kiểm tra DTO</td><td>Có</td><td>Có</td></tr>
+                        <tr><td>Validation lồng nhau</td><td>Có, khi kết hợp đúng cách</td><td>Có</td></tr>
+                        <tr><td>Validation Groups</td><td>Không trực tiếp hỗ trợ</td><td>Có hỗ trợ</td></tr>
+                    </tbody>
+                </table>
+                <p>Trong phần lớn trường hợp kiểm tra Request DTO tại Controller, <code>@Valid</code> là đủ.</p>
+                <p><code>@Validated</code> thường hữu ích khi cần sử dụng Validation Groups hoặc kích hoạt validation theo nhóm trong môi trường Spring.</p>
+
+                <h3>3.7. Validation lồng nhau</h3>
+                <p>Giả sử một đơn hàng chứa thông tin khách hàng và địa chỉ giao hàng.</p>
+                <div class="code-block">
+                    <div class="code-header"><span>OrderRequest.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class OrderRequest {
+
+    @NotNull(message = "Customer không được để trống")
+    @Valid
+    private CustomerRequest customer;
+
+    @NotNull(message = "Address không được để trống")
+    @Valid
+    private AddressRequest address;
+}</code></pre>
+                </div>
+                <p>Nếu chỉ đánh dấu <code>@Valid</code> trên đối tượng ngoài cùng, không có nghĩa mọi đối tượng lồng nhau sẽ tự động được kiểm tra trong tất cả trường hợp.</p>
+                <p>Cần đánh dấu <code>@Valid</code> tại thuộc tính lồng nhau để yêu cầu validation tiếp tục đi sâu vào đối tượng đó.</p>
+
+                <h3>3.8. Validation ở đâu trong kiến trúc?</h3>
+                <p>Cần phân biệt hai loại kiểm tra:</p>
+                <p><strong>Kiểm tra dữ liệu đầu vào:</strong></p>
+                <p>Ví dụ:</p>
+                <ul>
+                    <li>Tên không được rỗng.</li>
+                    <li>Email đúng định dạng.</li>
+                    <li>Giá lớn hơn 0.</li>
+                    <li>Số lượng không âm.</li>
+                </ul>
+                <p>Những điều kiện này thường được đặt trong Request DTO bằng Bean Validation.</p>
+                <p><strong>Kiểm tra nghiệp vụ:</strong></p>
+                <p>Ví dụ:</p>
+                <ul>
+                    <li>Email đã tồn tại trong Database hay chưa.</li>
+                    <li>Sản phẩm có đang được đặt hàng hay không.</li>
+                    <li>Người dùng có quyền cập nhật sản phẩm hay không.</li>
+                    <li>Số lượng tồn kho có đủ để tạo đơn hàng hay không.</li>
+                </ul>
+                <p>Những điều kiện này cần được kiểm tra trong Service hoặc tầng nghiệp vụ phù hợp.</p>
+                <p>Không nên cố gắng đưa mọi quy tắc nghiệp vụ vào annotation Validation.</p>
+
+                <h3>3.9. Xử lý lỗi Validation</h3>
+                <p>Khi dữ liệu không hợp lệ, API nên trả về thông tin lỗi rõ ràng.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Error Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "status": 400,
+  "message": "Validation failed",
+  "errors": [
+    "Username không được để trống",
+    "Email không đúng định dạng"
+  ]
+}</code></pre>
+                </div>
+                <p>Có thể sử dụng <code>@RestControllerAdvice</code> và <code>@ExceptionHandler</code> để xử lý lỗi tập trung.</p>
+                <p>Ví dụ minh họa:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>GlobalExceptionHandler.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;?&gt; handleValidation(
+            MethodArgumentNotValidException ex) {
+
+        List&lt;String&gt; errors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getDefaultMessage())
+                .toList();
+
+        return ResponseEntity.badRequest().body(errors);
+    }
+}</code></pre>
+                </div>
+                <p>Ý nghĩa:</p>
+                <ul>
+                    <li><code>@RestControllerAdvice</code>: Xử lý ngoại lệ tập trung cho REST Controller.</li>
+                    <li><code>@ExceptionHandler</code>: Chỉ định loại ngoại lệ cần xử lý.</li>
+                    <li><code>MethodArgumentNotValidException</code>: Ngoại lệ thường gặp khi Request DTO không vượt qua validation.</li>
+                    <li><code>getFieldErrors()</code>: Lấy danh sách lỗi theo trường.</li>
+                    <li><code>getDefaultMessage()</code>: Lấy nội dung thông báo đã khai báo trong annotation.</li>
+                </ul>
+                <p>Lưu ý: Cần bổ sung thư viện Validation phù hợp trong dự án Spring Boot, thường là <code>spring-boot-starter-validation</code>.</p>
+
+            </section>
+
+            <!-- =========================================================
+                 SECTION 3: CHƯƠNG 4-5
+                 ========================================================= -->
+            <section id="sec-c4-c5" class="section">
+
+                <h2 class="part-title"> 4. ENTITY MAPPING TRONG SPRING BOOT</h2>
+
+                <h3>4.1. Entity Mapping là gì?</h3>
+                <p>Mapping là quá trình chuyển đổi dữ liệu từ một đối tượng sang một đối tượng khác.</p>
+                <p>Trong chủ đề này, chúng ta tập trung vào hai chiều:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Hai chiều Mapping</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">Request DTO  --->  Entity
+
+Entity       --->  Response DTO</code></pre>
+                </div>
+                <p>Ví dụ Client gửi:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "quantity": 10
+}</code></pre>
+                </div>
+                <p>Request DTO tiếp nhận dữ liệu.</p>
+                <p>Sau đó Backend chuyển dữ liệu sang Entity để lưu vào Database.</p>
+                <p>Ở chiều ngược lại, khi lấy dữ liệu từ Database, Entity được chuyển thành Response DTO trước khi trả về Client.</p>
+
+                <h3>4.2. Vì sao cần Mapping?</h3>
+                <p>Request DTO và Entity có thể có cấu trúc khác nhau.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductCreateRequest.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public class ProductCreateRequest {
+
+    private String name;
+
+    private Double price;
+
+    private Integer quantity;
+}</code></pre>
+                </div>
+                <p>Trong khi Entity:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Product.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@Entity
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private Double price;
+
+    private Integer quantity;
+
+    private LocalDateTime createdAt;
+}</code></pre>
+                </div>
+                <p>Ta thấy:</p>
+                <ul>
+                    <li>Request DTO không có <code>id</code>.</li>
+                    <li>Request DTO không có <code>createdAt</code>.</li>
+                    <li>Entity có cả hai trường.</li>
+                </ul>
+                <p>Khi tạo sản phẩm, Backend phải chuyển dữ liệu từ Request DTO sang Entity, đồng thời thiết lập những thông tin do Server quản lý.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Mapping thủ công</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">Product product = new Product();
+
+product.setName(request.getName());
+product.setPrice(request.getPrice());
+product.setQuantity(request.getQuantity());
+
+product.setCreatedAt(LocalDateTime.now());</code></pre>
+                </div>
+                <p>Đây là một dạng Mapping thủ công.</p>
+
+                <h3>4.3. Manual Mapping</h3>
+                <p>Manual Mapping là cách lập trình viên tự viết code để chuyển đổi từng thuộc tính giữa các đối tượng.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Manual Mapping</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public ProductResponse toResponse(Product product) {
+
+    ProductResponse response = new ProductResponse();
+
+    response.setId(product.getId());
+    response.setName(product.getName());
+    response.setPrice(product.getPrice());
+    response.setQuantity(product.getQuantity());
+
+    return response;
+}</code></pre>
+                </div>
+                <p>Ưu điểm:</p>
+                <ul>
+                    <li>Dễ hiểu.</li>
+                    <li>Kiểm soát chính xác dữ liệu.</li>
+                    <li>Không cần thêm thư viện Mapping.</li>
+                    <li>Phù hợp với dự án nhỏ hoặc số lượng DTO ít.</li>
+                </ul>
+                <p>Nhược điểm:</p>
+                <ul>
+                    <li>Nhiều code lặp lại.</li>
+                    <li>Dễ bỏ sót thuộc tính khi Entity thay đổi.</li>
+                    <li>Tốn thời gian khi hệ thống có nhiều Entity và DTO.</li>
+                </ul>
+
+                <h3>4.4. Tách Mapping thành lớp riêng</h3>
+                <p>Nếu viết Mapping trực tiếp trong Controller hoặc Service, code có thể trở nên dài và khó bảo trì.</p>
+                <p>Có thể tách phần chuyển đổi thành một lớp riêng, thường gọi là Mapper.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductMapper.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@Component
+public class ProductMapper {
+
+    public Product toEntity(ProductCreateRequest request) {
+
+        Product product = new Product();
+
+        product.setName(request.getName());
+        product.setPrice(request.getPrice());
+        product.setQuantity(request.getQuantity());
+
+        return product;
+    }
+
+    public ProductResponse toResponse(Product product) {
+
+        ProductResponse response = new ProductResponse();
+
+        response.setId(product.getId());
+        response.setName(product.getName());
+        response.setPrice(product.getPrice());
+        response.setQuantity(product.getQuantity());
+
+        return response;
+    }
+}</code></pre>
+                </div>
+                <p>Lúc này, Mapper chịu trách nhiệm chuyển đổi dữ liệu.</p>
+                <p>Service tập trung vào nghiệp vụ.</p>
+                <p>Controller tập trung vào HTTP Request và HTTP Response.</p>
+                <p>Sơ đồ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Architecture</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">CONTROLLER
+    |
+    v
+  SERVICE
+    |
+    +------> MAPPER
+    |           |
+    |           v
+    |      DTO <-> ENTITY
+    |
+    v
+ REPOSITORY
+    |
+    v
+ DATABASE</code></pre>
+                </div>
+
+                <h3>4.5. MapStruct là gì?</h3>
+                <p>MapStruct là thư viện hỗ trợ tự động tạo code Mapping giữa các đối tượng Java.</p>
+                <p>Thay vì viết thủ công:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Thủ công</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">response.setId(product.getId());
+response.setName(product.getName());
+response.setPrice(product.getPrice());</code></pre>
+                </div>
+                <p>Chúng ta có thể khai báo Mapper:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>ProductMapper.java (MapStruct)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    ProductResponse toResponse(Product product);
+
+    Product toEntity(ProductCreateRequest request);
+}</code></pre>
+                </div>
+                <p>MapStruct sẽ tạo phần code triển khai tương ứng trong quá trình biên dịch.</p>
+                <p><code>componentModel = "spring"</code> cho phép Mapper được đăng ký như một Spring Bean và có thể được inject vào Service.</p>
+
+                <h4>So sánh Manual Mapping và MapStruct</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tiêu chí</th>
+                            <th>Manual Mapping</th>
+                            <th>MapStruct</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Cách hoạt động</td><td>Tự viết code chuyển đổi</td><td>Tự sinh code khi biên dịch</td></tr>
+                        <tr><td>Độ dễ hiểu</td><td>Dễ hiểu với người mới</td><td>Cần làm quen</td></tr>
+                        <tr><td>Code lặp lại</td><td>Có thể nhiều</td><td>Giảm đáng kể</td></tr>
+                        <tr><td>Kiểm soát Mapping</td><td>Trực tiếp</td><td>Thông qua khai báo và cấu hình</td></tr>
+                        <tr><td>Dự án nhỏ</td><td>Phù hợp</td><td>Có thể dùng</td></tr>
+                        <tr><td>Dự án lớn</td><td>Dễ phát sinh nhiều code</td><td>Hữu ích khi nhiều DTO</td></tr>
+                    </tbody>
+                </table>
+                <p>MapStruct không phải công cụ thay thế Service hoặc xử lý nghiệp vụ. Nó chủ yếu hỗ trợ việc chuyển đổi dữ liệu giữa các đối tượng.</p>
+
+                <h3>4.6. Mapping khi cập nhật Entity</h3>
+                <p>Đây là phần rất quan trọng.</p>
+                <p>Giả sử Database đang có:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Dữ liệu hiện tại</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">Product
+--------------------------------
+id       = 1
+name     = Laptop Dell
+price    = 18500000
+quantity = 10</code></pre>
+                </div>
+                <p>Client gửi yêu cầu cập nhật:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Update Request</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "name": "Laptop Dell Pro",
+  "price": 20000000,
+  "quantity": 15
+}</code></pre>
+                </div>
+                <p>Backend cần:</p>
+                <ol>
+                    <li>Tìm Entity hiện tại trong Database.</li>
+                    <li>Kiểm tra Entity có tồn tại hay không.</li>
+                    <li>Cập nhật những trường được phép thay đổi.</li>
+                    <li>Lưu Entity đã cập nhật.</li>
+                </ol>
+                <p>Không nên tạo một Entity hoàn toàn mới rồi lưu đè nếu nghiệp vụ yêu cầu giữ nguyên các thông tin cũ.</p>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>updateEntity()</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">public void updateEntity(
+        Product product,
+        ProductUpdateRequest request) {
+
+    product.setName(request.getName());
+    product.setPrice(request.getPrice());
+    product.setQuantity(request.getQuantity());
+}</code></pre>
+                </div>
+                <p>Ở đây, phương thức nhận Entity hiện tại và thay đổi các thuộc tính cần thiết.</p>
+                <p>Đặc biệt, không nên cho phép Request DTO tự cập nhật những trường nhạy cảm như:</p>
+                <ul>
+                    <li><code>id</code>.</li>
+                    <li><code>createdAt</code>.</li>
+                    <li><code>createdBy</code>.</li>
+                    <li>Các trường trạng thái do hệ thống quản lý.</li>
+                </ul>
+                <p>Đối với PATCH, cần thiết kế quy tắc cập nhật một phần rõ ràng để phân biệt trường không gửi, trường gửi null và trường có giá trị mới.</p>
+
+                <h2 class="part-title"> 5. VẬN DỤNG DTO, VALIDATION VÀ MAPPING TRONG CRUD</h2>
+
+                <p>CRUD là viết tắt của:</p>
+                <table>
+                    <thead>
+                        <tr><th>Chức năng</th><th>Ý nghĩa</th><th>HTTP Method phổ biến</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Create</td><td>Tạo mới</td><td>POST</td></tr>
+                        <tr><td>Read</td><td>Đọc dữ liệu</td><td>GET</td></tr>
+                        <tr><td>Update</td><td>Cập nhật</td><td>PUT / PATCH</td></tr>
+                        <tr><td>Delete</td><td>Xóa dữ liệu</td><td>DELETE</td></tr>
+                    </tbody>
+                </table>
+                <p>Trong ứng dụng Spring Boot, DTO, Validation và Mapping thường kết hợp với nhau trong các chức năng CRUD.</p>
+
+                <h3>5.1. CREATE – Tạo mới dữ liệu</h3>
+                <p>Ví dụ: Tạo sản phẩm.</p>
+                <p>Client gửi:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "quantity": 10
+}</code></pre>
+                </div>
+                <p>Quy trình xử lý:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>CREATE Flow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">CLIENT
+   |
+   | POST /api/products
+   v
+CONTROLLER
+   |
+   | Nhận ProductCreateRequest
+   |
+   | @Valid
+   v
+VALIDATION
+   |
+   | Hợp lệ
+   v
+SERVICE
+   |
+   | Kiểm tra nghiệp vụ
+   |
+   v
+MAPPER
+   |
+   | Request DTO -> Entity
+   v
+REPOSITORY
+   |
+   v
+DATABASE</code></pre>
+                </div>
+                <p>Những vấn đề cần chú ý:</p>
+                <ul>
+                    <li>Không nhận Entity trực tiếp từ Client.</li>
+                    <li>Không cho Client tự quyết định ID.</li>
+                    <li>Kiểm tra dữ liệu đầu vào.</li>
+                    <li>Kiểm tra các điều kiện nghiệp vụ.</li>
+                    <li>Chuyển Request DTO thành Entity.</li>
+                    <li>Lưu Entity vào Database.</li>
+                    <li>Chuyển Entity thành Response DTO nếu cần trả dữ liệu.</li>
+                </ul>
+
+                <h3>5.2. READ – Đọc dữ liệu</h3>
+                <p>Ví dụ: Lấy thông tin sản phẩm theo ID.</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Endpoint</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">GET /api/products/1</code></pre>
+                </div>
+                <p>Quy trình:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>READ Flow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">CLIENT
+   |
+   v
+CONTROLLER
+   |
+   v
+SERVICE
+   |
+   v
+REPOSITORY
+   |
+   v
+DATABASE
+   |
+   v
+ENTITY
+   |
+   v
+MAPPER
+   |
+   v
+RESPONSE DTO
+   |
+   v
+CLIENT</code></pre>
+                </div>
+                <p>Ở chức năng READ, dữ liệu đi từ Entity sang Response DTO.</p>
+                <p>Không nhất thiết phải trả toàn bộ trường của Entity.</p>
+                <p>Ví dụ, trang danh sách sản phẩm có thể chỉ cần:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>List Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "name": "Laptop Dell",
+  "price": 18500000
+}</code></pre>
+                </div>
+                <p>Trong khi trang chi tiết có thể cần thêm:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Detail Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "quantity": 10,
+  "categoryName": "Laptop",
+  "createdAt": "2026-11-15T09:00:00"
+}</code></pre>
+                </div>
+                <p>Điều này cho thấy có thể thiết kế các Response DTO khác nhau tùy mục đích hiển thị.</p>
+
+                <h3>5.3. UPDATE – Cập nhật dữ liệu</h3>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Endpoint</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">PUT /api/products/1</code></pre>
+                </div>
+                <p>Request:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "name": "Laptop Dell Pro",
+  "price": 20000000,
+  "quantity": 15
+}</code></pre>
+                </div>
+                <p>Quy trình:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>UPDATE Flow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">CLIENT
+   |
+   v
+CONTROLLER
+   |
+   | ProductUpdateRequest
+   v
+VALIDATION
+   |
+   v
+SERVICE
+   |
+   | Tìm Product theo ID
+   v
+REPOSITORY
+   |
+   v
+ENTITY HIỆN TẠI
+   |
+   | Cập nhật các trường cho phép
+   v
+MAPPER / UPDATE LOGIC
+   |
+   v
+REPOSITORY SAVE
+   |
+   v
+DATABASE</code></pre>
+                </div>
+                <p>Điểm quan trọng:</p>
+                <p>Khi cập nhật, cần lấy Entity hiện tại trước khi thay đổi.</p>
+                <p>Không nên tùy tiện tạo Entity mới từ Request DTO vì có thể làm mất dữ liệu không có trong Request.</p>
+                <p>Ví dụ, nếu Entity có <code>createdAt</code> nhưng Request DTO không có trường này, việc tạo Entity mới có thể khiến thông tin thời gian tạo bị mất hoặc bị thay đổi ngoài ý muốn.</p>
+
+                <h3>5.4. DELETE – Xóa dữ liệu</h3>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Endpoint</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">DELETE /api/products/1</code></pre>
+                </div>
+                <p>Thông thường, chức năng DELETE không cần một Request DTO phức tạp nếu chỉ cần ID trên URL.</p>
+                <p>Tuy nhiên, Service vẫn phải kiểm tra các điều kiện nghiệp vụ:</p>
+                <ul>
+                    <li>Sản phẩm có tồn tại không?</li>
+                    <li>Sản phẩm có đang được sử dụng trong đơn hàng không?</li>
+                    <li>Người dùng hiện tại có quyền xóa không?</li>
+                    <li>Hệ thống dùng xóa vật lý hay xóa mềm?</li>
+                </ul>
+                <p>DELETE không có nghĩa là lúc nào cũng phải xóa trực tiếp một dòng trong Database.</p>
+                <p>Một số hệ thống sử dụng Soft Delete, tức là cập nhật trạng thái như <code>deleted = true</code> thay vì xóa dữ liệu thật.</p>
+
+                <h3>5.5. Bảng tổng hợp DTO trong CRUD</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Chức năng</th>
+                            <th>DTO đầu vào</th>
+                            <th>DTO đầu ra</th>
+                            <th>Mapping</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>CREATE</td><td>CreateRequest</td><td>ProductResponse</td><td>Request → Entity → Response</td></tr>
+                        <tr><td>READ</td><td>Không nhất thiết có</td><td>ProductResponse</td><td>Entity → Response</td></tr>
+                        <tr><td>UPDATE</td><td>UpdateRequest</td><td>ProductResponse</td><td>Entity hiện tại được cập nhật</td></tr>
+                        <tr><td>DELETE</td><td>Không nhất thiết có</td><td>Không bắt buộc</td><td>Thường xử lý Entity theo ID</td></tr>
+                    </tbody>
+                </table>
+                <p>Lưu ý: Đây là cách thiết kế phổ biến, không phải quy tắc cứng áp dụng cho mọi API.</p>
+
+            </section>
+
+            <!-- =========================================================
+                 SECTION 4: CHƯƠNG 6-7
+                 ========================================================= -->
+            <section id="sec-c6-c7" class="section">
+
+                <h2 class="part-title"> 6. NHỮNG LỖI THIẾT KẾ THƯỜNG GẶP</h2>
+
+                <h3>6.1. Sử dụng Entity trực tiếp trong Controller</h3>
+                <p>Ví dụ:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Sai</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@PostMapping
+public Product create(@RequestBody Product product) {
+    return productRepository.save(product);
+}</code></pre>
+                </div>
+                <p>Vấn đề:</p>
+                <ul>
+                    <li>Client có thể gửi các trường không nên được phép thiết lập.</li>
+                    <li>Không tách biệt API với Database.</li>
+                    <li>Khó kiểm soát dữ liệu đầu vào.</li>
+                    <li>Dễ lộ thông tin khi trả Entity.</li>
+                </ul>
+                <p>Cách tiếp cận tốt hơn là nhận Request DTO và trả Response DTO.</p>
+
+                <h3>6.2. Dùng một DTO cho mọi chức năng</h3>
+                <p>Ví dụ sử dụng <code>ProductDTO</code> cho cả:</p>
+                <ul>
+                    <li>Tạo mới.</li>
+                    <li>Cập nhật.</li>
+                    <li>Lấy danh sách.</li>
+                    <li>Lấy chi tiết.</li>
+                </ul>
+                <p>Điều này có thể khiến DTO chứa nhiều trường không cần thiết và làm các quy tắc Validation trở nên khó kiểm soát.</p>
+                <p>Nên phân chia DTO theo mục đích khi các nghiệp vụ có yêu cầu dữ liệu khác nhau.</p>
+
+                <h3>6.3. Đặt toàn bộ Mapping trong Controller</h3>
+                <p>Controller nên tập trung vào tiếp nhận và trả HTTP Request/Response.</p>
+                <p>Nếu chứa quá nhiều code chuyển đổi Entity và DTO, Controller sẽ trở nên cồng kềnh.</p>
+                <p>Nên tách Mapping sang Mapper hoặc phương thức chuyển đổi phù hợp.</p>
+
+                <h3>6.4. Nhầm lẫn giữa Validation và Business Logic</h3>
+                <p>Ví dụ:</p>
+                <ul>
+                    <li>Email đúng định dạng: Validation.</li>
+                    <li>Email đã tồn tại: Kiểm tra nghiệp vụ.</li>
+                    <li>Giá lớn hơn 0: Validation.</li>
+                    <li>Giá bán phải lớn hơn giá nhập: Quy tắc nghiệp vụ.</li>
+                </ul>
+                <p>Cần đặt đúng loại kiểm tra ở đúng tầng.</p>
+
+                <h3>6.5. Không kiểm soát dữ liệu khi cập nhật</h3>
+                <p>Nếu cho phép Client gửi toàn bộ Entity để cập nhật, họ có thể thay đổi những trường không được phép thay đổi.</p>
+                <p>Cần thiết kế Update DTO chỉ chứa các trường mà nghiệp vụ cho phép cập nhật.</p>
+
+                <h3>6.6. Không xử lý lỗi Validation thống nhất</h3>
+                <p>Nếu mỗi Controller tự xử lý lỗi theo một cách khác nhau, API sẽ có định dạng lỗi không đồng nhất.</p>
+                <p>Nên sử dụng cơ chế xử lý ngoại lệ tập trung để trả về cấu trúc lỗi nhất quán.</p>
+
+                <h2 class="part-title"> 7. TỔNG KẾT KIẾN THỨC</h2>
+
+                <h3>7.1. Mối quan hệ giữa DTO, Validation và Mapping</h3>
+                <p>Ba thành phần này có vai trò khác nhau nhưng thường phối hợp trong một luồng xử lý.</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Full Flow</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">                 CLIENT
+                    |
+                    | JSON
+                    v
+              REQUEST DTO
+                    |
+                    v
+               VALIDATION
+                    |
+                    v
+                SERVICE
+                    |
+                    v
+                 MAPPER
+                    |
+                    | DTO -> Entity
+                    v
+                 ENTITY
+                    |
+                    v
+               REPOSITORY
+                    |
+                    v
+                DATABASE
+                    |
+                    v
+                 ENTITY
+                    |
+                    v
+                 MAPPER
+                    |
+                    | Entity -> DTO
+                    v
+              RESPONSE DTO
+                    |
+                    v
+                  CLIENT</code></pre>
+                </div>
+                <p>Có thể ghi nhớ:</p>
+                <ul>
+                    <li>DTO: Kiểm soát dữ liệu trao đổi.</li>
+                    <li>Validation: Kiểm tra dữ liệu có hợp lệ hay không.</li>
+                    <li>Mapping: Chuyển đổi dữ liệu giữa các mô hình đối tượng.</li>
+                    <li>Entity: Đại diện dữ liệu được quản lý bởi JPA.</li>
+                    <li>Service: Xử lý nghiệp vụ.</li>
+                    <li>Repository: Truy cập và thao tác dữ liệu.</li>
+                </ul>
+
+                <h3>7.2. Những nguyên tắc cần ghi nhớ</h3>
+                <ol>
+                    <li>Không nên trả Entity trực tiếp cho Client trong các REST API thông thường.</li>
+                    <li>Request DTO và Response DTO có mục đích khác nhau.</li>
+                    <li>Không nhất thiết mọi DTO phải có đầy đủ thuộc tính của Entity.</li>
+                    <li>Dùng <code>@Valid</code> để kích hoạt kiểm tra dữ liệu đầu vào.</li>
+                    <li>Validation không thay thế việc kiểm tra nghiệp vụ.</li>
+                    <li>Mapping giúp tách biệt mô hình dữ liệu API và mô hình dữ liệu lưu trữ.</li>
+                    <li>Manual Mapping phù hợp khi cần đơn giản và kiểm soát trực tiếp.</li>
+                    <li>MapStruct hữu ích khi dự án có nhiều đối tượng cần chuyển đổi.</li>
+                    <li>Khi cập nhật, cần bảo toàn những trường không được phép thay đổi.</li>
+                    <li>Thiết kế DTO phải xuất phát từ yêu cầu nghiệp vụ, không phải sao chép Entity.</li>
+                </ol>
+
+            </section>
+
+            <!-- =========================================================
+                 SECTION 5: CHƯƠNG 8
+                 ========================================================= -->
+            <section id="sec-c8" class="section">
+
+                <h2 class="part-title">CHƯƠNG 8. CÂU HỎI ÔN TẬP VÀ BÀI TẬP VẬN DỤNG</h2>
+
+                <h3>Phần A. Câu hỏi lý thuyết</h3>
+
+                <div class="qa-item">
+                    <div class="q">Câu 1. DTO là gì? DTO giải quyết những vấn đề nào khi xây dựng REST API?</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 2. Phân biệt Entity và DTO. Vì sao không nên sử dụng Entity trực tiếp trong Controller?</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 3. Phân biệt Request DTO và Response DTO. Cho ví dụ cụ thể.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 4. Tại sao nên tách <code>CreateRequest</code> và <code>UpdateRequest</code>?</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 5. Phân biệt <code>@NotNull</code>, <code>@NotEmpty</code> và <code>@NotBlank</code>.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 6. Annotation <code>@Valid</code> có tác dụng gì? Điều gì xảy ra nếu không sử dụng <code>@Valid</code>?</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 7. Phân biệt Validation dữ liệu đầu vào và kiểm tra nghiệp vụ.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 8. Entity Mapping là gì? Vì sao cần chuyển đổi giữa DTO và Entity?</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 9. Phân biệt Manual Mapping và MapStruct.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 10. Khi cập nhật một Entity, vì sao nên tìm Entity hiện tại trước khi thay đổi các thuộc tính?</div>
+                </div>
+
+                <h3>Phần B. Bài tập phân tích thiết kế</h3>
+                <p>Một hệ thống quản lý sinh viên có Entity <code>Student</code> với các thuộc tính:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Student Entity</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">Student {
+    id;
+    studentCode;
+    fullName;
+    email;
+    phone;
+    dateOfBirth;
+    address;
+    status;
+    createdAt;
+    updatedAt;
+}</code></pre>
+                </div>
+                <p>Yêu cầu:</p>
+                <ol>
+                    <li>Thiết kế <code>StudentCreateRequest</code>.</li>
+                    <li>Thiết kế <code>StudentUpdateRequest</code>.</li>
+                    <li>Thiết kế <code>StudentResponse</code>.</li>
+                    <li>Xác định những trường nào Client được phép gửi.</li>
+                    <li>Xác định những trường nào do Backend tự quản lý.</li>
+                    <li>Đặt các annotation Validation phù hợp.</li>
+                    <li>Xác định những quy tắc nào thuộc Validation và những quy tắc nào thuộc nghiệp vụ.</li>
+                </ol>
+
+                <h3>Phần C. Bài tập vận dụng CRUD</h3>
+                <p>Xây dựng chức năng quản lý danh mục sản phẩm với các nghiệp vụ:</p>
+                <ul>
+                    <li>Tạo mới danh mục.</li>
+                    <li>Lấy danh sách danh mục.</li>
+                    <li>Lấy chi tiết danh mục theo ID.</li>
+                    <li>Cập nhật danh mục.</li>
+                    <li>Xóa danh mục.</li>
+                </ul>
+                <p>Entity <code>Category</code> có các thuộc tính:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Category Entity</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">Category {
+    id;
+    name;
+    description;
+    createdAt;
+}</code></pre>
+                </div>
+                <p>Yêu cầu thiết kế:</p>
+                <ol>
+                    <li><code>CategoryCreateRequest</code>.</li>
+                    <li><code>CategoryUpdateRequest</code>.</li>
+                    <li><code>CategoryResponse</code>.</li>
+                    <li><code>CategoryMapper</code>.</li>
+                    <li>Các quy tắc Validation.</li>
+                    <li>Luồng xử lý CREATE.</li>
+                    <li>Luồng xử lý READ.</li>
+                    <li>Luồng xử lý UPDATE.</li>
+                    <li>Luồng xử lý DELETE.</li>
+                </ol>
+                <div class="warning">
+                    <p><strong>Yêu cầu quan trọng:</strong> Không nhận Entity trực tiếp từ Client và không trả Entity trực tiếp trong Response.</p>
+                </div>
+
+                <h3>Phần D. Bài tập nâng cao</h3>
+                <p>Một hệ thống bán hàng có hai Entity:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Entities</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-text">Category
+- id
+- name
+
+Product
+- id
+- name
+- price
+- quantity
+- category</code></pre>
+                </div>
+                <p>Yêu cầu:</p>
+                <ol>
+                    <li>Thiết kế Request DTO để tạo Product.</li>
+                    <li>Client gửi <code>categoryId</code> thay vì gửi toàn bộ đối tượng Category.</li>
+                    <li>Backend tìm Category theo ID.</li>
+                    <li>Gán Category vào Product Entity.</li>
+                    <li>Thiết kế Response DTO có <code>categoryName</code>.</li>
+                    <li>Phân tích trường hợp Category không tồn tại.</li>
+                    <li>Phân tích trường hợp Product đang được sử dụng trong đơn hàng nhưng người dùng yêu cầu xóa.</li>
+                </ol>
+                <p>Bài tập này giúp người học hiểu rõ sự khác nhau giữa dữ liệu trao đổi qua API và quan hệ Entity trong JPA.</p>
+
+                <h2 class="part-title">ĐÁP ÁN GỢI Ý PHẦN ÔN TẬP</h2>
+
+                <h3>Đáp án phần A</h3>
+
+                <div class="qa-item">
+                    <div class="q">Câu 1</div>
+                    <div class="a">DTO là đối tượng truyền tải dữ liệu giữa các thành phần hoặc giữa Client và Server. DTO giúp kiểm soát dữ liệu trao đổi, tránh phụ thuộc trực tiếp vào Entity và hạn chế lộ dữ liệu nội bộ.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 2</div>
+                    <div class="a">Entity đại diện dữ liệu được quản lý bởi JPA và thường ánh xạ với bảng Database. DTO đại diện dữ liệu trao đổi. Không nên trả Entity trực tiếp vì có thể lộ thông tin, tạo phụ thuộc vào cấu trúc Database và gây vấn đề khi tuần tự hóa quan hệ.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 3</div>
+                    <div class="a">Request DTO nhận dữ liệu Client gửi lên. Response DTO định nghĩa dữ liệu Backend trả về.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 4</div>
+                    <div class="a">Vì tạo mới và cập nhật có quy tắc dữ liệu khác nhau. Ví dụ, khi tạo mới, tên sản phẩm bắt buộc phải có; khi PATCH, tên có thể không được gửi nếu người dùng chỉ muốn cập nhật giá.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 5</div>
+                    <div class="a">
+                        <code>@NotNull</code>: Không cho phép null.<br>
+                        <code>@NotEmpty</code>: Không cho phép null và giá trị rỗng.<br>
+                        <code>@NotBlank</code>: Không cho phép null, rỗng hoặc chỉ có khoảng trắng.
+                    </div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 6</div>
+                    <div class="a"><code>@Valid</code> yêu cầu Spring thực hiện kiểm tra các ràng buộc Validation trên đối tượng. Nếu không có <code>@Valid</code> tại vị trí cần kích hoạt, các annotation trên DTO thường sẽ không được tự động thực thi trong luồng đó.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 7</div>
+                    <div class="a">Validation kiểm tra định dạng và ràng buộc dữ liệu đầu vào. Kiểm tra nghiệp vụ xác định dữ liệu có đáp ứng quy tắc hoạt động của hệ thống hay không.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 8</div>
+                    <div class="a">Mapping là chuyển đổi dữ liệu giữa các đối tượng, ví dụ Request DTO sang Entity hoặc Entity sang Response DTO. Việc này giúp tách biệt mô hình API với mô hình lưu trữ.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 9</div>
+                    <div class="a">Manual Mapping là tự viết code chuyển đổi. MapStruct là thư viện sinh code Mapping tại thời điểm biên dịch dựa trên khai báo Mapper.</div>
+                </div>
+                <div class="qa-item">
+                    <div class="q">Câu 10</div>
+                    <div class="a">Vì Entity hiện tại có thể chứa những trường cần giữ nguyên như ID, thời gian tạo, trạng thái hoặc dữ liệu nội bộ. Cập nhật trên Entity hiện tại giúp tránh vô tình ghi đè hoặc làm mất các trường đó.</div>
+                </div>
+
+                <h3>Đáp án định hướng phần B</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DTO</th>
+                            <th>Các trường gợi ý</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>StudentCreateRequest</td><td>studentCode, fullName, email, phone, dateOfBirth, address</td></tr>
+                        <tr><td>StudentUpdateRequest</td><td>fullName, email, phone, dateOfBirth, address</td></tr>
+                        <tr><td>StudentResponse</td><td>id, studentCode, fullName, email, phone, dateOfBirth, address, status</td></tr>
+                    </tbody>
+                </table>
+                <p>Các trường <code>id</code>, <code>createdAt</code>, <code>updatedAt</code> thường do Backend quản lý. <code>status</code> cũng nên được kiểm soát theo quy tắc nghiệp vụ, không nên mặc định cho Client tự thay đổi.</p>
+
+                <h3>Đáp án định hướng phần C</h3>
+                <p>Một thiết kế hợp lý có thể gồm:</p>
+                <ul>
+                    <li><code>CategoryCreateRequest</code>: name, description.</li>
+                    <li><code>CategoryUpdateRequest</code>: name, description.</li>
+                    <li><code>CategoryResponse</code>: id, name, description, createdAt.</li>
+                    <li><code>CategoryMapper</code>: chuyển đổi giữa Request DTO, Entity và Response DTO.</li>
+                </ul>
+                <p>Validation gợi ý:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Validation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-java">@NotBlank(message = "Tên danh mục không được để trống")
+@Size(max = 100, message = "Tên danh mục tối đa 100 ký tự")
+private String name;
+
+@Size(max = 500, message = "Mô tả tối đa 500 ký tự")
+private String description;</code></pre>
+                </div>
+
+                <h3>Đáp án định hướng phần D</h3>
+                <p>Request DTO có thể nhận:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Request Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "quantity": 10,
+  "categoryId": 2
+}</code></pre>
+                </div>
+                <p>Backend cần tìm Category có ID bằng 2. Nếu không tồn tại, phải trả lỗi phù hợp, thường là HTTP 404 hoặc lỗi nghiệp vụ được quy ước riêng.</p>
+                <p>Nếu Category tồn tại, Backend gán đối tượng Category vào Product trước khi lưu.</p>
+                <p>Response DTO có thể trả:</p>
+                <div class="code-block">
+                    <div class="code-header"><span>Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <pre><code class="language-json">{
+  "id": 1,
+  "name": "Laptop Dell",
+  "price": 18500000,
+  "quantity": 10,
+  "categoryName": "Laptop"
+}</code></pre>
+                </div>
+                <p>Đây là ví dụ điển hình cho việc Request DTO và Response DTO không cần có cùng cấu trúc với Entity.</p>
+
+                <div class="tip" style="margin-top:30px;">
+                    <p><strong>KẾT LUẬN BÀI HỌC</strong></p>
+                    <p>DTO, Validation và Entity Mapping là ba nội dung quan trọng khi xây dựng REST API bằng Spring Boot.</p>
+                    <p>Nếu Entity giúp ứng dụng quản lý dữ liệu trong Database thì DTO giúp ứng dụng kiểm soát dữ liệu trao đổi. Validation đảm bảo dữ liệu đầu vào đáp ứng các ràng buộc đã xác định. Mapping kết nối hai mô hình dữ liệu này với nhau.</p>
+                    <p>Khi hiểu rõ ba thành phần trên, người học có thể xây dựng các chức năng CRUD rõ ràng, dễ bảo trì và hạn chế phụ thuộc giữa tầng API, tầng nghiệp vụ và tầng lưu trữ.</p>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    // ============ SIDEBAR NAVIGATION ============
+    const navLinks = document.querySelectorAll('.dto-pattern-wrapper .nav-link');
+    const sections = document.querySelectorAll('.dto-pattern-wrapper .section');
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            navLinks.forEach(l => l.classList.remove('active'));
+            sections.forEach(s => s.classList.remove('active'));
+            this.classList.add('active');
+            const targetId = this.getAttribute('href').substring(1);
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) targetSection.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => highlightVisibleCode(), 60);
+        });
+    });
+
+    // ============ COPY CODE ============
+    function copyCode(button) {
+        const codeBlock = button.closest('.code-block');
+        const codeEl = codeBlock.querySelector('pre code') || codeBlock.querySelector('pre');
+        if (!codeEl) return;
+        const text = codeEl.textContent;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => showCopied(button))
+                .catch(() => fallbackCopy(text, button));
+        } else {
+            fallbackCopy(text, button);
+        }
+    }
+
+    function fallbackCopy(text, button) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showCopied(button); }
+        catch (err) { console.error('Copy failed', err); }
+        document.body.removeChild(ta);
+    }
+
+    function showCopied(button) {
+        const originalText = button.textContent;
+        button.textContent = '✓ Đã copy';
+        button.classList.add('copied');
+        setTimeout(() => {
+            button.textContent = originalText;
+            button.classList.remove('copied');
+        }, 1500);
+    }
+
+    // ============ HIGHLIGHT.JS ============
+    function highlightVisibleCode() {
+        if (!window.hljs) return;
+        document.querySelectorAll('.dto-pattern-wrapper .section.active pre code:not(.hljs)').forEach(block => {
+            hljs.highlightElement(block);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        highlightVisibleCode();
+    });
+</script>
+
+</body>
+</html>

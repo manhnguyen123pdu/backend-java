@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOMBOK &amp; MAPSTRUCT - THƯ VIỆN HỖ TRỢ SPRING BOOT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        .spring-tools-wrapper {
+            --primary-color: #1c2260;
+            --lombok-color: #bc0000;
+            --mapstruct-color: #e8461c;
+            --text-color: #333;
+            --bg-light-blue: #eef2fb;
+            --bg-light-red: #fdf4f4;
+            --bg-light-green: #f1f9f1;
+            --bg-light-orange: #fff4e6;
+            --border-color: #d1d5db;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --danger-color: #dc3545;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        .spring-tools-wrapper * { box-sizing: border-box; margin: 0; padding: 0; }
+        .spring-tools-wrapper .container { max-width: 1300px; width: 100%; background-color: #F8F7FB; margin: auto;}
+
+        /* Header */
+        .spring-tools-wrapper .header { text-align: center; margin-bottom: 30px; padding: 20px; }
+        .spring-tools-wrapper .header h1 { font-size: 32px; color: var(--primary-color); font-weight: 900; letter-spacing: 1px; margin-bottom: 5px; line-height: 1.2; }
+        .spring-tools-wrapper .header h1 .lombok-text { color: var(--lombok-color); }
+        .spring-tools-wrapper .header h1 .mapstruct-text { color: var(--mapstruct-color); }
+        .spring-tools-wrapper .header p { font-size: 16px; color: #555; }
+
+        /* Section Titles */
+        .spring-tools-wrapper .section-title {
+            display: inline-block; background-color: #5c6bc0; color: white;
+            padding: 4px 12px; border-radius: 15px; font-size: 15px;
+            font-weight: bold; margin-bottom: 15px;
+        }
+
+        /* Cards */
+        .spring-tools-wrapper .card {
+            border-radius: 8px; padding: 20px; margin-bottom: 20px;
+            border: 1px solid var(--border-color); background: #fff;
+        }
+
+        /* Code Block */
+        .spring-tools-wrapper .code-block {
+            background-color: var(--code-bg); color: var(--code-text);
+            padding: 15px; border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px; overflow-x: auto; margin: 10px 0;
+            position: relative;
+        }
+        .spring-tools-wrapper .code-block pre { margin: 0; }
+        .spring-tools-wrapper .copy-btn {
+            position: absolute; top: 8px; right: 8px;
+            background: rgba(255,255,255,0.15); color: #ddd;
+            border: 1px solid #444; padding: 3px 10px;
+            border-radius: 4px; font-size: 11px; cursor: pointer;
+        }
+        .spring-tools-wrapper .copy-btn:hover { background: #6DB33F; color: #fff; }
+
+        /* Layouts */
+        .spring-tools-wrapper .flex-row { display: flex; gap: 20px; align-items: stretch; }
+        .spring-tools-wrapper .flex-col { flex: 1; }
+        .spring-tools-wrapper .two-cols { display: flex; gap: 20px; margin: 15px 0; }
+        .spring-tools-wrapper .two-cols > * { flex: 1; }
+
+        /* Section colors */
+        .spring-tools-wrapper .sec-lombok { background: linear-gradient(135deg, #fdf4f4 0%, #fce4e4 100%); border-color: #f5c6cb; }
+        .spring-tools-wrapper .sec-mapstruct { background: linear-gradient(135deg, #fff4e6 0%, #ffe0b2 100%); border-color: #ffcc80; }
+        .spring-tools-wrapper .sec-blue { background-color: var(--bg-light-blue); border-color: #c2d1f0; }
+        .spring-tools-wrapper .sec-green { background-color: var(--bg-light-green); border-color: #c3e6cb; }
+
+        /* Diagram box */
+        .spring-tools-wrapper .diagram-box {
+            border: 2px solid #5c6bc0; border-radius: 5px; padding: 10px;
+            text-align: center; background: white; width: 150px; font-weight: bold;
+        }
+
+        /* Tables */
+        .spring-tools-wrapper .table-container { display: flex; gap: 20px; width: 100%; margin: 10px 0; }
+        .spring-tools-wrapper .mini-table {
+            border-collapse: collapse; width: 100%; background: white; text-align: left;
+        }
+        .spring-tools-wrapper .mini-table th {
+            background-color: #e3f2fd; padding: 8px; border: 1px solid #90caf9; text-align: center;
+        }
+        .spring-tools-wrapper .mini-table td { padding: 8px; border: 1px solid #ddd; }
+        .spring-tools-wrapper .text-danger { color: var(--danger-color); font-weight: bold; text-align: center; }
+
+        .spring-tools-wrapper .main-table {
+            width: 100%; border-collapse: collapse; background: white; margin: 10px 0;
+        }
+        .spring-tools-wrapper .main-table th {
+            background-color: #f8f9fa; padding: 12px;
+            border: 1px solid var(--border-color); text-align: left;
+        }
+        .spring-tools-wrapper .main-table td {
+            padding: 12px; border: 1px solid var(--border-color); vertical-align: top;
+        }
+
+        /* Info boxes */
+        .spring-tools-wrapper .note-box {
+            background-color: #fff9e6; border: 1px solid #ffe082;
+            border-radius: 5px; padding: 15px; margin: 15px 0;
+            display: flex; gap: 15px; align-items: flex-start; font-size: 14px;
+        }
+        .spring-tools-wrapper .note-box i { color: #fbc02d; font-size: 22px; flex-shrink: 0; }
+        .spring-tools-wrapper .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tools-wrapper .warning-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tools-wrapper .tip-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tools-wrapper .danger-box { background: #ffebee; border-left: 4px solid #f44336; padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tools-wrapper .lombok-box { background: #fdf4f4; border-left: 4px solid var(--lombok-color); padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+        .spring-tools-wrapper .mapstruct-box { background: #fff4e6; border-left: 4px solid var(--mapstruct-color); padding: 12px 15px; border-radius: 5px; margin: 10px 0; font-size: 14px; }
+
+        /* Sidebar */
+        .spring-tools-wrapper .content-wrapper { display: flex; background: #F8F7FB; }
+        .spring-tools-wrapper .sidebar {
+            width: 250px; flex-shrink: 0; background: #1c2260;
+            padding: 20px 0; position: sticky; top: 0;
+            height: 100vh; overflow-y: auto;
+        }
+        .spring-tools-wrapper .nav-list { list-style: none; padding: 0 10px; }
+        .spring-tools-wrapper .nav-item { margin-bottom: 4px; }
+        .spring-tools-wrapper .nav-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 14px; color: #c5cbe8; text-decoration: none;
+            border-radius: 7px; font-size: 13px; transition: all 0.2s; line-height: 1.35;
+        }
+        .spring-tools-wrapper .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .spring-tools-wrapper .nav-link.active { background: rgba(109,179,63,0.25); color: #fff; border-left: 3px solid #6DB33F; }
+        .spring-tools-wrapper .nav-link i { width: 16px; text-align: center; flex-shrink: 0; }
+        .spring-tools-wrapper .nav-section {
+            color: #8b95c7; font-size: 11px; font-weight: bold;
+            text-transform: uppercase; padding: 12px 14px 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .spring-tools-wrapper .main-content {
+            flex: 1; padding: 30px; max-width: calc(100% - 250px);
+        }
+
+        /* Sections */
+        .spring-tools-wrapper .section { display: none; animation: fadeIn 0.3s; }
+        .spring-tools-wrapper .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .spring-tools-wrapper .section h2 {
+            color: var(--primary-color); font-size: 22px;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 3px solid #5c6bc0;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .spring-tools-wrapper .section h2 i { color: #6DB33F; }
+        .spring-tools-wrapper .section h3 {
+            color: #2a3366; font-size: 17px;
+            margin: 22px 0 12px; padding-left: 10px;
+            border-left: 4px solid #6DB33F;
+        }
+        .spring-tools-wrapper .section h4 { color: #333; font-size: 15px; margin: 15px 0 8px; }
+        .spring-tools-wrapper .section p { margin-bottom: 10px; font-size: 14.5px; }
+        .spring-tools-wrapper .section ul, .spring-tools-wrapper .section ol { margin: 8px 0 12px 25px; font-size: 14.5px; }
+        .spring-tools-wrapper .section li { margin-bottom: 5px; }
+        .spring-tools-wrapper code {
+            background: #eef2fb; color: #c7254e; padding: 2px 6px;
+            border-radius: 4px; font-family: 'Courier New', monospace;
+            font-size: 13px; border: 1px solid #dde4f0;
+        }
+
+        /* Comparison highlight */
+        .spring-tools-wrapper .compare-highlight {
+            display: flex; gap: 0; margin: 20px 0;
+            border-radius: 10px; overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+        .spring-tools-wrapper .compare-highlight > div { flex: 1; padding: 22px; }
+        .spring-tools-wrapper .compare-highlight .left {
+            background: linear-gradient(135deg, #fdf4f4 0%, #fce4e4 100%);
+            border-right: 3px dashed #e57373;
+        }
+        .spring-tools-wrapper .compare-highlight .right {
+            background: linear-gradient(135deg, #fff4e6 0%, #ffe0b2 100%);
+        }
+        .spring-tools-wrapper .compare-highlight h4 {
+            font-size: 16px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .spring-tools-wrapper .compare-highlight .left h4 { color: var(--lombok-color); }
+        .spring-tools-wrapper .compare-highlight .right h4 { color: var(--mapstruct-color); }
+        .spring-tools-wrapper .compare-highlight ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+        .spring-tools-wrapper .compare-highlight li { margin-bottom: 7px; }
+
+        /* Feature tags */
+        .spring-tools-wrapper .feature-tags {
+            display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;
+        }
+        .spring-tools-wrapper .feature-tag {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #eef2fb; border: 1px solid #c2d1f0;
+            padding: 4px 12px; border-radius: 15px;
+            font-size: 12.5px; font-family: 'Courier New', monospace;
+            color: #1c2260; font-weight: 600;
+        }
+        .spring-tools-wrapper .feature-tag.lombok { background: #fdf4f4; border-color: #f5c6cb; color: var(--lombok-color); }
+        .spring-tools-wrapper .feature-tag.mapstruct { background: #fff4e6; border-color: #ffcc80; color: var(--mapstruct-color); }
+
+        @media (max-width: 900px) {
+            .spring-tools-wrapper .content-wrapper { flex-direction: column; }
+            .spring-tools-wrapper .sidebar { width: 100%; height: auto; position: relative; padding: 10px 0; }
+            .spring-tools-wrapper .nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+            .spring-tools-wrapper .nav-section { display: none; }
+            .spring-tools-wrapper .main-content { max-width: 100%; padding: 20px 15px; }
+            .spring-tools-wrapper .two-cols { flex-direction: column; }
+            .spring-tools-wrapper .flex-row { flex-direction: column; }
+            .spring-tools-wrapper .compare-highlight { flex-direction: column; }
+            .spring-tools-wrapper .compare-highlight .left { border-right: none; border-bottom: 3px dashed #e57373; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spring-tools-wrapper">
+        <div class="container">
+          
+            <div class="content-wrapper">
+                <nav class="sidebar">
+                    <div class="nav-section">TỔNG QUAN</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan1" class="nav-link active">
+                                <i class="fas fa-info-circle"></i> GIỚI THIỆU CHUNG
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="nav-section">LOMBOK</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan2" class="nav-link">
+                                <i class="fas fa-leaf"></i> CÀI ĐẶT &amp; CẤU HÌNH
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan3" class="nav-link">
+                                <i class="fas fa-magic"></i> CÁC ANNOTATION CHÍNH
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan4" class="nav-link">
+                                <i class="fas fa-exclamation-triangle"></i> LƯU Ý &amp; THỰC HÀNH
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="nav-section">MAPSTRUCT</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan5" class="nav-link">
+                                <i class="fas fa-cogs"></i> CÀI ĐẶT &amp; CẤU HÌNH
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan6" class="nav-link">
+                                <i class="fas fa-exchange-alt"></i> CÁC TÍNH NĂNG CHÍNH
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan7" class="nav-link">
+                                <i class="fas fa-rocket"></i> NÂNG CAO &amp; THỰC HÀNH
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <main class="main-content">
+  <header class="header">
+                <h1>
+                    <i class="fas fa-toolbox" style="color:#6DB33F;"></i>
+                    <span class="lombok-text">LOMBOK</span> &amp;
+                    <span class="mapstruct-text">MAPSTRUCT</span>
+                </h1>
+            </header>
+
+                    <!-- =====================================================
+                         PHẦN 1: GIỚI THIỆU CHUNG
+                         ===================================================== -->
+                    <section id="phan1" class="section active">
+                        <h2><i class="fas fa-info-circle"></i> GIỚI THIỆU CHUNG</h2>
+
+                        <div id="phan1-1">
+                            <h3>1.1. VÌ SAO CẦN THƯ VIỆN HỖ TRỢ?</h3>
+                            <p>Khi phát triển ứng dụng Spring Boot, chúng ta thường gặp phải những công việc <strong>lặp đi lặp lại</strong> như:</p>
+                            <ul>
+                                <li>Viết getter/setter/constructor cho hàng trăm Entity, DTO.</li>
+                                <li>Viết code chuyển đổi giữa DTO và Entity (Mapper).</li>
+                                <li>Viết code log, đóng/mở resource, kiểm tra null.</li>
+                                <li>Viết builder pattern bằng tay cho các class có nhiều trường.</li>
+                            </ul>
+                            <p>Những công việc này <strong>tốn thời gian</strong>, <strong>dễ sai sót</strong>, và <strong>không mang lại giá trị nghiệp vụ</strong>. Đây chính là lúc các thư viện hỗ trợ phát huy tác dụng.</p>
+
+                            <div class="info-box">
+                                <p><strong>Ghi nhớ:</strong> Thư viện hỗ trợ giúp <strong>tự động sinh code</strong> hoặc <strong>giảm boilerplate</strong>, cho phép lập trình viên tập trung vào logic nghiệp vụ thay vì code lặp.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-2">
+                            <h3>1.2. LOMBOK VÀ MAPSTRUCT - HAI VAI TRÒ KHÁC NHAU</h3>
+                            <p>Mặc dù đều là thư viện hỗ trợ, Lombok và MapStruct giải quyết <strong>hai vấn đề hoàn toàn khác nhau</strong>:</p>
+
+                            <div class="compare-highlight">
+                                <div class="left">
+                                    <h4><i class="fas fa-leaf"></i> LOMBOK</h4>
+                                    <ul>
+                                        <li><strong>Mục đích:</strong> Giảm boilerplate code trong class Java.</li>
+                                        <li><strong>Ví dụ:</strong> Tự sinh getter, setter, constructor, equals, hashCode, toString, builder, log.</li>
+                                        <li><strong>Áp dụng cho:</strong> Entity, DTO, Service, Controller... nói chung là mọi class Java.</li>
+                                        <li><strong>Cơ chế:</strong> Annotation Processor + Bytecode Manipulation (chèn code vào file .class).</li>
+                                        <li><strong>Số dòng code tiết kiệm:</strong> Có thể lên đến 80%.</li>
+                                    </ul>
+                                </div>
+                                <div class="right">
+                                    <h4><i class="fas fa-exchange-alt"></i> MAPSTRUCT</h4>
+                                    <ul>
+                                        <li><strong>Mục đích:</strong> Tự sinh code chuyển đổi (Mapping) giữa các object.</li>
+                                        <li><strong>Ví dụ:</strong> Chuyển <code>ProductRequest</code> → <code>Product</code>, <code>Product</code> → <code>ProductResponse</code>.</li>
+                                        <li><strong>Áp dụng cho:</strong> Lớp Mapper trong mô hình DTO-Entity.</li>
+                                        <li><strong>Cơ chế:</strong> Annotation Processor, sinh code Java thật (không phải bytecode).</li>
+                                        <li><strong>Số dòng code tiết kiệm:</strong> Có thể lên đến 90% ở lớp Mapper.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="note-box">
+                                <i class="fa-regular fa-lightbulb"></i>
+                                <div>
+                                    <strong>QUAN TRỌNG:</strong> Lombok và MapStruct <strong>KHÔNG CẠNH TRANH</strong> mà <strong>BỔ SUNG</strong> cho nhau. Trong một dự án Spring Boot chuyên nghiệp, cả hai thường được dùng cùng lúc: Lombok để giảm boilerplate ở Entity/DTO, MapStruct để tự động hóa việc mapping.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan1-3">
+                            <h3>1.3. SO SÁNH NHANH</h3>
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu chí</th>
+                                        <th style="color:var(--lombok-color);">Lombok</th>
+                                        <th style="color:var(--mapstruct-color);">MapStruct</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Vấn đề giải quyết</strong></td>
+                                        <td>Boilerplate code trong class</td>
+                                        <td>Code chuyển đổi object</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Áp dụng ở đâu</strong></td>
+                                        <td>Entity, DTO, Service, Controller...</td>
+                                        <td>Lớp Mapper</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Cơ chế</strong></td>
+                                        <td>Bytecode Manipulation</td>
+                                        <td>Compile-time code generation</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Code sinh ra</strong></td>
+                                        <td>Không thấy (chèn vào .class)</td>
+                                        <td>Thấy rõ trong <code>target/generated-sources</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Ảnh hưởng hiệu năng runtime</strong></td>
+                                        <td>Không (chỉ giảm code)</td>
+                                        <td>Không (dùng code Java thuần)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Độ phổ biến</strong></td>
+                                        <td>Rất cao</td>
+                                        <td>Cao (trong các dự án lớn)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 2: LOMBOK - CÀI ĐẶT & CẤU HÌNH
+                         ===================================================== -->
+                    <section id="phan2" class="section">
+                        <h2><i class="fas fa-leaf" style="color:var(--lombok-color);"></i> LOMBOK - CÀI ĐẶT &amp; CẤU HÌNH</h2>
+
+                        <div id="phan2-1">
+                            <h3>2.1. LOMBOK LÀ GÌ?</h3>
+                            <p><strong>Lombok</strong> là một thư viện Java giúp giảm thiểu boilerplate code bằng cách sử dụng annotation processor để <strong>tự động sinh code</strong> trong quá trình biên dịch.</p>
+
+                            <p>Ví dụ, thay vì phải viết:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">public class User {
+
+    private Long id;
+    private String name;
+    private String email;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    // constructor, toString, equals, hashCode...
+}</code></pre>
+                            </div>
+
+                            <p>Chỉ cần viết:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Getter
+@Setter
+public class User {
+
+    private Long id;
+    private String name;
+    private String email;
+}</code></pre>
+                            </div>
+
+                            <div class="lombok-box">
+                                <p><strong>KẾT QUẢ:</strong> Từ <strong>~30 dòng code</strong> chỉ còn <strong>~8 dòng</strong>. Lombok tự sinh toàn bộ getter/setter khi compile.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan2-2">
+                            <h3>2.2. CÀI ĐẶT LOMBOK</h3>
+
+                            <h4>Bước 1: Thêm dependency vào pom.xml</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+    &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+    &lt;optional&gt;true&lt;/optional&gt;
+&lt;/dependency&gt;</code></pre>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>Lưu ý:</strong> Nếu dùng Spring Boot Starter Parent, Lombok đã được quản lý version. Chỉ cần khai báo dependency, không cần ghi &lt;version&gt;. Nếu dùng Gradle, khai báo <code>compileOnly 'org.projectlombok:lombok'</code> và <code>annotationProcessor 'org.projectlombok:lombok'</code>.</p>
+                            </div>
+
+                            <h4>Bước 2: Cài plugin cho IDE</h4>
+                            <p>Lombok cần plugin để IDE hiểu được các annotation. Nếu không cài, IDE sẽ báo lỗi "getter không tồn tại" dù code vẫn compile được.</p>
+                            <ul>
+                                <li><strong>IntelliJ IDEA:</strong> Cài plugin Lombok từ Marketplace (thường có sẵn từ 2020.3).</li>
+                                <li><strong>Eclipse:</strong> Download <code>lombok.jar</code>, chạy <code>java -jar lombok.jar</code> để cài.</li>
+                                <li><strong>VS Code:</strong> Cài extension "Lombok Annotations Support".</li>
+                            </ul>
+
+                            <h4>Bước 3: Bật Annotation Processing</h4>
+                            <div class="lombok-box">
+                                <p><strong>IntelliJ IDEA:</strong> File → Settings → Build, Execution, Deployment → Compiler → Annotation Processors → Chọn <strong>"Enable annotation processing"</strong>.</p>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>LỖI THƯỜNG GẶP:</strong> Nếu IDE báo lỗi "cannot find symbol getXxx()" dù code compile được bằng Maven/Gradle, nguyên nhân thường do chưa cài plugin hoặc chưa bật Annotation Processing.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan2-3">
+                            <h3>2.3. CẤU HÌNH NÂNG CAO</h3>
+                            <p>Lombok có thể được cấu hình qua file <code>lombok.config</code> đặt ở thư mục gốc project:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-properties"># lombok.config
+
+# Cho phép kế thừa cấu hình
+config.stopBubbling = true
+
+# Tự sinh @Generated annotation
+lombok.addLombokGeneratedAnnotation = true
+
+# Không cho phép dùng @Data (khuyến nghị vì @Data có nhiều cạm bẫy)
+# lombok.data.flagUsage = ERROR
+
+# Tự thêm @NonNull vào các tham số mặc định
+# lombok.nonNull.exceptionType = IllegalArgumentException</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Đặt <code>config.stopBubbling = true</code> để tránh Lombok tự động kế thừa cấu hình từ project cha. Điều này giúp cấu hình rõ ràng, tránh nhầm lẫn.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 3: LOMBOK - CÁC ANNOTATION CHÍNH
+                         ===================================================== -->
+                    <section id="phan3" class="section">
+                        <h2><i class="fas fa-magic" style="color:var(--lombok-color);"></i> LOMBOK - CÁC ANNOTATION CHÍNH</h2>
+
+                        <div id="phan3-1">
+                            <h3>3.1. @Getter và @Setter</h3>
+                            <p>Tự động sinh getter và setter cho tất cả các trường (hoặc chỉ định cụ thể).</p>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+public class User {
+    private Long id;
+    private String name;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Tương đương với:
+public class User {
+    private Long id;
+    private String name;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="feature-tags">
+                                <span class="feature-tag lombok"><i class="fas fa-code"></i> @Getter</span>
+                                <span class="feature-tag lombok"><i class="fas fa-code"></i> @Setter</span>
+                            </div>
+                        </div>
+
+                        <div id="phan3-2">
+                            <h3>3.2. @NoArgsConstructor, @AllArgsConstructor, @RequiredArgsConstructor</h3>
+                            <p>Sinh các constructor khác nhau:</p>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Annotation</th>
+                                        <th>Constructor được sinh</th>
+                                        <th>Dùng khi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>@NoArgsConstructor</code></td>
+                                        <td>Constructor không tham số</td>
+                                        <td>JPA cần constructor mặc định</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@AllArgsConstructor</code></td>
+                                        <td>Constructor với tất cả trường</td>
+                                        <td>Khởi tạo đầy đủ</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@RequiredArgsConstructor</code></td>
+                                        <td>Constructor với các trường <code>final</code> hoặc <code>@NonNull</code></td>
+                                        <td><strong>Dependency Injection</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
+
+    // Lombok tự sinh constructor này:
+    // public ProductService(ProductRepository productRepository,
+    //                       ProductMapper productMapper) {
+    //     this.productRepository = productRepository;
+    //     this.productMapper = productMapper;
+    // }
+}</code></pre>
+                            </div>
+
+                            <div class="lombok-box">
+                                <p><strong>VÍ DỤ PHỔ BIẾN:</strong> <code>@RequiredArgsConstructor</code> kết hợp với <code>final</code> field là cách <strong>Dependency Injection gọn nhất</strong> trong Spring Boot. Không cần <code>@Autowired</code>, không cần constructor thủ công.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan3-3">
+                            <h3>3.3. @Data - Annotation "cả gói"</h3>
+                            <p><code>@Data</code> là annotation tổng hợp, gộp nhiều annotation khác lại.</p>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Data
+public class User {
+    private Long id;
+    private String name;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// @Data = @Getter
+//         + @Setter
+//         + @ToString
+//         + @EqualsAndHashCode
+//         + @RequiredArgsConstructor</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="danger-box">
+                                <p><strong>CẢNH BÁO:</strong> <code>@Data</code> trên <strong>Entity JPA</strong> rất nguy hiểm! Vì nó sinh <code>equals/hashCode/toString</code> trên mọi trường, có thể gây:</p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li>LazyInitializationException khi toString() truy cập quan hệ LAZY.</li>
+                                    <li>Vòng lặp vô hạn khi Entity có quan hệ hai chiều.</li>
+                                    <li>HashCode không ổn định khi Entity thay đổi.</li>
+                                </ul>
+                                <p style="margin-top:8px;"><strong>→ Khuyến nghị:</strong> Dùng <code>@Getter @Setter</code> cho Entity, và chỉ dùng <code>@Data</code> cho DTO đơn giản.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan3-4">
+                            <h3>3.4. @Builder - Pattern Builder</h3>
+                            <p>Tự sinh Builder Pattern giúp tạo object với nhiều trường một cách rõ ràng.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Builder
+@Getter
+public class Product {
+    private Long id;
+    private String name;
+    private BigDecimal price;
+    private Integer quantity;
+}
+
+// Sử dụng:
+Product product = Product.builder()
+        .name("Laptop Dell")
+        .price(new BigDecimal("18500000"))
+        .quantity(10)
+        .build();</code></pre>
+                            </div>
+
+                            <div class="lombok-box">
+                                <p><strong>ƯU ĐIỂM:</strong> Code rõ ràng, dễ đọc, tránh nhầm lẫn tham số (nhất là khi có nhiều trường cùng kiểu). Đặc biệt hữu ích cho các class có 5+ trường.</p>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>LƯU Ý:</strong> Nếu class dùng <code>@Builder</code>, phải thêm <code>@NoArgsConstructor</code> và <code>@AllArgsConstructor</code> nếu muốn dùng các constructor thông thường. <code>@Builder</code> một mình <strong>không sinh constructor mặc định</strong>.</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Product {
+    private Long id;
+    private String name;
+    private BigDecimal price;
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan3-5">
+                            <h3>3.5. @ToString, @EqualsAndHashCode</h3>
+                            <p>Sinh <code>toString()</code>, <code>equals()</code>, <code>hashCode()</code> tự động.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@ToString
+@EqualsAndHashCode
+public class Product {
+    private Long id;
+    private String name;
+    private BigDecimal price;
+}</code></pre>
+                            </div>
+
+                            <div class="danger-box">
+                                <p><strong>CẢNH BÁO:</strong> Trên Entity JPA, <strong>không nên</strong> dùng <code>@EqualsAndHashCode</code> mặc định vì:</p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li>ID thay đổi sau khi lưu → hashCode thay đổi → mất key trong HashMap/HashSet.</li>
+                                    <li>Quan hệ hai chiều gây <strong>StackOverflowError</strong>.</li>
+                                </ul>
+                                <p style="margin-top:8px;"><strong>Giải pháp:</strong> Loại trừ trường ID hoặc quan hệ:</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class Product {
+
+    @EqualsAndHashCode.Include
+    private String productCode;
+
+    private Long id;
+
+    @EqualsAndHashCode.Exclude
+    private List&lt;OrderItem&gt; orderItems;
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan3-6">
+                            <h3>3.6. @Slf4j - Tự động tạo Logger</h3>
+                            <p>Sinh logger SLF4J cho class — không cần tự khai báo.</p>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Slf4j
+@Service
+public class ProductService {
+
+    public void createProduct(Product p) {
+        log.info("Creating product: {}", p.getName());
+        log.debug("Details: {}", p);
+    }
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Tương đương với:
+@Service
+public class ProductService {
+
+    private static final Logger log =
+        LoggerFactory.getLogger(ProductService.class);
+
+    public void createProduct(Product p) {
+        log.info("Creating product: {}", p.getName());
+    }
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="feature-tags">
+                                <span class="feature-tag lombok">@Slf4j</span>
+                                <span class="feature-tag lombok">@Log4j2</span>
+                                <span class="feature-tag lombok">@CommonsLog</span>
+                                <span class="feature-tag lombok">@Log</span>
+                            </div>
+                        </div>
+
+                        <div id="phan3-7">
+                            <h3>3.7. Các annotation khác</h3>
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Annotation</th>
+                                        <th>Chức năng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>@NonNull</code></td>
+                                        <td>Sinh kiểm tra null cho tham số, ném NullPointerException nếu null.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@Value</code></td>
+                                        <td>Class immutable: tất cả field là final, không có setter, có equals/hashCode/toString.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@SneakyThrows</code></td>
+                                        <td>Tự bọc checked exception thành unchecked — <strong>không nên lạm dụng</strong>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@Cleanup</code></td>
+                                        <td>Tự động đóng resource (thay try-with-resources) — <strong>ít dùng</strong>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@Synchronized</code></td>
+                                        <td>Phiên bản an toàn hơn của <code>synchronized</code> — <strong>ít dùng</strong>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>@With</code></td>
+                                        <td>Sinh phương thức <code>withXxx()</code> trả về bản copy có field thay đổi (immutable).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 4: LOMBOK - LƯU Ý & THỰC HÀNH
+                         ===================================================== -->
+                    <section id="phan4" class="section">
+                        <h2><i class="fas fa-exclamation-triangle" style="color:var(--lombok-color);"></i> LOMBOK - LƯU Ý &amp; THỰC HÀNH</h2>
+
+                        <div id="phan4-1">
+                            <h3>4.1. Khi nào dùng gì?</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Loại class</th>
+                                        <th>Annotation khuyến nghị</th>
+                                        <th>Tránh dùng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Entity JPA</strong></td>
+                                        <td><code>@Getter @Setter @NoArgsConstructor</code></td>
+                                        <td><code>@Data</code>, <code>@EqualsAndHashCode</code>, <code>@Builder</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>DTO Request/Response</strong></td>
+                                        <td><code>@Data</code> hoặc <code>@Getter @Setter</code></td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Service, Controller</strong></td>
+                                        <td><code>@RequiredArgsConstructor @Slf4j</code></td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Config Class</strong></td>
+                                        <td><code>@RequiredArgsConstructor @Slf4j</code></td>
+                                        <td>—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Immutable Value Object</strong></td>
+                                        <td><code>@Value @Builder</code></td>
+                                        <td>—</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan4-2">
+                            <h3>4.2. Ưu điểm &amp; Nhược điểm</h3>
+
+                            <div class="two-cols">
+                                <div class="card sec-green">
+                                    <span class="section-title" style="background-color:#66bb6a;">ƯU ĐIỂM</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li><strong>Giảm boilerplate:</strong> ít code hơn 70-80%.</li>
+                                        <li><strong>Tăng tốc phát triển:</strong> ít gõ, ít sai.</li>
+                                        <li><strong>Code ngắn, dễ đọc:</strong> tập trung vào field quan trọng.</li>
+                                        <li><strong>Không ảnh hưởng runtime:</strong> code sinh ra lúc compile.</li>
+                                        <li><strong>Được dùng rộng rãi:</strong> hầu hết dự án Spring Boot dùng.</li>
+                                    </ul>
+                                </div>
+                                <div class="card sec-lombok">
+                                    <span class="section-title" style="background-color:#e57373;">NHƯỢC ĐIỂM</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li><strong>IDE phải cài plugin:</strong> nếu không sẽ báo lỗi giả.</li>
+                                        <li><strong>Khó debug:</strong> code không thấy trong file nguồn.</li>
+                                        <li><strong>Rủi ro @Data:</strong> có thể gây lỗi ngầm trên Entity JPA.</li>
+                                        <li><strong>Khó hiểu với người mới:</strong> cần thời gian làm quen.</li>
+                                        <li><strong>Phụ thuộc thư viện:</strong> nếu Lombok lỗi thời, dự án khó nâng cấp.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan4-3">
+                            <h3>4.3. Ví dụ thực hành — Entity &amp; DTO chuẩn</h3>
+
+                            <h4>Entity</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "products")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String name;
+
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal price;
+
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+}</code></pre>
+                            </div>
+
+                            <h4>DTO Request</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Data
+public class ProductRequest {
+
+    @NotBlank(message = "Tên không được để trống")
+    private String name;
+
+    @NotNull
+    @DecimalMin("0.01")
+    private BigDecimal price;
+}</code></pre>
+                            </div>
+
+                            <h4>DTO Response</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Data
+@Builder
+public class ProductResponse {
+
+    private Long id;
+    private String name;
+    private BigDecimal price;
+    private LocalDateTime createdAt;
+}</code></pre>
+                            </div>
+
+                            <h4>Service</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
+
+    public ProductResponse createProduct(ProductRequest request) {
+        log.info("Creating product: {}", request.getName());
+
+        Product product = productMapper.toEntity(request);
+        product.setCreatedAt(LocalDateTime.now());
+
+        Product saved = productRepository.save(product);
+
+        log.info("Product created with ID: {}", saved.getId());
+        return productMapper.toResponse(saved);
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>QUAN SÁT:</strong> Toàn bộ code trên <strong>không có getter/setter/constructor</strong> nào được viết tay. Lombok tự sinh tất cả. Đây là cách viết chuẩn trong dự án Spring Boot chuyên nghiệp.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-4">
+                            <h3>4.4. Những lỗi thường gặp</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Lỗi</th>
+                                        <th>Nguyên nhân</th>
+                                        <th>Cách khắc phục</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>IDE báo "cannot find symbol getXxx()"</td>
+                                        <td>Chưa cài plugin hoặc chưa bật Annotation Processing</td>
+                                        <td>Cài plugin Lombok, bật Annotation Processing trong IDE</td>
+                                    </tr>
+                                    <tr>
+                                        <td>StackOverflowError khi log</td>
+                                        <td><code>@Data</code> sinh toString trên Entity có quan hệ hai chiều</td>
+                                        <td>Dùng <code>@ToString(exclude = "fieldName")</code> hoặc <code>@Getter @Setter</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>LazyInitializationException</td>
+                                        <td><code>@Data</code> sinh equals/hashCode truy cập LAZY field ngoài session</td>
+                                        <td>Loại trừ quan hệ khỏi equals/hashCode</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Builder không có constructor mặc định</td>
+                                        <td><code>@Builder</code> một mình không sinh no-args constructor</td>
+                                        <td>Thêm <code>@NoArgsConstructor @AllArgsConstructor</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Code không compile</td>
+                                        <td>Dependency Lombok bị conflict với version Java cũ</td>
+                                        <td>Nâng cấp Lombok lên phiên bản mới nhất</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 5: MAPSTRUCT - CÀI ĐẶT & CẤU HÌNH
+                         ===================================================== -->
+                    <section id="phan5" class="section">
+                        <h2><i class="fas fa-cogs" style="color:var(--mapstruct-color);"></i> MAPSTRUCT - CÀI ĐẶT &amp; CẤU HÌNH</h2>
+
+                        <div id="phan5-1">
+                            <h3>5.1. MAPSTRUCT LÀ GÌ?</h3>
+                            <p><strong>MapStruct</strong> là thư viện tự động sinh code Mapping giữa các object Java, dựa trên <strong>annotation processor</strong> ở thời điểm <strong>biên dịch</strong> (compile-time).</p>
+
+                            <p>Thay vì phải viết:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Viết tay — dài dòng, dễ sai
+public ProductResponse toResponse(Product product) {
+    ProductResponse response = new ProductResponse();
+    response.setId(product.getId());
+    response.setName(product.getName());
+    response.setPrice(product.getPrice());
+    response.setQuantity(product.getQuantity());
+    response.setCreatedAt(product.getCreatedAt());
+    return response;
+}</code></pre>
+                            </div>
+
+                            <p>Chỉ cần khai báo interface:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    ProductResponse toResponse(Product product);
+}</code></pre>
+                            </div>
+
+                            <p>MapStruct sẽ <strong>tự sinh class implement</strong> trong quá trình compile, với code y hệt như viết tay (nên hiệu năng không khác gì).</p>
+
+                            <div class="mapstruct-box">
+                                <p><strong>KẾT QUẢ:</strong> Từ <strong>~10 dòng code viết tay</strong> chỉ còn <strong>~3 dòng khai báo</strong>. Và khi Entity thêm trường mới, MapStruct tự động cập nhật mapping.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan5-2">
+                            <h3>5.2. CÀI ĐẶT MAPSTRUCT</h3>
+
+                            <h4>Bước 1: Thêm dependencies vào pom.xml</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-xml">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.mapstruct&lt;/groupId&gt;
+        &lt;artifactId&gt;mapstruct&lt;/artifactId&gt;
+        &lt;version&gt;1.5.5.Final&lt;/version&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;
+
+&lt;build&gt;
+    &lt;plugins&gt;
+        &lt;plugin&gt;
+            &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+            &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+            &lt;configuration&gt;
+                &lt;annotationProcessorPaths&gt;
+                    &lt;path&gt;
+                        &lt;groupId&gt;org.mapstruct&lt;/groupId&gt;
+                        &lt;artifactId&gt;mapstruct-processor&lt;/artifactId&gt;
+                        &lt;version&gt;1.5.5.Final&lt;/version&gt;
+                    &lt;/path&gt;
+                    &lt;path&gt;
+                        &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+                        &lt;artifactId&gt;lombok-mapstruct-binding&lt;/artifactId&gt;
+                        &lt;version&gt;0.2.0&lt;/version&gt;
+                    &lt;/path&gt;
+                &lt;/annotationProcessorPaths&gt;
+            &lt;/configuration&gt;
+        &lt;/plugin&gt;
+    &lt;/plugins&gt;
+&lt;/build&gt;</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>QUAN TRỌNG:</strong> Khi dùng <strong>cả Lombok và MapStruct</strong>, cần thêm <code>lombok-mapstruct-binding</code> vào annotationProcessorPaths. Nếu không, MapStruct sẽ không thấy getter/setter do Lombok sinh ra, dẫn đến lỗi mapping.</p>
+                            </div>
+
+                            <h4>Bước 2: Xác nhận code sinh ra</h4>
+                            <p>Sau khi compile, code MapStruct sinh ra nằm trong:</p>
+                            <ul>
+                                <li><strong>Maven:</strong> <code>target/generated-sources/annotations/</code></li>
+                                <li><strong>Gradle:</strong> <code>build/generated/sources/annotationProcessor/java/main/</code></li>
+                            </ul>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Code MapStruct tự sinh:
+@Component
+public class ProductMapperImpl implements ProductMapper {
+
+    @Override
+    public ProductResponse toResponse(Product product) {
+        if (product == null) return null;
+
+        ProductResponse response = new ProductResponse();
+        response.setId(product.getId());
+        response.setName(product.getName());
+        response.setPrice(product.getPrice());
+        response.setQuantity(product.getQuantity());
+        response.setCreatedAt(product.getCreatedAt());
+
+        return response;
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Nên mở file code sinh ra để kiểm tra — nếu thấy MapStruct không map đúng trường nào, bạn sẽ biết ngay và sửa kịp thời.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan5-3">
+                            <h3>5.3. TẠI SAO KHÔNG DÙNG REFLECTION?</h3>
+                            <p>Có nhiều thư viện mapping khác dùng <strong>reflection</strong> (như Dozer, ModelMapper) thay vì sinh code. MapStruct chọn cách sinh code vì lý do hiệu năng.</p>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu chí</th>
+                                        <th>MapStruct (sinh code)</th>
+                                        <th>Reflection (ModelMapper, Dozer)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Cơ chế</strong></td>
+                                        <td>Sinh code Java lúc compile</td>
+                                        <td>Dùng reflection lúc runtime</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Hiệu năng</strong></td>
+                                        <td><strong>Nhanh</strong> — code Java thuần</td>
+                                        <td>Chậm hơn — reflection overhead</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Lỗi phát hiện khi nào</strong></td>
+                                        <td>Compile-time (sớm)</td>
+                                        <td>Runtime (muộn)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Debug</strong></td>
+                                        <td>Dễ — có source code sinh ra</td>
+                                        <td>Khó — black box</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Type-safe</strong></td>
+                                        <td>Có</td>
+                                        <td>Không hoàn toàn</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="mapstruct-box">
+                                <p><strong>KẾT LUẬN:</strong> MapStruct được ưa chuộng trong các dự án lớn vì <strong>nhanh</strong>, <strong>an toàn</strong>, và <strong>dễ debug</strong>. Reflection chỉ phù hợp cho dự án nhỏ hoặc prototype.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 6: MAPSTRUCT - CÁC TÍNH NĂNG CHÍNH
+                         ===================================================== -->
+                    <section id="phan6" class="section">
+                        <h2><i class="fas fa-exchange-alt" style="color:var(--mapstruct-color);"></i> MAPSTRUCT - CÁC TÍNH NĂNG CHÍNH</h2>
+
+                        <div id="phan6-1">
+                            <h3>6.1. Khai báo cơ bản</h3>
+                            <p>MapStruct tự động map các trường có <strong>cùng tên và cùng kiểu</strong>.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    // Chuyển Request → Entity
+    Product toEntity(ProductRequest request);
+
+    // Chuyển Entity → Response
+    ProductResponse toResponse(Product product);
+
+    // Chuyển danh sách
+    List&lt;ProductResponse&gt; toResponseList(List&lt;Product&gt; products);
+}</code></pre>
+                            </div>
+
+                            <div class="mapstruct-box">
+                                <p><strong>ĐIỀU KỲ DIỆU:</strong> MapStruct tự động xử lý <strong>List</strong>, <strong>Set</strong>, <strong>Map</strong> mà không cần khai báo thêm phương thức nào. Chỉ cần có phương thức map phần tử, MapStruct sẽ tự lo cho collection.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-2">
+                            <h3>6.2. @Mapping - Map khác tên</h3>
+                            <p>Khi tên trường giữa source và target <strong>không giống nhau</strong>, dùng <code>@Mapping</code>.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface UserMapper {
+
+    @Mapping(source = "fullName", target = "name")
+    @Mapping(source = "emailAddress", target = "email")
+    @Mapping(source = "phoneNumber", target = "phone")
+    UserResponse toResponse(User user);
+}</code></pre>
+                            </div>
+
+                            <p>Ví dụ:</p>
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// Entity
+public class User {
+    private String fullName;
+    private String emailAddress;
+    private String phoneNumber;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">// DTO
+public class UserResponse {
+    private String name;
+    private String email;
+    private String phone;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="feature-tags">
+                                <span class="feature-tag mapstruct">@Mapping</span>
+                                <span class="feature-tag mapstruct">source</span>
+                                <span class="feature-tag mapstruct">target</span>
+                            </div>
+                        </div>
+
+                        <div id="phan6-3">
+                            <h3>6.3. Bỏ qua trường — ignore</h3>
+                            <p>Khi một trường trong target không nên được map (ví dụ trường do Server quản lý):</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    Product toEntity(ProductRequest request);
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>CẢNH BÁO:</strong> Nếu MapStruct phát hiện trường trong target mà <strong>không map được từ source</strong>, nó sẽ báo <strong>warning</strong> lúc compile. Nếu không cần map, phải chỉ định <code>ignore = true</code>. Nếu không, có thể bật <code>unmappedTargetPolicy = ReportingPolicy.ERROR</code> để biến warning thành lỗi.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-4">
+                            <h3>6.4. Map từ nhiều nguồn — @MappingSource</h3>
+                            <p>MapStruct có thể map từ <strong>nhiều object</strong> vào một target.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface OrderMapper {
+
+    @Mapping(source = "order.id", target = "orderId")
+    @Mapping(source = "order.orderCode", target = "code")
+    @Mapping(source = "customer.fullName", target = "customerName")
+    @Mapping(source = "customer.email", target = "customerEmail")
+    OrderResponse toResponse(Order order, Customer customer);
+}</code></pre>
+                            </div>
+
+                            <div class="mapstruct-box">
+                                <p><strong>ỨNG DỤNG:</strong> Hữu ích khi cần tổng hợp dữ liệu từ nhiều Entity (ví dụ: thông tin Order + Customer + Payment) vào một Response DTO.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-5">
+                            <h3>6.5. Default Value và Expression</h3>
+
+                            <h4>Giá trị mặc định</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapping(target = "status",
+         source = "status",
+         defaultValue = "ACTIVE")
+@Mapping(target = "quantity",
+         source = "quantity",
+         defaultValue = "0")
+ProductResponse toResponse(Product product);</code></pre>
+                            </div>
+
+                            <h4>Biểu thức Java</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapping(target = "fullName",
+         expression = "java(user.getFirstName() + \" \" + user.getLastName())")
+@Mapping(target = "createdAtFormatted",
+         expression = "java(formatDate(product.getCreatedAt()))")
+ProductResponse toResponse(Product product);</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>LƯU Ý:</strong> <code>expression</code> phải viết trong <code>java(...)</code>. Nếu biểu thức phức tạp, nên tách ra phương thức <code>default</code> trong interface thay vì nhồi nhét vào <code>expression</code>.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-6">
+                            <h3>6.6. Sử dụng phương thức tùy chỉnh — default method</h3>
+                            <p>Khi cần logic mapping phức tạp, có thể khai báo <strong>default method</strong> trong interface Mapper:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    @Mapping(target = "categoryName",
+             source = "category",
+             qualifiedByName = "categoryToName")
+    ProductResponse toResponse(Product product);
+
+    @Named("categoryToName")
+    default String categoryToName(Category category) {
+        return category == null ? null : category.getName();
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>ỨNG DỤNG:</strong> Phương thức <code>default</code> được dùng khi cần: format ngày, ghép chuỗi, tính toán, xử lý null đặc biệt, hoặc chuyển đổi enum.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-7">
+                            <h3>6.7. MapStruct và quan hệ JPA</h3>
+                            <p>Ví dụ điển hình: Map <code>Product</code> (có quan hệ <code>Category</code>) sang DTO phẳng.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    @Mapping(source = "category.id", target = "categoryId")
+    @Mapping(source = "category.name", target = "categoryName")
+    ProductResponse toResponse(Product product);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "category", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    Product toEntity(ProductRequest request);
+}</code></pre>
+                            </div>
+
+                            <div class="mapstruct-box">
+                                <p><strong>QUAN TRỌNG:</strong> Với quan hệ JPA, thường phải <strong>ignore</strong> quan hệ (Category) khi map Request → Entity. Sau đó Service tự set Category bằng cách tìm từ repository theo ID. Đây là cách chuẩn để tránh lỗi và kiểm soát quan hệ.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan6-8">
+                            <h3>6.8. Cập nhật Entity có sẵn — @MappingTarget</h3>
+                            <p>MapStruct có thể cập nhật vào một object đã tồn tại thay vì tạo mới.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    void updateEntity(ProductRequest request,
+                      @MappingTarget Product product);
+}</code></pre>
+                            </div>
+
+                            <p>Service sử dụng:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public ProductResponse update(Long id, ProductRequest request) {
+
+    Product product = productRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Not found"));
+
+    // Cập nhật các trường vào Entity có sẵn
+    productMapper.updateEntity(request, product);
+
+    Product saved = productRepository.save(product);
+    return productMapper.toResponse(saved);
+}</code></pre>
+                            </div>
+
+                            <div class="mapstruct-box">
+                                <p><strong>LỢI ÍCH:</strong> <code>@MappingTarget</code> giúp <strong>giữ nguyên ID và createdAt</strong> — những trường không nên bị thay đổi khi update. Code gọn hơn nhiều so với set từng trường thủ công.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 7: MAPSTRUCT - NÂNG CAO & THỰC HÀNH
+                         ===================================================== -->
+                    <section id="phan7" class="section">
+                        <h2><i class="fas fa-rocket" style="color:var(--mapstruct-color);"></i> MAPSTRUCT - NÂNG CAO &amp; THỰC HÀNH</h2>
+
+                        <div id="phan7-1">
+                            <h3>7.1. MapStruct + Lombok — cấu hình chuẩn</h3>
+                            <p>Đây là cấu hình phổ biến nhất: <strong>Lombok giảm boilerplate</strong> cho Entity/DTO, <strong>MapStruct tự sinh Mapper</strong>. Cả hai đều là annotation processor.</p>
+
+                            <div class="danger-box">
+                                <p><strong>THỨ TỰ QUAN TRỌNG:</strong> MapStruct phải chạy <strong>sau</strong> Lombok, để khi MapStruct sinh code mapping, getter/setter của Lombok đã có sẵn. Nếu không, MapStruct sẽ báo lỗi "unknown property".</p>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-xml">&lt;plugin&gt;
+    &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+    &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+    &lt;configuration&gt;
+        &lt;annotationProcessorPaths&gt;
+            &lt;!-- 1. Lombok TRƯỚC --&gt;
+            &lt;path&gt;
+                &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+                &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+                &lt;version&gt;1.18.30&lt;/version&gt;
+            &lt;/path&gt;
+
+            &lt;!-- 2. Binding --&gt;
+            &lt;path&gt;
+                &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+                &lt;artifactId&gt;lombok-mapstruct-binding&lt;/artifactId&gt;
+                &lt;version&gt;0.2.0&lt;/version&gt;
+            &lt;/path&gt;
+
+            &lt;!-- 3. MapStruct SAU --&gt;
+            &lt;path&gt;
+                &lt;groupId&gt;org.mapstruct&lt;/groupId&gt;
+                &lt;artifactId&gt;mapstruct-processor&lt;/artifactId&gt;
+                &lt;version&gt;1.5.5.Final&lt;/version&gt;
+            &lt;/path&gt;
+        &lt;/annotationProcessorPaths&gt;
+    &lt;/configuration&gt;
+&lt;/plugin&gt;</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>QUAN TRỌNG:</strong> <code>lombok-mapstruct-binding</code> là cầu nối. Không có nó, MapStruct không thấy getter/setter do Lombok sinh ra, dẫn đến mapping chỉ hoạt động một phần (các trường có constructor tham số) hoặc lỗi hoàn toàn.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-2">
+                            <h3>7.2. Áp dụng thực tế — Product CRUD hoàn chỉnh</h3>
+
+                            <h4>Entity (Lombok)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "products")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String name;
+
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal price;
+
+    @Column(nullable = false)
+    private Integer quantity;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+}</code></pre>
+                            </div>
+
+                            <h4>DTOs (Lombok)</h4>
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Data
+public class ProductRequest {
+
+    @NotBlank
+    private String name;
+
+    @NotNull
+    @DecimalMin("0.01")
+    private BigDecimal price;
+
+    @NotNull
+    @PositiveOrZero
+    private Integer quantity;
+
+    @NotNull
+    private Long categoryId;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Data
+@Builder
+public class ProductResponse {
+
+    private Long id;
+    private String name;
+    private BigDecimal price;
+    private Integer quantity;
+    private Long categoryId;
+    private String categoryName;
+    private LocalDateTime createdAt;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <h4>Mapper (MapStruct)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface ProductMapper {
+
+    @Mapping(source = "category.id", target = "categoryId")
+    @Mapping(source = "category.name", target = "categoryName")
+    ProductResponse toResponse(Product product);
+
+    List&lt;ProductResponse&gt; toResponseList(List&lt;Product&gt; products);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "category", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    Product toEntity(ProductRequest request);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "category", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    void updateEntity(ProductRequest request,
+                      @MappingTarget Product product);
+}</code></pre>
+                            </div>
+
+                            <h4>Service (Lombok + MapStruct)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
+
+    @Transactional
+    public ProductResponse create(ProductRequest request) {
+
+        // Map Request → Entity (MapStruct)
+        Product product = productMapper.toEntity(request);
+
+        // Set quan hệ Category (Service tự xử lý)
+        Category category = categoryRepository
+                .findById(request.getCategoryId())
+                .orElseThrow(() -> new RuntimeException("Category not found"));
+        product.setCategory(category);
+
+        // Set trường Server quản lý
+        product.setCreatedAt(LocalDateTime.now());
+
+        Product saved = productRepository.save(product);
+
+        log.info("Product created: {}", saved.getId());
+
+        return productMapper.toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;ProductResponse&gt; getAll() {
+        return productMapper.toResponseList(productRepository.findAll());
+    }
+
+    @Transactional
+    public ProductResponse update(Long id, ProductRequest request) {
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Not found"));
+
+        // Cập nhật Entity có sẵn (MapStruct)
+        productMapper.updateEntity(request, product);
+
+        // Cập nhật quan hệ nếu categoryId thay đổi
+        if (request.getCategoryId() != null) {
+            Category category = categoryRepository
+                    .findById(request.getCategoryId())
+                    .orElseThrow(() -> new RuntimeException("Category not found"));
+            product.setCategory(category);
+        }
+
+        Product saved = productRepository.save(product);
+        log.info("Product updated: {}", id);
+
+        return productMapper.toResponse(saved);
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="mapstruct-box">
+                                <p><strong>NHẬN XÉT:</strong> Toàn bộ code mapping <strong>KHÔNG có một dòng setter thủ công nào</strong>. Lombok lo getter/setter, MapStruct lo mapping, Service chỉ tập trung vào <strong>logic nghiệp vụ</strong>. Đây chính là sức mạnh của việc kết hợp hai thư viện.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-3">
+                            <h3>7.3. Các cấu hình Mapper nâng cao</h3>
+
+                            <h4>NullValuePropertyMappingStrategy</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(
+    componentModel = "spring",
+    nullValuePropertyMappingStrategy =
+        NullValuePropertyMappingStrategy.IGNORE
+)
+public interface ProductMapper {
+
+    // Khi request.getPrice() == null
+    // → KHÔNG update price (giữ giá trị cũ)
+    void updateEntity(ProductRequest request,
+                      @MappingTarget Product product);
+}</code></pre>
+                            </div>
+
+                            <div class="mapstruct-box">
+                                <p><strong>ỨNG DỤNG:</strong> Cấu hình này rất hữu ích cho PATCH — khi Client chỉ gửi một số trường, các trường không gửi (null) sẽ <strong>giữ nguyên giá trị cũ</strong> thay vì bị ghi đè thành null.</p>
+                            </div>
+
+                            <h4>unmappedTargetPolicy</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(
+    componentModel = "spring",
+    unmappedTargetPolicy = ReportingPolicy.ERROR
+)</code></pre>
+                            </div>
+                            <p>Khi bật <code>ERROR</code>, MapStruct sẽ <strong>báo lỗi compile</strong> nếu có trường trong target mà không được map. Rất hữu ích để tránh sai sót khi Entity thêm trường mới.</p>
+
+                            <h4>Mapping nhiều tầng (Nested Mapping)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Mapper(componentModel = "spring")
+public interface OrderMapper {
+
+    @Mapping(source = "customer.address.city", target = "city")
+    @Mapping(source = "customer.address.country", target = "country")
+    OrderResponse toResponse(Order order);
+}</code></pre>
+                            </div>
+                            <p>MapStruct hỗ trợ <strong>dot notation</strong> để truy cập thuộc tính lồng nhau.</p>
+                        </div>
+
+                        <div id="phan7-4">
+                            <h3>7.4. Kiểm tra code sinh ra</h3>
+                            <p>MapStruct sinh code vào <code>target/generated-sources/annotations/</code>. Có thể mở ra xem để:</p>
+                            <ul>
+                                <li>Kiểm tra mapping có đúng không.</li>
+                                <li>Debug khi thấy dữ liệu không chuyển đổi.</li>
+                                <li>Học cách MapStruct tối ưu code.</li>
+                            </ul>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Ví dụ code sinh ra cho ProductMapper
+@Component
+public class ProductMapperImpl implements ProductMapper {
+
+    @Override
+    public ProductResponse toResponse(Product product) {
+        if (product == null) return null;
+
+        ProductResponse response = new ProductResponse();
+        response.setId(product.getId());
+        response.setName(product.getName());
+        response.setPrice(product.getPrice());
+        response.setQuantity(product.getQuantity());
+        response.setCreatedAt(product.getCreatedAt());
+
+        // Mapping quan hệ
+        Category category = product.getCategory();
+        if (category != null) {
+            response.setCategoryId(category.getId());
+            response.setCategoryName(category.getName());
+        }
+
+        return response;
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Đôi khi bạn muốn MapStruct xử lý một logic đặc biệt mà sinh code chưa đúng — hãy xem code sinh ra để hiểu nó đang làm gì, sau đó dùng <code>@Mapping</code> hoặc <code>default method</code> để điều chỉnh.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan7-5">
+                            <h3>7.5. Ưu điểm &amp; Nhược điểm của MapStruct</h3>
+
+                            <div class="two-cols">
+                                <div class="card sec-green">
+                                    <span class="section-title" style="background-color:#66bb6a;">ƯU ĐIỂM</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li><strong>Hiệu năng cao:</strong> code Java thuần, không reflection.</li>
+                                        <li><strong>Type-safe:</strong> lỗi phát hiện lúc compile.</li>
+                                        <li><strong>Debug dễ:</strong> có source code sinh ra.</li>
+                                        <li><strong>Tự động cập nhật:</strong> khi Entity thêm trường, mapper tự map.</li>
+                                        <li><strong>Giảm boilerplate:</strong> 90% code mapping được sinh tự động.</li>
+                                        <li><strong>Hỗ trợ nhiều kiểu:</strong> List, Set, Map, nested mapping, enum.</li>
+                                    </ul>
+                                </div>
+                                <div class="card sec-mapstruct">
+                                    <span class="section-title" style="background-color:#ff9800;">NHƯỢC ĐIỂM</span>
+                                    <ul style="font-size:13.5px; margin:0;">
+                                        <li><strong>Cấu hình phức tạp:</strong> phải setup annotation processor path.</li>
+                                        <li><strong>Conflict với Lombok:</strong> cần <code>lombok-mapstruct-binding</code>.</li>
+                                        <li><strong>Debug IDE:</strong> lâu lâu IDE báo lỗi giả khi chưa build.</li>
+                                        <li><strong>Learning curve:</strong> cần thời gian làm quen cú pháp.</li>
+                                        <li><strong>Code sinh ra có thể dài:</strong> khi mapping phức tạp.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan7-6">
+                            <h3>7.6. Những lỗi thường gặp</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Lỗi</th>
+                                        <th>Nguyên nhân</th>
+                                        <th>Cách khắc phục</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>"Unknown property xxx in result type"</td>
+                                        <td>MapStruct không thấy getter/setter của Lombok</td>
+                                        <td>Thêm <code>lombok-mapstruct-binding</code> đúng cách</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Mapping trường bị null</td>
+                                        <td>Tên trường không giống nhau, hoặc thiếu <code>@Mapping</code></td>
+                                        <td>Khai báo <code>@Mapping(source, target)</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Mapping quan hệ JPA không hoạt động</td>
+                                        <td>Không ignore quan hệ hoặc không set thủ công</td>
+                                        <td>Ignore quan hệ và xử lý trong Service</td>
+                                    </tr>
+                                    <tr>
+                                        <td>IDE báo "cannot find mapper"</td>
+                                        <td>Chưa build sau khi thêm/sửa mapper</td>
+                                        <td>Chạy <code>mvn compile</code> hoặc build IDE</td>
+                                    </tr>
+                                    <tr>
+                                        <td>LazyInitializationException khi map</td>
+                                        <td>MapStruct truy cập field LAZY ngoài session</td>
+                                        <td>Map trong <code>@Transactional</code>, hoặc dùng DTO projection</td>
+                                    </tr>
+                                    <tr>
+                                        <td>List mapping chỉ trả 1 phần tử</td>
+                                        <td>Chỉ có phương thức map đơn lẻ, không có cho List</td>
+                                        <td>Khai báo <code>List&lt;X&gt; toList(List&lt;Y&gt;)</code> — MapStruct tự sinh</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan7-7">
+                            <h3>7.7. Khi nào dùng MapStruct?</h3>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:50%;">Dùng MapStruct khi...</th>
+                                        <th style="width:50%;">Có thể dùng Manual Mapping khi...</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Dự án <strong>có nhiều DTO</strong> (10+ DTO khác nhau).</li>
+                                                <li>Mapping <strong>đơn giản</strong> (chỉ cần getter/setter).</li>
+                                                <li>Cần <strong>tự động cập nhật</strong> khi Entity thay đổi.</li>
+                                                <li>Mapping được gọi <strong>nhiều lần</strong> trong runtime (hiệu năng).</li>
+                                                <li>Team có nhiều người — cần <strong>code thống nhất</strong>.</li>
+                                            </ul>
+                                        </td>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Dự án <strong>nhỏ</strong>, chỉ 2-3 DTO.</li>
+                                                <li>Mapping có <strong>logic phức tạp</strong>, không thể dùng annotation.</li>
+                                                <li>Cần <strong>custom nhiều</strong> — code sinh ra sẽ khó kiểm soát.</li>
+                                                <li>Không muốn thêm dependency.</li>
+                                                <li>Mapping chỉ chạy 1-2 lần (ví dụ: import file).</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="phan7-8">
+                            <h3>7.8. Bài tập thực hành</h3>
+
+                            <div class="card sec-green">
+                                <span class="section-title" style="background-color:#66bb6a;">BÀI 1: CHUYỂN ĐỔI DTO VỚI LOMBOK</span>
+                                <p><strong>Yêu cầu:</strong> Tạo class <code>Category</code> với 5 trường: <code>id</code>, <code>name</code>, <code>description</code>, <code>createdAt</code>, <code>isActive</code>.</p>
+                                <ol>
+                                    <li>Dùng Lombok để không viết getter/setter/constructor.</li>
+                                    <li>Thêm <code>@Builder</code> để khởi tạo linh hoạt.</li>
+                                    <li>Thêm <code>@Slf4j</code> cho Service tương ứng.</li>
+                                    <li>Viết một class test khởi tạo Category bằng Builder và log ra.</li>
+                                </ol>
+                            </div>
+
+                            <div class="card sec-mapstruct">
+                                <span class="section-title" style="background-color:#ff9800;">BÀI 2: MAPPER CHO EMPLOYEE</span>
+                                <p><strong>Yêu cầu:</strong> Tạo Mapper chuyển đổi giữa <code>Employee</code> (Entity) và <code>EmployeeResponse</code> (DTO).</p>
+                                <p><strong>Entity:</strong></p>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">Employee
+- id
+- firstName
+- lastName
+- email
+- phoneNumber
+- department (Department entity)
+- salary
+- createdAt</code></pre>
+                                </div>
+                                <p><strong>DTO:</strong></p>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">EmployeeResponse
+- id
+- fullName (từ firstName + lastName)
+- email
+- phoneNumber
+- departmentId (từ department.id)
+- departmentName (từ department.name)
+- salary
+- createdAt</code></pre>
+                                </div>
+                                <ol>
+                                    <li>Khai báo <code>@Mapper</code>.</li>
+                                    <li>Dùng <code>@Mapping</code> để đổi <code>phoneNumber → phoneNumber</code> (nếu tên khác).</li>
+                                    <li>Dùng <code>default method</code> để ghép <code>firstName + lastName</code> thành <code>fullName</code>.</li>
+                                    <li>Dùng <code>@Mapping</code> để lấy <code>department.id → departmentId</code>.</li>
+                                    <li>Khai báo thêm phương thức <code>List&lt;EmployeeResponse&gt; toList(List&lt;Employee&gt;)</code>.</li>
+                                </ol>
+                                <p><strong>Gợi ý:</strong> Xem code sinh ra trong <code>target/generated-sources</code> để hiểu MapStruct làm gì.</p>
+                            </div>
+
+                            <div class="card sec-blue">
+                                <span class="section-title">BÀI 3: KẾT HỢP LOMBOK + MAPSTRUCT</span>
+                                <p><strong>Yêu cầu:</strong> Xây dựng một chức năng CRUD hoàn chỉnh cho <code>Order</code> với:</p>
+                                <ul>
+                                    <li>Lombok cho Entity, DTO, Service.</li>
+                                    <li>MapStruct cho Mapper.</li>
+                                    <li><code>@MappingTarget</code> để cập nhật Entity.</li>
+                                    <li><code>nullValuePropertyMappingStrategy = IGNORE</code> cho PATCH.</li>
+                                    <li><code>@Transactional</code> cho Service.</li>
+                                </ul>
+                                <p>Entity gồm: <code>id</code>, <code>orderCode</code>, <code>customerName</code>, <code>totalAmount</code>, <code>status</code>, <code>createdAt</code>, <code>updatedAt</code>.</p>
+                                <p>Yêu cầu quan trọng: Khi update, các trường <code>null</code> trong Request phải <strong>giữ nguyên giá trị cũ</strong>, không bị ghi đè.</p>
+                            </div>
+
+                            <div class="card sec-lombok">
+                                <span class="section-title" style="background-color:#e57373;">BÀI 4: CÂU HỎI LÝ THUYẾT</span>
+                                <ol>
+                                    <li>Lombok là gì? Vì sao nó giảm được boilerplate code?</li>
+                                    <li>Kể tên 5 annotation Lombok thường dùng nhất và công dụng.</li>
+                                    <li>Tại sao KHÔNG NÊN dùng <code>@Data</code> trên Entity JPA?</li>
+                                    <li><code>@RequiredArgsConstructor</code> hoạt động như thế nào trong Dependency Injection?</li>
+                                    <li>MapStruct là gì? Vì sao MapStruct nhanh hơn các thư viện dùng reflection?</li>
+                                    <li>Cách cấu hình MapStruct + Lombok trong Maven như thế nào?</li>
+                                    <li>So sánh ưu nhược điểm giữa MapStruct và Manual Mapping.</li>
+                                    <li><code>@MappingTarget</code> có tác dụng gì? Cho ví dụ.</li>
+                                    <li><code>nullValuePropertyMappingStrategy = IGNORE</code> giải quyết vấn đề gì?</li>
+                                    <li>Tại sao khi map Entity → Response với quan hệ JPA, thường phải ignore quan hệ?</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="note-box" style="margin-top:25px;">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            <div>
+                                <strong>TỔNG KẾT:</strong> Lombok và MapStruct là <strong>bộ đôi hoàn hảo</strong> trong dự án Spring Boot chuyên nghiệp. Lombok giảm 80% boilerplate code ở Entity/DTO/Service. MapStruct giảm 90% code mapping giữa DTO và Entity. Kết hợp cả hai, bạn có thể tập trung 100% vào <strong>logic nghiệp vụ</strong> thay vì code lặp. Lưu ý quan trọng: (1) không dùng <code>@Data</code> trên Entity, (2) cấu hình đúng <code>lombok-mapstruct-binding</code>, (3) luôn kiểm tra code sinh ra khi có vấn đề.
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const navLinks = document.querySelectorAll('.spring-tools-wrapper .nav-link');
+        const sections = document.querySelectorAll('.spring-tools-wrapper .section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                link.classList.add('active');
+                const targetId = link.getAttribute('href').substring(1);
+                document.getElementById(targetId).classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(highlightVisibleCode, 50);
+            });
+        });
+
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const codeEl = codeBlock.querySelector('pre code') || codeBlock.querySelector('pre');
+            if (!codeEl) return;
+            const text = codeEl.textContent;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    button.textContent = '✓ Copied!';
+                    setTimeout(() => button.textContent = 'Copy', 1500);
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                button.textContent = '✓ Copied!';
+                setTimeout(() => button.textContent = 'Copy', 1500);
+            }
+        }
+
+        function highlightVisibleCode() {
+            if (!window.hljs) return;
+            document.querySelectorAll('.spring-tools-wrapper .section.active pre code:not(.hljs)').forEach(block => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', highlightVisibleCode);
+    </script>
+</body>
+</html>

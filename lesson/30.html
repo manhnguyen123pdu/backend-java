@@ -1,0 +1,2977 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANY-TO-MANY RELATIONSHIP - SPRING BOOT &amp; JPA/HIBERNATE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        /* =========================================================
+           CSS SCOPE TRONG .jpa-mapping-wrapper
+           ========================================================= */
+        .jpa-mapping-wrapper {
+            --primary-color: #1c2260;
+            --text-color: #333;
+            --bg-light-blue: #eef2fb;
+            --bg-light-red: #fdf4f4;
+            --bg-light-green: #f1f9f1;
+            --border-color: #d1d5db;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --code-keyword: #569cd6;
+            --code-string: #ce9178;
+            --code-class: #4ec9b0;
+            --code-method: #dcdcaa;
+            --danger-color: #dc3545;
+
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* ERD diagram */
+        .jpa-mapping-wrapper .erd-diagram {
+            display: flex; align-items: center; justify-content: center;
+            gap: 15px; padding: 25px 15px; background: #fff;
+            border-radius: 10px; border: 2px solid #e0e6f5;
+            margin: 15px 0; flex-wrap: wrap;
+        }
+        .jpa-mapping-wrapper .erd-box {
+            border-radius: 8px; padding: 12px 16px; text-align: center;
+            font-weight: 600; font-size: 13.5px; min-width: 110px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .jpa-mapping-wrapper .erd-box.primary { background: #e3f2fd; border: 2px solid #1976d2; color: #0d47a1; }
+        .jpa-mapping-wrapper .erd-box.middle { background: #fff3e0; border: 2px solid #f57c00; color: #e65100; }
+        .jpa-mapping-wrapper .erd-box.secondary { background: #e8f5e9; border: 2px solid #388e3c; color: #1b5e20; }
+        .jpa-mapping-wrapper .erd-box small {
+            display: block; font-weight: 400; font-size: 11.5px;
+            opacity: 0.8; margin-top: 4px;
+        }
+        .jpa-mapping-wrapper .erd-link {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+        }
+        .jpa-mapping-wrapper .erd-link-label {
+            font-size: 11px; font-weight: bold; color: #666;
+        }
+        .jpa-mapping-wrapper .erd-link-line {
+            width: 50px; height: 2px; background: #666; position: relative;
+        }
+        .jpa-mapping-wrapper .erd-link-line::before,
+        .jpa-mapping-wrapper .erd-link-line::after {
+            content: ''; position: absolute; top: -4px;
+            width: 0; height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+        }
+        .jpa-mapping-wrapper .erd-link-line.arrow-right::after {
+            right: -2px; border-left: 8px solid #666;
+        }
+        .jpa-mapping-wrapper .erd-link-line.arrow-left::before {
+            left: -2px; border-right: 8px solid #666;
+        }
+        .jpa-mapping-wrapper .erd-link-line.arrow-both::before {
+            left: -2px; border-right: 8px solid #666;
+        }
+        .jpa-mapping-wrapper .erd-link-line.arrow-both::after {
+            right: -2px; border-left: 8px solid #666;
+        }
+        
+        /* Migration steps */
+        .jpa-mapping-wrapper .migration-step {
+            display: flex; gap: 15px; margin-bottom: 16px;
+            background: #fff; padding: 15px; border-radius: 8px;
+            border-left: 4px solid #6DB33F;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .jpa-mapping-wrapper .migration-num {
+            flex-shrink: 0; width: 32px; height: 32px;
+            background: #6DB33F; color: #fff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 15px;
+        }
+        .jpa-mapping-wrapper .migration-content {
+            flex: 1; font-size: 14px;
+        }
+        .jpa-mapping-wrapper .migration-content strong {
+            display: block; color: #1c2260; margin-bottom: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .jpa-mapping-wrapper .content-wrapper { flex-direction: column; }
+            .jpa-mapping-wrapper .sidebar { width: 100%; height: auto; position: relative; padding: 10px 0; }
+            .jpa-mapping-wrapper .nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+            .jpa-mapping-wrapper .main-content { max-width: 100%; padding: 20px 15px; }
+            .jpa-mapping-wrapper .two-cols { flex-direction: column; }
+            .jpa-mapping-wrapper .flex-row { flex-direction: column; }
+            .jpa-mapping-wrapper .compare-highlight { flex-direction: column; }
+            .jpa-mapping-wrapper .compare-highlight .left { border-right: none; border-bottom: 3px dashed #64b5f6; }
+            .jpa-mapping-wrapper .erd-diagram { flex-direction: column; }
+            .jpa-mapping-wrapper .erd-link-line { width: 2px; height: 40px; }
+        }
+        .jpa-mapping-wrapper * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        .jpa-mapping-wrapper .container {
+            max-width: 1300px;
+            width: 100%;
+            background-color: #F8F7FB;
+        }
+
+        /* Header */
+        .jpa-mapping-wrapper .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        .jpa-mapping-wrapper .header h1 {
+            font-size: 34px;
+            color: var(--primary-color);
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .jpa-mapping-wrapper .header p {
+            font-size: 16px;
+            color: #555;
+        }
+
+        /* Section Titles */
+        .jpa-mapping-wrapper .section-title {
+            display: inline-block;
+            background-color: #5c6bc0;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Common Card Style */
+        .jpa-mapping-wrapper .card {
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+        }
+
+        /* Code Block */
+        .jpa-mapping-wrapper .code-block {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            position: relative;
+        }
+        .jpa-mapping-wrapper .code-block pre { margin: 0; }
+        .jpa-mapping-wrapper .code-block .keyword { color: var(--code-keyword); }
+        .jpa-mapping-wrapper .code-block .string { color: var(--code-string); }
+        .jpa-mapping-wrapper .code-block .class { color: var(--code-class); }
+        .jpa-mapping-wrapper .code-block .method { color: var(--code-method); }
+        .jpa-mapping-wrapper .code-block .annotation { color: #ffd700; font-weight: bold; }
+
+        .jpa-mapping-wrapper .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255,255,255,0.15);
+            color: #ddd;
+            border: 1px solid #444;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .jpa-mapping-wrapper .copy-btn:hover { background: #6DB33F; color: #fff; }
+
+        /* Flex Layouts */
+        .jpa-mapping-wrapper .flex-row {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+        .jpa-mapping-wrapper .flex-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Section Colors */
+        .jpa-mapping-wrapper .sec-1 { background-color: var(--bg-light-blue); border-color: #c2d1f0; }
+        .jpa-mapping-wrapper .sec-2 { background-color: var(--bg-light-red); border-color: #f5c6cb; }
+        .jpa-mapping-wrapper .sec-3 { background-color: var(--bg-light-green); border-color: #c3e6cb; }
+        .jpa-mapping-wrapper .sec-4 { background-color: #fffde7; border-color: #ffe082; }
+
+        /* Diagram Box */
+        .jpa-mapping-wrapper .diagram-box {
+            border: 2px solid #5c6bc0;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+            background: white;
+            width: 150px;
+            font-weight: bold;
+        }
+
+        /* Tables */
+        .jpa-mapping-wrapper .table-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .jpa-mapping-wrapper .mini-table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+            text-align: left;
+        }
+        .jpa-mapping-wrapper .mini-table th {
+            background-color: #e3f2fd;
+            padding: 8px;
+            border: 1px solid #90caf9;
+            text-align: center;
+        }
+        .jpa-mapping-wrapper .mini-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+        .jpa-mapping-wrapper .text-danger { color: var(--danger-color); font-weight: bold; text-align: center; }
+
+        /* Main Table */
+        .jpa-mapping-wrapper .main-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin: 10px 0;
+        }
+        .jpa-mapping-wrapper .main-table th {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+        .jpa-mapping-wrapper .main-table td {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+        .jpa-mapping-wrapper .main-table .icon-cell {
+            width: 60px;
+            text-align: center;
+            font-size: 22px;
+        }
+        .jpa-mapping-wrapper .main-table .type-cell { width: 30%; font-weight: bold;}
+        .jpa-mapping-wrapper .main-table .type-cell span { display: block; font-weight: normal; color: #555; margin-top: 5px; font-size: 14px;}
+
+        .jpa-mapping-wrapper .icon-persist { color: #4caf50; }
+        .jpa-mapping-wrapper .icon-merge { color: #2196f3; }
+        .jpa-mapping-wrapper .icon-remove { color: #f44336; }
+        .jpa-mapping-wrapper .icon-refresh { color: #9c27b0; }
+        .jpa-mapping-wrapper .icon-detach { color: #ff9800; }
+        .jpa-mapping-wrapper .icon-all { color: #ffc107; }
+
+        /* Flow */
+        .jpa-mapping-wrapper .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .jpa-mapping-wrapper .flow-box {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .jpa-mapping-wrapper .flow-box.save { border: 2px solid #4caf50; }
+        .jpa-mapping-wrapper .flow-box.update { border: 2px solid #2196f3; }
+        .jpa-mapping-wrapper .flow-box.delete { border: 2px solid #f44336; }
+        .jpa-mapping-wrapper .flow-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .jpa-mapping-wrapper .flow-box.save .flow-header { color: #4caf50; }
+        .jpa-mapping-wrapper .flow-box.update .flow-header { color: #2196f3; }
+        .jpa-mapping-wrapper .flow-box.delete .flow-header { color: #f44336; }
+        .jpa-mapping-wrapper .flow-list { list-style: none; padding-left: 5px;}
+        .jpa-mapping-wrapper .flow-list li { margin-bottom: 5px; font-size: 14px;}
+        .jpa-mapping-wrapper .flow-arrow { color: #666; font-size: 24px; }
+
+        /* Note box */
+        .jpa-mapping-wrapper .note-box {
+            background-color: #fff9e6;
+            border: 1px solid #ffe082;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .note-box i { color: #fbc02d; font-size: 22px; flex-shrink: 0; }
+
+        /* Info box */
+        .jpa-mapping-wrapper .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .tip-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .jpa-mapping-wrapper .danger-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        /* Comparison Two-cols */
+        .jpa-mapping-wrapper .two-cols {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        .jpa-mapping-wrapper .two-cols > * { flex: 1; }
+
+        /* API endpoint */
+        .jpa-mapping-wrapper .api-endpoint {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #2d2d2d;
+            border-radius: 5px;
+            padding: 8px 14px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #ddd;
+            margin: 5px 0;
+        }
+        .jpa-mapping-wrapper .method {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 11px;
+            color: white;
+        }
+        .jpa-mapping-wrapper .method.post { background: #4caf50; }
+        .jpa-mapping-wrapper .method.get { background: #2196f3; }
+        .jpa-mapping-wrapper .method.put { background: #ff9800; }
+        .jpa-mapping-wrapper .method.delete { background: #f44336; }
+
+        /* Sidebar Navigation */
+        .jpa-mapping-wrapper .content-wrapper {
+            display: flex;
+            background: #F8F7FB;
+        }
+        .jpa-mapping-wrapper .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: #1c2260;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .jpa-mapping-wrapper .nav-list { list-style: none; padding: 0 10px; }
+        .jpa-mapping-wrapper .nav-item { margin-bottom: 4px; }
+        .jpa-mapping-wrapper .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            color: #c5cbe8;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .jpa-mapping-wrapper .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .jpa-mapping-wrapper .nav-link.active {
+            background: rgba(109,179,63,0.25);
+            color: #fff;
+            border-left: 3px solid #6DB33F;
+        }
+        .jpa-mapping-wrapper .nav-link i { width: 16px; text-align: center; }
+
+        .jpa-mapping-wrapper .main-content {
+            flex: 1;
+            padding: 30px;
+            max-width: calc(100% - 240px);
+        }
+
+        /* Sections */
+        .jpa-mapping-wrapper .section { display: none; animation: fadeIn 0.3s; }
+        .jpa-mapping-wrapper .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .jpa-mapping-wrapper .section h2 {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #5c6bc0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .jpa-mapping-wrapper .section h2 i { color: #6DB33F; }
+        .jpa-mapping-wrapper .section h3 {
+            color: #2a3366;
+            font-size: 17px;
+            margin: 22px 0 12px;
+            padding-left: 10px;
+            border-left: 4px solid #6DB33F;
+        }
+        .jpa-mapping-wrapper .section h4 { color: #333; font-size: 15px; margin: 15px 0 8px; }
+        .jpa-mapping-wrapper .section p { margin-bottom: 10px; font-size: 14.5px; }
+        .jpa-mapping-wrapper .section ul, .jpa-mapping-wrapper .section ol { margin: 8px 0 12px 25px; font-size: 14.5px; }
+        .jpa-mapping-wrapper .section li { margin-bottom: 5px; }
+        .jpa-mapping-wrapper code {
+            background: #eef2fb;
+            color: #c7254e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            border: 1px solid #dde4f0;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .jpa-mapping-wrapper .content-wrapper { flex-direction: column; }
+            .jpa-mapping-wrapper .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 10px 0;
+            }
+            .jpa-mapping-wrapper .nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+            .jpa-mapping-wrapper .main-content { max-width: 100%; padding: 20px 15px; }
+            .jpa-mapping-wrapper .two-cols { flex-direction: column; }
+            .jpa-mapping-wrapper .flex-row { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="jpa-mapping-wrapper">
+        <div class="container">
+          
+            <div class="content-wrapper">
+                <nav class="sidebar">
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="#phan1" class="nav-link active">
+                                <i class="fas fa-project-diagram"></i> LÝ THUYẾT &amp; DATABASE
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan2" class="nav-link">
+                                <i class="fas fa-code"></i> ÁNH XẠ TRONG JPA
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan3" class="nav-link">
+                                <i class="fas fa-cogs"></i> CƠ CHẾ &amp; LƯU Ý
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan4" class="nav-link">
+                                <i class="fas fa-laptop-code"></i> THỰC HÀNH CRUD
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#phan5" class="nav-link">
+                                <i class="fas fa-chart-line"></i> BÀI TẬP
+                            </a>
+                        </li>
+                    </ul>
+            <p style="color: white; position: fixed; bottom: 20px;">GV: Nguyễn Đình Mạnh</p>
+
+                </nav>
+
+                <main class="main-content">
+                      <header class="header">
+                <h1><i class="fas fa-project-diagram"></i> MANY-TO-MANY RELATIONSHIP</h1>
+            </header>
+
+
+                    <!-- =====================================================
+                         PHẦN 1: LÝ THUYẾT & THIẾT KẾ DATABASE
+                         ===================================================== -->
+                    <section id="phan1" class="section active">
+                        <h2><i class="fas fa-project-diagram"></i> LÝ THUYẾT &amp; THIẾT KẾ DATABASE</h2>
+
+                        <div id="phan1-1">
+                            <h3>1.1. GIỚI THIỆU VỀ MANY-TO-MANY</h3>
+                            <p>Trong các ứng dụng Backend, có những mối quan hệ mà nhiều bản ghi ở bảng A có thể liên kết với nhiều bản ghi ở bảng B, và ngược lại. Đây được gọi là quan hệ <strong>Many-to-Many (N-N)</strong>.</p>
+                            <p>Ví dụ, trong một hệ thống quản lý sinh viên - môn học:</p>
+                            <ul>
+                                <li>Một <code>Student</code> (sinh viên) có thể đăng ký nhiều <code>Course</code> (môn học).</li>
+                                <li>Một <code>Course</code> có thể có nhiều <code>Student</code> đăng ký.</li>
+                            </ul>
+                            <p>Trong cơ sở dữ liệu quan hệ, đây chính là quan hệ <strong>Many-to-Many</strong>.</p>
+
+                            <div class="info-box">
+                                <p><strong>Ghi nhớ:</strong> Many-to-Many <strong>không thể được biểu diễn trực tiếp</strong> bằng khóa ngoại trong hai bảng chính. Cần một <strong>bảng trung gian (junction table)</strong> để lưu trữ mối quan hệ.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-2">
+                            <h3>1.2. MANY-TO-MANY LÀ GÌ?</h3>
+                            <p><strong>Many-to-Many (N-N)</strong> là mối quan hệ mà mỗi bản ghi ở Entity A có thể liên kết với nhiều bản ghi ở Entity B, và ngược lại, mỗi bản ghi ở Entity B cũng có thể liên kết với nhiều bản ghi ở Entity A.</p>
+
+                            <p><strong>Một số ví dụ thực tế:</strong></p>
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Entity A</th>
+                                            <th>Entity B</th>
+                                            <th>Ý nghĩa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Student</td><td>Course</td><td>Sinh viên đăng ký nhiều môn</td></tr>
+                                        <tr><td>Product</td><td>Tag</td><td>Sản phẩm có nhiều nhãn</td></tr>
+                                        <tr><td>Post</td><td>Category</td><td>Bài viết thuộc nhiều chuyên mục</td></tr>
+                                        <tr><td>User</td><td>Role</td><td>Người dùng có nhiều vai trò</td></tr>
+                                        <tr><td>Author</td><td>Book</td><td>Sách có nhiều tác giả</td></tr>
+                                        <tr><td>Movie</td><td>Actor</td><td>Phim có nhiều diễn viên</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <p>Ví dụ quan hệ <code>Student</code> và <code>Course</code>:</p>
+
+                            <div style="display: flex; justify-content: center; gap: 40px; padding: 20px 0; align-items: center;">
+                                <div class="diagram-box" style="border-color: #5c6bc0;">
+                                    Student<br><span style="font-size:12px; font-weight:normal;">(N)</span>
+                                </div>
+                                <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+                                    <div style="font-size:13px; color:#666;">N - N</div>
+                                    <div style="width:80px; height:2px; background:#666; position:relative;">
+                                        <div style="position:absolute; left:-2px; top:-4px; width:0; height:0; border-right:8px solid #666; border-top:5px solid transparent; border-bottom:5px solid transparent;"></div>
+                                        <div style="position:absolute; right:-2px; top:-4px; width:0; height:0; border-left:8px solid #666; border-top:5px solid transparent; border-bottom:5px solid transparent;"></div>
+                                    </div>
+                                </div>
+                                <div class="diagram-box" style="border-color:#6DB33F;">
+                                    Course<br><span style="font-size:12px; font-weight:normal;">(N)</span>
+                                </div>
+                            </div>
+
+                            <ul>
+                                <li><code>Student</code> có thể đăng ký nhiều <code>Course</code>.</li>
+                                <li><code>Course</code> có thể có nhiều <code>Student</code>.</li>
+                                <li>Một <code>Student</code> có thể chưa đăng ký <code>Course</code> nào.</li>
+                                <li>Một <code>Course</code> có thể chưa có <code>Student</code> nào (nếu chưa mở đăng ký).</li>
+                            </ul>
+
+                            <div class="warning-box">
+                                <p><strong>Lưu ý:</strong> Many-to-Many là quan hệ phức tạp nhất trong 4 loại quan hệ JPA. Không giống One-to-One hay One-to-Many, nó <strong>bắt buộc phải có bảng trung gian</strong>.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-3">
+                            <h3>1.3. THIẾT KẾ MANY-TO-MANY TRONG DATABASE</h3>
+                            <p>Do quan hệ Many-to-Many không thể biểu diễn trực tiếp bằng khóa ngoại, chúng ta cần <strong>3 bảng</strong>:</p>
+                            <ul>
+                                <li>Bảng <code>students</code>: lưu thông tin sinh viên.</li>
+                                <li>Bảng <code>courses</code>: lưu thông tin môn học.</li>
+                                <li>Bảng <code>student_courses</code>: bảng trung gian lưu mối quan hệ.</li>
+                            </ul>
+
+                            <h4>Bảng students</h4>
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr><th>id</th><th>name</th><th>email</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>1</td><td>Nguyễn Văn Mạnh</td><td>manh@gmail.com</td></tr>
+                                        <tr><td>2</td><td>Trần Văn Nam</td><td>nam@gmail.com</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h4>Bảng courses</h4>
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr><th>id</th><th>name</th><th>credits</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>1</td><td>Java Programming</td><td>3</td></tr>
+                                        <tr><td>2</td><td>Database Design</td><td>4</td></tr>
+                                        <tr><td>3</td><td>Web Development</td><td>3</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h4>Bảng trung gian student_courses</h4>
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr><th>student_id</th><th>course_id</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>1</td><td>1</td></tr>
+                                        <tr><td>1</td><td>2</td></tr>
+                                        <tr><td>2</td><td>1</td></tr>
+                                        <tr><td>2</td><td>3</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <p>Trong thiết kế trên:</p>
+                            <ul>
+                                <li><code>student_courses.student_id</code> là Foreign Key tham chiếu đến <code>students.id</code>.</li>
+                                <li><code>student_courses.course_id</code> là Foreign Key tham chiếu đến <code>courses.id</code>.</li>
+                                <li><strong>Khóa chính của bảng trung gian</strong> là tổ hợp <code>(student_id, course_id)</code> — đảm bảo một sinh viên không đăng ký cùng một môn hai lần.</li>
+                            </ul>
+
+                            <h4>Điểm khác biệt so với các quan hệ khác</h4>
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu chí</th>
+                                        <th>One-to-One</th>
+                                        <th>One-to-Many</th>
+                                        <th>Many-to-Many</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Số bảng</td>
+                                        <td>2 bảng</td>
+                                        <td>2 bảng</td>
+                                        <td><strong>3 bảng</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bảng trung gian</td>
+                                        <td>Không</td>
+                                        <td>Không</td>
+                                        <td><strong>Có</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Khóa ngoại ở đâu?</td>
+                                        <td>Một trong hai bảng</td>
+                                        <td>Bảng phía "Many"</td>
+                                        <td>Bảng trung gian</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Ví dụ</td>
+                                        <td>User - Profile</td>
+                                        <td>Category - Product</td>
+                                        <td>Student - Course</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="info-box">
+                                <p><strong>Điểm quan trọng:</strong> Bảng trung gian là <strong>bắt buộc</strong> trong Many-to-Many. JPA có thể tự động tạo bảng trung gian (qua <code>@JoinTable</code>) hoặc bạn có thể tự định nghĩa nó như một Entity trung gian (qua <code>@ManyToMany</code> với <code>@JoinTable</code> hoặc tách hẳn thành 2 quan hệ One-to-Many).</p>
+                            </div>
+                        </div>
+
+                        <div id="phan1-4">
+                            <h3>1.4. SQL TẠO BẢNG</h3>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-sql">CREATE TABLE students (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE
+);
+
+CREATE TABLE courses (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    credits INT NOT NULL
+);
+
+CREATE TABLE student_courses (
+    student_id BIGINT NOT NULL,
+    course_id BIGINT NOT NULL,
+
+    PRIMARY KEY (student_id, course_id),
+
+    CONSTRAINT fk_sc_student
+    FOREIGN KEY (student_id)
+    REFERENCES students(id)
+    ON DELETE CASCADE,
+
+    CONSTRAINT fk_sc_course
+    FOREIGN KEY (course_id)
+    REFERENCES courses(id)
+    ON DELETE CASCADE
+);</code></pre>
+                            </div>
+
+                            <div class="note-box">
+                                <i class="fa-regular fa-lightbulb"></i>
+                                <div>
+                                    <strong>LƯU Ý:</strong> Khóa chính của bảng trung gian là <strong>tổ hợp (student_id, course_id)</strong>. Điều này đảm bảo mỗi cặp (sinh viên, môn học) chỉ xuất hiện một lần — không thể đăng ký trùng môn. Nếu không có ràng buộc này, cùng một sinh viên có thể đăng ký một môn nhiều lần, gây sai dữ liệu.
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 2: ÁNH XẠ TRONG JPA
+                         ===================================================== -->
+                    <section id="phan2" class="section">
+                        <h2><i class="fas fa-code"></i> ÁNH XẠ MANY-TO-MANY TRONG JPA</h2>
+
+                        <div id="phan2-1">
+                            <h3>2.1. CÁC KIỂU ÁNH XẠ MANY-TO-MANY</h3>
+                            <p>Trong JPA, quan hệ Many-to-Many có thể được khai báo theo nhiều cách:</p>
+                            <ul>
+                                <li><strong>Unidirectional</strong> (một chiều): Chỉ một phía biết đến phía còn lại.</li>
+                                <li><strong>Bidirectional</strong> (hai chiều): Cả hai phía đều biết đến nhau.</li>
+                                <li><strong>Dùng @ManyToMany + @JoinTable</strong>: JPA tự tạo bảng trung gian.</li>
+                                <li><strong>Tách thành 2 quan hệ One-to-Many</strong> qua Entity trung gian: Kiểm soát chi tiết hơn.</li>
+                            </ul>
+
+                            <h4>2.1.1. Unidirectional Many-to-Many (chỉ Student biết Course)</h4>
+                            <p>Student biết danh sách Course, nhưng Course không biết Student của mình.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "students")
+@Getter
+@Setter
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private String email;
+
+    @ManyToMany
+    @JoinTable(
+        name = "student_courses",
+        joinColumns = @JoinColumn(name = "student_id"),
+        inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set&lt;Course&gt; courses = new HashSet&lt;&gt;;
+}</code></pre>
+                            </div>
+
+                            <p>Trong ví dụ trên:</p>
+                            <ul>
+                                <li><code>@ManyToMany</code>: khai báo quan hệ nhiều-nhiều.</li>
+                                <li><code>@JoinTable</code>: chỉ định bảng trung gian.</li>
+                                <li><code>name = "student_courses"</code>: tên bảng trung gian.</li>
+                                <li><code>joinColumns</code>: khóa ngoại trỏ về Entity hiện tại (Student).</li>
+                                <li><code>inverseJoinColumns</code>: khóa ngoại trỏ về Entity bên kia (Course).</li>
+                            </ul>
+
+                            <h4>2.1.2. Unidirectional Many-to-Many (chỉ Course biết Student)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "courses")
+@Getter
+@Setter
+public class Course {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private Integer credits;
+
+    @ManyToMany
+    @JoinTable(
+        name = "student_courses",
+        joinColumns = @JoinColumn(name = "course_id"),
+        inverseJoinColumns = @JoinColumn(name = "student_id")
+    )
+    private Set&lt;Student&gt; students = new HashSet&lt;&gt;;
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Hạn chế:</strong> Unidirectional Many-to-Many thường ít được sử dụng vì phía còn lại không thể truy cập ngược. Ngoài ra, khi cần thêm metadata vào quan hệ (ví dụ: ngày đăng ký, điểm số), Unidirectional không thể đáp ứng được.</p>
+                            </div>
+
+                            <h4>2.1.3. Bidirectional Many-to-Many (khuyến nghị)</h4>
+                            <p>Cả hai phía đều biết đến nhau:</p>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Entity
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private String email;
+
+    @ManyToMany(
+        cascade = CascadeType.ALL,
+        fetch = FetchType.LAZY
+    )
+    @JoinTable(
+        name = "student_courses",
+        joinColumns = @JoinColumn(name = "student_id"),
+        inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set&lt;Course&gt; courses = new HashSet&lt;&gt;;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Entity
+public class Course {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private Integer credits;
+
+    @ManyToMany(
+        mappedBy = "courses",
+        fetch = FetchType.LAZY
+    )
+    private Set&lt;Student&gt; students = new HashSet&lt;&gt;;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <p>Điểm quan trọng nằm ở hai annotation:</p>
+                            <ul>
+                                <li><code>@ManyToMany @JoinTable</code> ở Student — đây là owning side.</li>
+                                <li><code>@ManyToMany(mappedBy = "courses")</code> ở Course — đây là inverse side.</li>
+                            </ul>
+                            <p>Trong đó:</p>
+                            <ul>
+                                <li><code>Student</code> là <strong>owning side</strong> (bên sở hữu quan hệ).</li>
+                                <li><code>Course</code> là <strong>inverse side</strong> (bên nghịch đảo).</li>
+                                <li><code>@JoinTable</code> chỉ khai báo ở owning side.</li>
+                                <li><code>mappedBy</code> tham chiếu đến thuộc tính <code>courses</code> trong <code>Student</code>.</li>
+                            </ul>
+
+                            <div class="info-box">
+                                <p><strong>Lưu ý:</strong> Trong Many-to-Many, việc chọn phía nào làm owning side là tùy ý. Nhưng chỉ phía owning side mới được dùng <code>@JoinTable</code>, phía còn lại phải dùng <code>mappedBy</code>.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan2-2">
+                            <h3>2.2. OWNING SIDE VÀ INVERSE SIDE</h3>
+                            <p>Đây là khái niệm quan trọng khi học JPA Relationship Mapping.</p>
+                            <p><strong>Owning Side</strong> là Entity chịu trách nhiệm quản lý quan hệ ở cấp độ cơ sở dữ liệu — chính là Entity có <code>@JoinTable</code>.</p>
+                            <p><strong>Inverse Side</strong> là Entity ánh xạ ngược lại quan hệ thông qua <code>mappedBy</code>.</p>
+
+                            <div class="table-container">
+                                <table class="mini-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tiêu chí</th>
+                                            <th>Owning Side</th>
+                                            <th>Inverse Side</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Vai trò</td><td>Sở hữu quan hệ</td><td>Ánh xạ ngược</td></tr>
+                                        <tr><td>Annotation</td><td><code>@ManyToMany</code> + <code>@JoinTable</code></td><td><code>@ManyToMany</code> + <code>mappedBy</code></td></tr>
+                                        <tr><td>Quản lý bảng trung gian</td><td>Có</td><td>Không</td></tr>
+                                        <tr><td>Ví dụ</td><td>Student</td><td>Course</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>Quy tắc:</strong> Chỉ owning side mới được khai báo <code>@JoinTable</code>. Inverse side phải dùng <code>mappedBy</code> để tham chiếu đến thuộc tính tương ứng của owning side.</p>
+                            </div>
+
+                            <div class="danger-box">
+                                <p><strong>LỖI PHỔ BIẾN:</strong> Khai báo <code>@JoinTable</code> ở cả hai phía. Điều này sẽ khiến Hibernate tạo ra <strong>2 bảng trung gian riêng biệt</strong> hoặc gây lỗi Mapping. Chỉ khai báo <code>@JoinTable</code> ở một phía duy nhất (owning side).</p>
+                            </div>
+
+                            <h4>Đồng bộ hai phía của quan hệ</h4>
+                            <p>Với Many-to-Many, việc đồng bộ hai phía còn quan trọng hơn cả One-to-Many. Nếu chỉ thêm Course vào Student mà không thêm Student vào Course, dữ liệu Java có thể không nhất quán.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+public class Student {
+
+    // ... fields
+
+    public void enrollCourse(Course course) {
+        courses.add(course);
+        course.getStudents().add(this);
+    }
+
+    public void unenrollCourse(Course course) {
+        courses.remove(course);
+        course.getStudents().remove(this);
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Luôn tạo phương thức tiện ích (<code>enrollCourse</code>, <code>unenrollCourse</code>) để đồng bộ cả hai phía của quan hệ. Điều này giúp tránh lỗi dữ liệu không nhất quán giữa các tầng.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan2-3">
+                            <h3>2.3. CASCADE TRONG MANY-TO-MANY</h3>
+                            <p>Cascade là cơ chế cho phép thao tác trên một Entity được lan truyền sang Entity liên quan. Tuy nhiên, với Many-to-Many, cần <strong>đặc biệt cẩn thận</strong> khi sử dụng Cascade.</p>
+
+                            <!-- Section 1 -->
+                            <div class="card sec-1">
+                                <span class="section-title">1. MÔ HÌNH VÀ ANNOTATION</span>
+                                <div class="flex-row">
+                                    <div class="flex-col">
+                                        <div class="code-block">
+                                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                            <pre><code class="language-java">@ManyToMany(
+    cascade = CascadeType.PERSIST,
+    fetch = FetchType.LAZY
+)
+@JoinTable(
+    name = "student_courses",
+    joinColumns = @JoinColumn(name = "student_id"),
+    inverseJoinColumns = @JoinColumn(name = "course_id")
+)
+private Set&lt;Course&gt; courses = new HashSet&lt;&gt;;</code></pre>
+                                        </div>
+                                    </div>
+                                    <div class="flex-col" style="text-align: center;">
+                                        <div class="diagram-box" style="margin: 0 auto 8px;">Student<br><span style="font-size:12px; font-weight:normal;">(N)</span></div>
+                                        <div style="font-size:20px; color:#666; margin: 5px 0;"><i class="fa-solid fa-arrows-left-right"></i></div>
+                                        <div class="diagram-box" style="margin: 0 auto; border-color:#6DB33F;">Course<br><span style="font-size:12px; font-weight:normal;">(N)</span></div>
+                                    </div>
+                                    <div class="flex-col">
+                                        <div style="background:#fff; border:1px solid #c2d1f0; border-radius:5px; padding:15px; font-size:14px;">
+                                            <p style="text-align:center; border-bottom:1px solid #eee; padding-bottom:5px; margin-bottom:10px;"><strong>Ý nghĩa</strong></p>
+                                            <p><strong>N</strong> : Một Student có nhiều Course</p>
+                                            <p><strong>N</strong> : Một Course có nhiều Student</p>
+                                            <p style="font-size:12px; color:#666; margin-top:10px;"><code style="background:#eef2fb; padding:2px 6px; border-radius:3px;">student_courses</code>: Bảng trung gian</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2 -->
+                            <div class="card sec-2">
+                                <span class="section-title" style="background-color: #e57373;">2. NẾU KHÔNG CÓ CASCADE</span>
+                                <div class="flex-row">
+                                    <div class="flex-col" style="flex: 0.8;">
+                                        <div class="code-block">
+                                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                            <pre><code class="language-java">studentRepository
+.<span class="method">save</span>(student);</code></pre>
+                                        </div>
+                                    </div>
+                                    <div class="flex-col" style="align-items: center; justify-content: center; flex: 0.2;">
+                                        <i class="fa-solid fa-arrow-right" style="font-size: 24px; color: #333;"></i>
+                                    </div>
+                                    <div class="flex-col" style="flex: 2;">
+                                        <div class="table-container">
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #1c2260; margin-bottom: 5px;">Students</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td>1</td><td>Mạnh</td></tr>
+                                                </table>
+                                            </div>
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #28a745; margin-bottom: 5px;">Courses</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td class="text-danger">(empty)</td><td></td></tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 15px; font-size: 14px; display: flex; align-items: center; gap: 10px;">
+                                    <i class="fa-solid fa-circle-xmark text-danger"></i>
+                                    <div>
+                                        <strong>Chỉ lưu Student, Course KHÔNG được lưu.</strong><br>
+                                        <span style="font-size: 13px; color: #555;">Có thể gây lỗi TransientObjectException nếu Course chưa được persist.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 3 -->
+                            <div class="card sec-3">
+                                <span class="section-title" style="background-color: #66bb6a;">3. CÓ CASCADE (PERSIST)</span>
+                                <div class="flex-row">
+                                    <div class="flex-col" style="flex: 0.8;">
+                                        <div class="code-block">
+                                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                            <pre><code class="language-java">studentRepository
+.<span class="method">save</span>(student);</code></pre>
+                                        </div>
+                                    </div>
+                                    <div class="flex-col" style="align-items: center; justify-content: center; flex: 0.2;">
+                                        <i class="fa-solid fa-arrow-right" style="font-size: 24px; color: #333;"></i>
+                                    </div>
+                                    <div class="flex-col" style="flex: 2;">
+                                        <div class="table-container">
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #1c2260; margin-bottom: 5px;">Students</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td>1</td><td>Mạnh</td></tr>
+                                                </table>
+                                            </div>
+                                            <div style="flex: 1;">
+                                                <div style="text-align: center; font-weight: bold; color: #28a745; margin-bottom: 5px;">Courses</div>
+                                                <table class="mini-table">
+                                                    <tr><th>ID</th><th>Name</th></tr>
+                                                    <tr><td>1</td><td>Java</td></tr>
+                                                    <tr><td>2</td><td>Database</td></tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 15px; font-size: 14px; display: flex; align-items: center; gap: 10px;">
+                                    <i class="fa-solid fa-circle-check" style="color: #28a745;"></i>
+                                    <div>
+                                        <strong>Lưu Student và TỰ ĐỘNG lưu các Course mới.</strong><br>
+                                        <span style="font-size: 13px; color: #555;">Nhưng: Cascade REMOVE sẽ rất nguy hiểm!</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 4 -->
+                            <div class="card sec-4">
+                                <span class="section-title">4. CÁC LOẠI CASCADE TRONG MANY-TO-MANY</span>
+                                <table class="main-table">
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-download icon-persist"></i></td>
+                                        <td class="type-cell">CascadeType.PERSIST<br><span>Lan truyền SAVE.<br>Lưu Student → lưu Course mới.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#9c27b0; margin-bottom:5px;">Phù hợp khi:</div>
+                                            <div style="font-size:13px;">Course mới được tạo cùng lúc với Student (ít gặp)</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-arrows-rotate icon-merge"></i></td>
+                                        <td class="type-cell">CascadeType.MERGE<br><span>Lan truyền UPDATE.<br>Cập nhật Student → cập nhật Course.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#9c27b0; margin-bottom:5px;">Phù hợp khi:</div>
+                                            <div style="font-size:13px;">Cần cập nhật thông tin Course qua Student (ít dùng)</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-circle-xmark icon-remove"></i></td>
+                                        <td class="type-cell" style="color:var(--danger-color);">CascadeType.REMOVE<br><span>Lan truyền DELETE.<br>Xóa Student → XÓA TẤT CẢ Course!</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#f44336; margin-bottom:5px; font-weight:bold;"><i class="fa-solid fa-triangle-exclamation"></i> CỰC KỲ NGUY HIỂM</div>
+                                            <div style="font-size:13px;">Xóa 1 Student có thể xóa toàn bộ Course mà nhiều Student khác cũng đang học!</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-rotate-right icon-refresh"></i></td>
+                                        <td class="type-cell">CascadeType.REFRESH<br><span>Lan truyền REFRESH.<br>Đọc lại dữ liệu từ DB.</span></td>
+                                        <td>
+                                            <div style="font-size:13px;">Ít dùng trong Many-to-Many</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="icon-cell"><i class="fa-solid fa-arrow-right-from-bracket icon-detach"></i></td>
+                                        <td class="type-cell">CascadeType.DETACH<br><span>Lan truyền DETACH.<br>Tách khỏi Persistence Context.</span></td>
+                                        <td>
+                                            <div style="font-size:13px;">Ít dùng trong Many-to-Many</div>
+                                        </td>
+                                    </tr>
+                                    <tr style="background:#ffebee;">
+                                        <td class="icon-cell"><i class="fa-solid fa-star icon-all" style="color:#f44336;"></i></td>
+                                        <td class="type-cell" style="color:#c62828;">CascadeType.ALL<br><span>Bao gồm tất cả các loại trên.</span></td>
+                                        <td>
+                                            <div style="font-size:13px; color:#c62828; font-weight:bold; margin-bottom:5px;"><i class="fa-solid fa-skull-crossbones"></i> KHÔNG NÊN DÙNG!</div>
+                                            <div style="font-size:13px;">Vì bao gồm REMOVE — có thể xóa hàng loạt dữ liệu quan trọng.</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Section 5 -->
+                            <div class="card sec-1">
+                                <span class="section-title">5. MINH HỌA SỰ NGUY HIỂM CỦA REMOVE</span>
+                                <p style="margin-bottom:15px;">Giả sử có dữ liệu sau:</p>
+                                <div class="table-container">
+                                    <div style="flex:1;">
+                                        <div style="text-align:center; font-weight:bold; margin-bottom:5px;">Student_Courses</div>
+                                        <table class="mini-table">
+                                            <tr><th>student_id</th><th>course_id</th></tr>
+                                            <tr><td>1 (Mạnh)</td><td>1 (Java)</td></tr>
+                                            <tr><td>1 (Mạnh)</td><td>2 (Database)</td></tr>
+                                            <tr><td>2 (Nam)</td><td>1 (Java)</td></tr>
+                                            <tr><td>2 (Nam)</td><td>3 (Web)</td></tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <p style="margin: 15px 0 10px;">Nếu <code>Student</code> có <code>cascade = CascadeType.REMOVE</code>:</p>
+
+                                <div class="flow-container">
+                                    <div class="flow-box delete">
+                                        <div class="flow-header"><i class="fa-solid fa-trash"></i> Xóa Student 1</div>
+                                        <ul class="flow-list">
+                                            <li>1. delete student_courses (student_id=1)</li>
+                                            <li>2. delete Student 1</li>
+                                            <li>3. <strong style="color:#f44336;">delete Course 1 (Java)!</strong></li>
+                                            <li>4. <strong style="color:#f44336;">delete Course 2 (Database)!</strong></li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="danger-box">
+                                    <p><strong>HẬU QUẢ:</strong> Course "Java" bị xóa vì Student 1 không học nữa. Nhưng <strong>Student 2 vẫn đang học Java</strong>! Dữ liệu của Student 2 bị mất môn học. Tương tự với Course 2 (Database) — có thể nhiều Student khác đang học.</p>
+                                    <p>→ Đây là lý do <strong>KHÔNG BAO GIỜ</strong> dùng <code>CascadeType.REMOVE</code> hoặc <code>CascadeType.ALL</code> cho Many-to-Many trong hầu hết trường hợp.</p>
+                                </div>
+                            </div>
+
+                            <!-- Section 6 -->
+                            <div class="card sec-3">
+                                <span class="section-title" style="background-color: #66bb6a;">6. KHUYẾN NGHỊ SỬ DỤNG CASCADE</span>
+                                <div class="two-cols">
+                                    <div style="background:#fff; padding:15px; border-radius:6px; border:1px solid #a5d6a7;">
+                                        <p style="font-weight:bold; color:#2e7d32; margin-bottom:10px;"><i class="fa-solid fa-check-circle"></i> NÊN DÙNG</p>
+                                        <ul style="font-size:13.5px; padding-left:20px;">
+                                            <li><code>CascadeType.PERSIST</code> — nếu chắc chắn Course mới luôn được tạo cùng Student.</li>
+                                            <li><code>CascadeType.MERGE</code> — nếu cần cập nhật Course qua Student (hiếm khi cần).</li>
+                                            <li><strong>Không dùng cascade</strong> — phổ biến nhất, kiểm soát thủ công.</li>
+                                        </ul>
+                                    </div>
+                                    <div style="background:#fff; padding:15px; border-radius:6px; border:1px solid #ffcdd2;">
+                                        <p style="font-weight:bold; color:#c62828; margin-bottom:10px;"><i class="fa-solid fa-times-circle"></i> KHÔNG NÊN DÙNG</p>
+                                        <ul style="font-size:13.5px; padding-left:20px;">
+                                            <li><code>CascadeType.REMOVE</code> — xóa hàng loạt không mong muốn.</li>
+                                            <li><code>CascadeType.ALL</code> — bao gồm REMOVE, rất nguy hiểm.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="note-box" style="margin-top:15px;">
+                                    <i class="fa-regular fa-lightbulb"></i>
+                                    <div>
+                                        <strong>LƯU Ý:</strong> Trong Many-to-Many, khi xóa một Student, chỉ nên xóa <strong>dòng tương ứng trong bảng trung gian</strong>, không nên xóa Course. Điều này đạt được bằng cách <strong>không khai báo Cascade REMOVE</strong> và xử lý xóa dòng bảng trung gian thủ công nếu cần.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan2-4">
+                            <h3>2.4. FETCHTYPE TRONG MANY-TO-MANY</h3>
+                            <p><code>FetchType</code> quyết định cách Hibernate tải dữ liệu liên quan. Với Many-to-Many, mặc định là <code>LAZY</code> — và <strong>nên giữ nguyên</strong>.</p>
+
+                            <div class="two-cols">
+                                <div class="card sec-3">
+                                    <span class="section-title" style="background-color:#66bb6a;">LAZY (MẶC ĐỊNH - KHUYẾN NGHỊ)</span>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-java">@ManyToMany(
+    fetch = FetchType.LAZY
+)
+@JoinTable(...)
+private Set&lt;Course&gt; courses;</code></pre>
+                                    </div>
+                                    <p style="margin-top:10px; font-size:13.5px;"><strong>Đặc điểm:</strong></p>
+                                    <ul style="font-size:13.5px;">
+                                        <li>Chỉ tải danh sách Course khi gọi <code>getCourses()</code>.</li>
+                                        <li>Tránh tải dữ liệu thừa khi không cần.</li>
+                                        <li>Giảm thiểu vấn đề N+1 nếu không duyệt danh sách.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="card sec-2">
+                                    <span class="section-title" style="background-color:#e57373;">EAGER (KHÔNG KHUYẾN NGHỊ)</span>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-java">@ManyToMany(
+    fetch = FetchType.EAGER
+)
+@JoinTable(...)
+private Set&lt;Course&gt; courses;</code></pre>
+                                    </div>
+                                    <p style="margin-top:10px; font-size:13.5px;"><strong>Đặc điểm:</strong></p>
+                                    <ul style="font-size:13.5px;">
+                                        <li>Luôn tải danh sách Course ngay khi query Student.</li>
+                                        <li><strong>Rất nguy hiểm</strong> khi có nhiều Student.</li>
+                                        <li>Nếu có N Student, mỗi Student có M Course → tải N*M dữ liệu.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="danger-box">
+                                <p><strong>CẢNH BÁO:</strong> Với <code>@ManyToMany</code>, tuyệt đối <strong>KHÔNG đổi sang EAGER</strong> trong hầu hết trường hợp. Ví dụ: 1000 Student, mỗi Student học 5 Course → mỗi lần query Student, Hibernate tải 1000 * 5 = 5000 dòng dữ liệu. Hiệu năng sụt giảm nghiêm trọng.</p>
+                            </div>
+
+                            <h4>Ví dụ cụ thể</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Giả sử có 1000 Student, mỗi Student học 5 Course
+
+// Với LAZY:
+studentRepository.findAll(); // 1 query: SELECT * FROM students
+// → Rất nhanh, không tải Course
+
+// Với EAGER:
+studentRepository.findAll(); // 1 query students + 1 query courses
+// → Có thể tải 5000 bản ghi Course. Chậm và tốn bộ nhớ
+
+// Khi cần lấy Courses, dùng JOIN FETCH có kiểm soát:
+@Query("SELECT DISTINCT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :id")
+Optional&lt;Student&gt; findByIdWithCourses(@Param("id") Long id);</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 3: CƠ CHẾ & LƯU Ý
+                         ===================================================== -->
+                    <!-- <section id="phan3" class="section">
+                        <h2><i class="fas fa-cogs"></i> CƠ CHẾ HOẠT ĐỘNG &amp; LƯU Ý</h2>
+
+                        <div id="phan3-1">
+                            <h3>3.1. CƠ CHẾ HOẠT ĐỘNG CỦA HIBERNATE</h3>
+                            <p>Khi thực hiện lưu một Student có danh sách Course, quá trình có thể hình dung như sau:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-text">Java Object
+   │  Student + Set&lt;Course&gt;
+   ▼
+Spring Data JPA
+   │  studentRepository.save(student)
+   ▼
+Hibernate ORM
+   │  Kiểm tra Entity và Cascade
+   ▼
+MySQL Database
+   ├─ INSERT students (nếu là Student mới)
+   ├─ INSERT courses (nếu có Course mới, chỉ khi có Cascade PERSIST)
+   └─ INSERT student_courses (student_id, course_id)
+      cho từng cặp (student, course) trong Set</code></pre>
+                            </div>
+
+                            <p>Điểm quan trọng: <strong>bảng trung gian</strong> là nơi lưu mối quan hệ. Mỗi cặp (student_id, course_id) được thêm vào như một dòng riêng biệt.</p>
+                        </div>
+
+                        <div id="phan3-2">
+                            <h3>3.2. VẤN ĐỀ N+1 QUERY</h3>
+                            <p>Đây là vấn đề <strong>cực kỳ phổ biến</strong> khi làm việc với Many-to-Many sử dụng LAZY fetch.</p>
+
+                            <h4>Ví dụ minh họa</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Query 1: SELECT * FROM students
+List&lt;Student&gt; students = studentRepository.findAll();
+
+// Duyệt từng Student để lấy courses
+for (Student student : students) {
+    // Với mỗi student, Hibernate chạy thêm 2 query:
+    // SELECT * FROM student_courses WHERE student_id = ?
+    // SELECT * FROM courses WHERE id IN (?)
+    System.out.println(student.getCourses().size());
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Vấn đề:</strong> Nếu có 100 Student, sẽ có <strong>1 query lấy students + 200 query lấy courses (100 join + 100 courses)</strong>. Với 1000 Student, có thể có 2001 query → hiệu năng cực kém.</p>
+                            </div>
+
+                            <h4>Giải pháp 1: JOIN FETCH trong JPQL</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT DISTINCT s FROM Student s LEFT JOIN FETCH s.courses")
+List&lt;Student&gt; findAllWithCourses();</code></pre>
+                            </div>
+                            <p>→ Chỉ 1 query duy nhất, tải cả Student và Course.</p>
+
+                            <h4>Giải pháp 2: @EntityGraph</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@EntityGraph(attributePaths = "courses")
+@Query("SELECT s FROM Student s")
+List&lt;Student&gt; findAllWithCourses();</code></pre>
+                            </div>
+
+                            <h4>Giải pháp 3: DTO Projection</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT s.id AS id, s.name AS name, " +
+       "COUNT(c) AS courseCount " +
+       "FROM Student s LEFT JOIN s.courses c " +
+       "GROUP BY s.id, s.name")
+List&lt;StudentSummary&gt; findStudentSummaries();</code></pre>
+                            </div>
+                            <p>→ Chỉ tải dữ liệu cần thiết, tránh N+1 hoàn toàn.</p>
+
+                            <div class="tip-box">
+                                <p><strong>KHUYẾN NGHỊ:</strong> Với Many-to-Many, ưu tiên dùng <code>JOIN FETCH</code> hoặc DTO Projection. Đặc biệt, khi có nhiều bảng cùng tham gia, <code>JOIN FETCH</code> có thể gây ra hiện tượng <strong>Cartesian Product</strong> (tích Descartes) nếu kết hợp nhiều collection — cần đặc biệt cẩn thận.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan3-3">
+                            <h3>3.3. LAZYINITIALIZATIONEXCEPTION</h3>
+                            <p>Lỗi này xuất hiện khi truy cập Entity LAZY sau khi Hibernate Session đã đóng.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Bên trong Service (Session còn mở):
+Student student = studentRepository.findById(1L).orElseThrow();
+
+// Nhưng khi trả ra Controller (Session đã đóng):
+// Gây lỗi: LazyInitializationException
+return student.getCourses();</code></pre>
+                            </div>
+
+                            <p><strong>Cách xử lý:</strong></p>
+                            <ul>
+                                <li>Truy cập <code>getCourses()</code> ngay trong Service khi Session còn mở.</li>
+                                <li>Chuyển sang DTO ngay trong Service (khuyến nghị).</li>
+                                <li>Dùng <code>JOIN FETCH</code> hoặc <code>@EntityGraph</code>.</li>
+                                <li>Đánh dấu Service method là <code>@Transactional</code>.</li>
+                            </ul>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+public class StudentService {
+
+    @Transactional(readOnly = true)
+    public StudentResponse getById(Long id) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow();
+
+        // Chuyển sang DTO ngay trong Session
+        StudentResponse response = new StudentResponse();
+        response.setId(student.getId());
+        response.setName(student.getName());
+
+        // Truy cập courses ngay tại đây
+        response.setCourses(student.getCourses()
+                .stream()
+                .map(c -> new CourseSummary(c.getId(), c.getName()))
+                .toList());
+
+        return response;
+    }
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan3-4">
+                            <h3>3.4. KHI NÀO NÊN DÙNG ENTITY TRUNG GIAN?</h3>
+                            <p>Mặc dù JPA hỗ trợ Many-to-Many trực tiếp qua <code>@ManyToMany</code>, nhưng trong thực tế có nhiều trường hợp nên <strong>tách thành Entity trung gian</strong>.</p>
+
+                            <div class="two-cols">
+                                <div class="card sec-3">
+                                    <span class="section-title" style="background-color:#66bb6a;">DÙNG @ManyToMany KHI:</span>
+                                    <ul style="font-size:13.5px;">
+                                        <li>Bảng trung gian chỉ có 2 cột khóa ngoại.</li>
+                                        <li>Không cần thêm metadata (ngày tạo, trạng thái, ...).</li>
+                                        <li>Quan hệ đơn giản, ít truy vấn phức tạp.</li>
+                                        <li>Ví dụ: Product - Tag (sản phẩm có nhiều nhãn).</li>
+                                    </ul>
+                                </div>
+
+                                <div class="card sec-2">
+                                    <span class="section-title" style="background-color:#e57373;">DÙNG ENTITY TRUNG GIAN KHI:</span>
+                                    <ul style="font-size:13.5px;">
+                                        <li>Bảng trung gian có thêm cột (ngày đăng ký, điểm số, vai trò, ...).</li>
+                                        <li>Cần truy vấn phức tạp trên bảng trung gian.</li>
+                                        <li>Cần kiểm soát chặt chẽ vòng đời của mối quan hệ.</li>
+                                        <li>Ví dụ: Student - Course (có ngày đăng ký, điểm số).</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4>Ví dụ tách thành Entity trung gian</h4>
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Entity
+public class Enrollment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "student_id")
+    private Student student;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id")
+    private Course course;
+
+    // Metadata bổ sung
+    private LocalDate enrolledDate;
+    private Double score;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Entity
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @OneToMany(mappedBy = "student",
+               cascade = CascadeType.ALL,
+               orphanRemoval = true)
+    private Set&lt;Enrollment&gt; enrollments = new HashSet&lt;&gt;;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>Khi nào chọn cách nào?</strong> Nếu chắc chắn bảng trung gian chỉ có 2 cột khóa ngoại, dùng <code>@ManyToMany</code> cho gọn. Nếu có bất kỳ metadata hoặc logic phức tạp, hãy tách thành Entity trung gian (thường được gọi là <strong>association entity</strong>).</p>
+                            </div>
+                        </div>
+
+                        <div id="phan3-5">
+                            <h3>3.5. CARTESIAN PRODUCT - VẤN ĐỀ HIẾM GẶP</h3>
+                            <p>Khi JOIN FETCH <strong>nhiều collection</strong> cùng lúc trong một query, Hibernate có thể tạo ra <strong>tích Descartes</strong> — số dòng dữ liệu trả về bằng tích các bộ sưu tập.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Giả sử Student có 2 collection:
+// - courses: 5 phần tử
+// - clubs: 3 phần tử
+
+@Query("SELECT DISTINCT s FROM Student s " +
+       "LEFT JOIN FETCH s.courses " +
+       "LEFT JOIN FETCH s.clubs")
+List&lt;Student&gt; findAllWithCoursesAndClubs();
+
+// Kết quả: 5 * 3 = 15 dòng dữ liệu cho MỖI student!
+// → Tốn bộ nhớ, có thể gây chậm
+
+// Giải pháp: dùng @BatchSize
+@BatchSize(size = 10)
+private Set&lt;Course&gt; courses;
+
+@BatchSize(size = 10)
+private Set&lt;Club&gt; clubs;</code></pre>
+                            </div>
+
+                            <div class="danger-box">
+                                <p><strong>CẢNH BÁO:</strong> Tránh JOIN FETCH nhiều collection cùng lúc. Nếu cần, hãy chia thành nhiều query riêng, hoặc dùng <code>@BatchSize</code> để Hibernate tự tối ưu. Đây là vấn đề ít gặp nhưng có thể gây hậu quả nghiêm trọng về hiệu năng.</p>
+                            </div>
+                        </div>
+                    </section> -->
+              <section id="phan3" class="section">
+                        <h2><i class="fas fa-cogs"></i> CƠ CHẾ HOẠT ĐỘNG &amp; LƯU Ý</h2>
+
+                        <div id="phan3-1">
+                            <h3>3.1. CƠ CHẾ HOẠT ĐỘNG CỦA HIBERNATE</h3>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-text">Java Object
+   │  Student + Set&lt;Course&gt;
+   ▼
+Spring Data JPA
+   │  studentRepository.save(student)
+   ▼
+Hibernate ORM
+   │  Kiểm tra Entity và Cascade
+   ▼
+MySQL Database
+   ├─ INSERT students (nếu là Student mới)
+   ├─ INSERT courses (nếu có Course mới)
+   └─ INSERT student_courses (student_id, course_id)
+      cho từng cặp (student, course) trong Set</code></pre>
+                            </div>
+                            <p>Điểm quan trọng: <strong>bảng trung gian</strong> là nơi lưu mối quan hệ. Mỗi cặp (student_id, course_id) được thêm vào như một dòng riêng biệt.</p>
+                        </div>
+
+                        <div id="phan3-2">
+                            <h3>3.2. VẤN ĐỀ N+1 QUERY</h3>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Query 1: SELECT * FROM students
+List&lt;Student&gt; students = studentRepository.findAll();
+
+for (Student student : students) {
+    // Mỗi student → 2 query phụ (join + courses)
+    System.out.println(student.getCourses().size());
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Vấn đề:</strong> 100 Student → 201 query. 1000 Student → 2001 query. Hiệu năng cực kém.</p>
+                            </div>
+
+                            <h4>Giải pháp 1: JOIN FETCH</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT DISTINCT s FROM Student s LEFT JOIN FETCH s.courses")
+List&lt;Student&gt; findAllWithCourses();</code></pre>
+                            </div>
+
+                            <h4>Giải pháp 2: @EntityGraph</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@EntityGraph(attributePaths = "courses")
+@Query("SELECT s FROM Student s")
+List&lt;Student&gt; findAllWithCourses();</code></pre>
+                            </div>
+
+                            <h4>Giải pháp 3: DTO Projection</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT s.id AS id, s.name AS name, " +
+       "COUNT(c) AS courseCount " +
+       "FROM Student s LEFT JOIN s.courses c " +
+       "GROUP BY s.id, s.name")
+List&lt;StudentSummary&gt; findStudentSummaries();</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan3-3">
+                            <h3>3.3. LAZYINITIALIZATIONEXCEPTION</h3>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Trong Service (Session còn mở):
+Student student = studentRepository.findById(1L).orElseThrow();
+
+// Ra Controller (Session đã đóng):
+return student.getCourses(); // ← LazyInitializationException!</code></pre>
+                            </div>
+                            <p><strong>Cách xử lý:</strong></p>
+                            <ul>
+                                <li>Truy cập <code>getCourses()</code> ngay trong Service.</li>
+                                <li>Chuyển sang DTO ngay trong Service (khuyến nghị).</li>
+                                <li>Dùng <code>JOIN FETCH</code> hoặc <code>@EntityGraph</code>.</li>
+                                <li>Đánh dấu Service method là <code>@Transactional</code>.</li>
+                            </ul>
+                        </div>
+
+                        <!-- =============================================
+                             SECTION 3.4 — TÁCH THÀNH 2 ONE-TO-MANY
+                             ============================================= -->
+                        <div id="phan3-4">
+                            <h3>3.4. TÁCH THÀNH 2 QUAN HỆ ONE-TO-MANY QUA ENTITY TRUNG GIAN</h3>
+
+                            <div class="tip-box">
+                                <p><strong>TẠI SAO PHẢI TÁCH?</strong> Đây là kỹ thuật <strong>cực kỳ quan trọng</strong> trong các dự án thực tế. Mặc dù JPA hỗ trợ <code>@ManyToMany</code> trực tiếp, nhưng khi bảng trung gian cần <strong>thêm dữ liệu</strong> (ngày đăng ký, điểm số, trạng thái, ...), hoặc khi cần <strong>truy vấn phức tạp</strong> trên chính mối quan hệ, thì phải tách thành 2 quan hệ One-to-Many qua một Entity trung gian.</p>
+                            </div>
+
+                            <h4>3.4.1. Vấn đề của @ManyToMany trực tiếp</h4>
+                            <p>Giả sử hệ thống cần lưu thêm thông tin cho mối quan hệ Student - Course:</p>
+                            <ul>
+                                <li><strong>Ngày đăng ký</strong> (<code>enrolledDate</code>)</li>
+                                <li><strong>Điểm số</strong> (<code>score</code>)</li>
+                                <li><strong>Trạng thái</strong> (<code>status</code>: ENROLLED, COMPLETED, DROPPED)</li>
+                                <li><strong>Học kỳ</strong> (<code>semester</code>)</li>
+                            </ul>
+                            <p>Với <code>@ManyToMany</code> trực tiếp — <strong>KHÔNG THỂ</strong> lưu được những trường này. Bảng trung gian chỉ có đúng 2 cột khóa ngoại, không có chỗ để chứa metadata.</p>
+
+                            <div class="danger-box">
+                                <p><strong>HẠN CHẾ CỦA @ManyToMany:</strong></p>
+                                <ul style="margin: 8px 0 0 20px;">
+                                    <li>❌ Không thể thêm cột metadata vào bảng trung gian.</li>
+                                    <li>❌ Không thể truy vấn trực tiếp trên mối quan hệ (ví dụ: "sinh viên nào đăng ký trước ngày X").</li>
+                                    <li>❌ Không thể áp đặt quy tắc nghiệp vụ trên từng cặp (student, course).</li>
+                                    <li>❌ Khó mở rộng khi nghiệp vụ thay đổi.</li>
+                                </ul>
+                            </div>
+
+                            <h4>3.4.2. Cấu trúc: So sánh 2 cách tiếp cận</h4>
+
+                            <div class="compare-highlight">
+                                <div class="left">
+                                    <h4><i class="fas fa-link"></i> CÁCH 1: @ManyToMany</h4>
+                                    <ul>
+                                        <li>Student ↔ Course (trực tiếp)</li>
+                                        <li>Bảng trung gian: <code>student_courses</code> — chỉ có 2 cột FK</li>
+                                        <li>Không có metadata trên mối quan hệ</li>
+                                        <li>Code ngắn gọn, ít class hơn</li>
+                                        <li>Truy vấn đơn giản: <code>student.getCourses()</code></li>
+                                    </ul>
+                                </div>
+                                <div class="right">
+                                    <h4><i class="fas fa-sitemap"></i> CÁCH 2: Tách 2 One-to-Many</h4>
+                                    <ul>
+                                        <li>Student → Enrollment ← Course (qua trung gian)</li>
+                                        <li>Enrollment là Entity đầy đủ, có thể thêm cột tùy ý</li>
+                                        <li>Có metadata: <code>enrolledDate</code>, <code>score</code>, <code>status</code></li>
+                                        <li>Nhiều class hơn, code dài hơn</li>
+                                        <li>Truy vấn linh hoạt: <code>student.getEnrollments()</code></li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4>3.4.3. Sơ đồ ERD: So sánh trực quan</h4>
+
+                            <p><strong>Cách 1 — Many-to-Many trực tiếp:</strong></p>
+                            <div class="erd-diagram">
+                                <div class="erd-box primary">Student<small>id, name</small></div>
+                                <div class="erd-link">
+                                    <span class="erd-link-label">N</span>
+                                    <div class="erd-link-line arrow-both"></div>
+                                    <span class="erd-link-label">N</span>
+                                </div>
+                                <div class="erd-box middle">student_courses<small>student_id, course_id</small></div>
+                                <div class="erd-link">
+                                    <span class="erd-link-label">N</span>
+                                    <div class="erd-link-line arrow-both"></div>
+                                    <span class="erd-link-label">N</span>
+                                </div>
+                                <div class="erd-box secondary">Course<small>id, name</small></div>
+                            </div>
+
+                            <p><strong>Cách 2 — Tách 2 One-to-Many qua Enrollment:</strong></p>
+                            <div class="erd-diagram">
+                                <div class="erd-box primary">Student<small>id, name</small></div>
+                                <div class="erd-link">
+                                    <span class="erd-link-label">1</span>
+                                    <div class="erd-link-line arrow-right"></div>
+                                    <span class="erd-link-label">N</span>
+                                </div>
+                                <div class="erd-box middle" style="min-width:160px;">Enrollment<small>id, enrolledDate, score, status</small></div>
+                                <div class="erd-link">
+                                    <span class="erd-link-label">N</span>
+                                    <div class="erd-link-line arrow-left"></div>
+                                    <span class="erd-link-label">1</span>
+                                </div>
+                                <div class="erd-box secondary">Course<small>id, name</small></div>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>QUAN SÁT:</strong> Cách 1 — bảng trung gian chỉ có 2 cột FK. Cách 2 — Enrollment là Entity đầy đủ với nhiều cột tùy ý. Cách 2 cho phép truy vấn trực tiếp trên <code>Enrollment</code>, cách 1 phải JOIN qua bảng trung gian.</p>
+                            </div>
+
+                            <h4>3.4.4. Code đầy đủ — Cách 2</h4>
+
+                            <p><strong>Bước 1: Tạo Entity Enrollment</strong></p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "enrollments",
+    uniqueConstraints = @UniqueConstraint(
+        columnNames = {"student_id", "course_id"}
+    )
+)
+@Getter
+@Setter
+@NoArgsConstructor
+public class Enrollment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // Trỏ về Student
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
+
+    // Trỏ về Course
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
+
+    // ===== METADATA của mối quan hệ =====
+    private LocalDate enrolledDate;
+
+    private Double score;
+
+    @Enumerated(EnumType.STRING)
+    private EnrollmentStatus status;
+
+    private String semester;
+
+    public enum EnrollmentStatus {
+        ENROLLED, COMPLETED, DROPPED
+    }
+}</code></pre>
+                            </div>
+
+                            <p><strong>Bước 2: Sửa Student — thay @ManyToMany bằng @OneToMany</strong></p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private String email;
+
+    // THAY THẾ @ManyToMany bằng @OneToMany
+    @OneToMany(
+        mappedBy = "student",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private Set&lt;Enrollment&gt; enrollments = new HashSet&lt;&gt;;
+
+    // ===== Helper methods =====
+    public void enrollCourse(Course course, String semester) {
+        Enrollment enrollment = new Enrollment();
+        enrollment.setStudent(this);
+        enrollment.setCourse(course);
+        enrollment.setEnrolledDate(LocalDate.now());
+        enrollment.setStatus(EnrollmentStatus.ENROLLED);
+        enrollment.setSemester(semester);
+
+        enrollments.add(enrollment);
+        course.getEnrollments().add(enrollment);
+    }
+
+    public void unenrollCourse(Course course) {
+        enrollments.removeIf(e ->
+            e.getCourse().equals(course) &&
+            e.getStatus() == EnrollmentStatus.ENROLLED);
+    }
+}</code></pre>
+                            </div>
+
+                            <p><strong>Bước 3: Sửa Course — cũng dùng @OneToMany</strong></p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+public class Course {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    private Integer credits;
+
+    // THAY THẾ @ManyToMany bằng @OneToMany
+    @OneToMany(
+        mappedBy = "course",
+        fetch = FetchType.LAZY
+    )
+    private Set&lt;Enrollment&gt; enrollments = new HashSet&lt;&gt;;
+}</code></pre>
+                            </div>
+
+                            <p><strong>Bước 4: SQL — bảng enrollments thay cho student_courses</strong></p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-sql">CREATE TABLE enrollments (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+
+    student_id BIGINT NOT NULL,
+    course_id BIGINT NOT NULL,
+
+    -- Metadata bổ sung
+    enrolled_date DATE,
+    score DOUBLE,
+    status VARCHAR(20) DEFAULT 'ENROLLED',
+    semester VARCHAR(20),
+
+    UNIQUE KEY uk_student_course (student_id, course_id),
+
+    CONSTRAINT fk_enrollment_student
+        FOREIGN KEY (student_id) REFERENCES students(id),
+
+    CONSTRAINT fk_enrollment_course
+        FOREIGN KEY (course_id) REFERENCES courses(id)
+);</code></pre>
+                            </div>
+
+                            <h4>3.4.5. Ưu điểm &amp; Nhược điểm</h4>
+
+                            <div class="two-cols">
+                                <div class="card sec-3">
+                                    <span class="section-title" style="background-color:#66bb6a;">ƯU ĐIỂM</span>
+                                    <ul style="font-size:13.5px;margin:0;">
+                                        <li><strong>Lưu metadata:</strong> Thêm bất kỳ cột nào vào mối quan hệ (ngày, điểm, trạng thái, ...).</li>
+                                        <li><strong>Kiểm soát chặt:</strong> Có thể áp đặt quy tắc nghiệp vụ trên từng Enrollment.</li>
+                                        <li><strong>Truy vấn linh hoạt:</strong> Query trực tiếp trên Enrollment — "sinh viên có điểm &gt; 8", "đăng ký trong học kỳ 2024A".</li>
+                                        <li><strong>Audit:</strong> Dễ dàng theo dõi lịch sử thay đổi.</li>
+                                        <li><strong>Mở rộng:</strong> Khi nghiệp vụ thay đổi (thêm cột), chỉ sửa Enrollment, không ảnh hưởng các Entity khác.</li>
+                                        <li><strong>Soft delete:</strong> Có thể dùng <code>status = DROPPED</code> thay vì xóa dòng.</li>
+                                    </ul>
+                                </div>
+                                <div class="card sec-2">
+                                    <span class="section-title" style="background-color:#e57373;">NHƯỢC ĐIỂM</span>
+                                    <ul style="font-size:13.5px;margin:0;">
+                                        <li><strong>Code nhiều hơn:</strong> Phải tạo thêm class Enrollment, thêm helper methods.</li>
+                                        <li><strong>Truy vấn phức tạp hơn:</strong> Để lấy danh sách Course của Student, phải qua Enrollment: <code>student.getEnrollments().stream().map(Enrollment::getCourse)</code>.</li>
+                                        <li><strong>Phức tạp hơn:</strong> Nhiều tầng hơn trong code, cần hiểu rõ hơn.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4>3.4.6. Khi nào chọn cách nào?</h4>
+
+                            <table class="main-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:50%;">Dùng @ManyToMany khi...</th>
+                                        <th style="width:50%;">Tách 2 One-to-Many khi...</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Bảng trung gian <strong>chỉ có 2 cột FK</strong>.</li>
+                                                <li><strong>Không cần</strong> thêm metadata.</li>
+                                                <li>Quan hệ <strong>đơn giản</strong>, ít truy vấn phức tạp.</li>
+                                                <li>Ví dụ: <strong>Product - Tag</strong>, <strong>Post - Category</strong>.</li>
+                                                <li>Muốn code ngắn gọn, dễ đọc.</li>
+                                            </ul>
+                                        </td>
+                                        <td>
+                                            <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+                                                <li>Bảng trung gian <strong>có thêm cột</strong> (ngày, trạng thái, điểm, ...).</li>
+                                                <li>Cần <strong>truy vấn phức tạp</strong> trên mối quan hệ.</li>
+                                                <li>Cần <strong>áp đặt quy tắc nghiệp vụ</strong> trên từng cặp (A, B).</li>
+                                                <li>Cần <strong>audit</strong>, theo dõi lịch sử thay đổi mối quan hệ.</li>
+                                                <li>Ví dụ: <strong>Student - Course (Enrollment)</strong>, <strong>User - Role (UserRole)</strong>, <strong>Order - Product (OrderItem)</strong>.</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="tip-box">
+                                <p><strong>QUY TẮC THỰC TẾ:</strong> Trong các dự án thương mại điện tử, hệ thống học trực tuyến, hệ thống phân quyền phức tạp, <strong>hầu hết đều dùng cách 2</strong>. Vì bảng trung gian thường cần metadata: <code>OrderItem</code> cần <code>quantity</code>, <code>price</code>; <code>Enrollment</code> cần <code>score</code>, <code>date</code>; <code>UserRole</code> cần <code>assignedAt</code>, <code>expiresAt</code>. Chỉ những quan hệ đơn giản kiểu Product - Tag mới dùng <code>@ManyToMany</code>.</p>
+                            </div>
+
+                            <h4>3.4.7. Query phức tạp với Entity trung gian</h4>
+
+                            <p><strong>Ví dụ 1:</strong> Lấy danh sách sinh viên có điểm trên 8</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT DISTINCT e.student FROM Enrollment e " +
+       "WHERE e.score > :score")
+List&lt;Student&gt; findStudentsWithScoreAbove(
+        @Param("score") Double score);</code></pre>
+                            </div>
+
+                            <p><strong>Ví dụ 2:</strong> Lấy danh sách môn học mà sinh viên đã hoàn thành</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT e.course FROM Enrollment e " +
+       "WHERE e.student.id = :studentId " +
+       "AND e.status = 'COMPLETED'")
+List&lt;Course&gt; findCompletedCourses(
+        @Param("studentId") Long studentId);</code></pre>
+                            </div>
+
+                            <p><strong>Ví dụ 3:</strong> Tính điểm trung bình của sinh viên</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT AVG(e.score) FROM Enrollment e " +
+       "WHERE e.student.id = :studentId " +
+       "AND e.status = 'COMPLETED'")
+Double calculateGPA(@Param("studentId") Long studentId);</code></pre>
+                            </div>
+
+                            <p><strong>Ví dụ 4:</strong> Đếm số sinh viên đang học mỗi môn</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Query("SELECT e.course.name, COUNT(e) " +
+       "FROM Enrollment e " +
+       "WHERE e.status = 'ENROLLED' " +
+       "GROUP BY e.course.id, e.course.name")
+List&lt;Object[]&gt; countStudentsPerCourse();</code></pre>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>NHẬN XÉT:</strong> Những truy vấn này <strong>KHÔNG THỂ THỰC HIỆN</strong> với <code>@ManyToMany</code> trực tiếp, vì không có cách nào truy cập bảng trung gian như một Entity. Đây chính là lý do tách Entity trung gian — biến mối quan hệ thành một đối tượng <strong>có thể query</strong>.</p>
+                            </div>
+
+                            <h4>3.4.8. Migration: Chuyển từ @ManyToMany sang tách 2 One-to-Many</h4>
+
+                            <p>Nếu đang có code dùng <code>@ManyToMany</code> và muốn chuyển sang cách 2 (thường khi nghiệp vụ mở rộng), các bước như sau:</p>
+
+                            <div class="migration-step">
+                                <div class="migration-num">1</div>
+                                <div class="migration-content">
+                                    <strong>Tạo Entity trung gian mới</strong>
+                                    Tạo class <code>Enrollment</code> với <code>@ManyToOne</code> trỏ về <code>Student</code> và <code>Course</code>, cùng các trường metadata cần thêm.
+                                </div>
+                            </div>
+                            <div class="migration-step">
+                                <div class="migration-num">2</div>
+                                <div class="migration-content">
+                                    <strong>Thay @ManyToMany bằng @OneToMany ở cả 2 phía</strong>
+                                    Ở <code>Student</code>: <code>@OneToMany(mappedBy = "student")</code>. Ở <code>Course</code>: <code>@OneToMany(mappedBy = "course")</code>. Xóa <code>@JoinTable</code>.
+                                </div>
+                            </div>
+                            <div class="migration-step">
+                                <div class="migration-num">3</div>
+                                <div class="migration-content">
+                                    <strong>Viết script SQL migrate dữ liệu</strong>
+                                    Tạo bảng <code>enrollments</code> với các cột metadata. Copy dữ liệu từ bảng <code>student_courses</code> cũ sang bảng mới. Sau đó drop bảng cũ.
+                                </div>
+                            </div>
+                            <div class="migration-step">
+                                <div class="migration-num">4</div>
+                                <div class="migration-content">
+                                    <strong>Cập nhật code Service/Controller</strong>
+                                    Thay <code>student.getCourses()</code> bằng <code>student.getEnrollments().stream().map(Enrollment::getCourse)</code>. Thay đổi các query JPQL liên quan.
+                                </div>
+                            </div>
+                            <div class="migration-step">
+                                <div class="migration-num">5</div>
+                                <div class="migration-content">
+                                    <strong>Test kỹ lưỡng</strong>
+                                    Chạy test cho tất cả các chức năng liên quan — đặc biệt là các query phức tạp, cascade, và lazy loading.
+                                </div>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-sql">-- Script SQL migrate
+CREATE TABLE enrollments (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    student_id BIGINT NOT NULL,
+    course_id BIGINT NOT NULL,
+    enrolled_date DATE DEFAULT (CURRENT_DATE),
+    status VARCHAR(20) DEFAULT 'ENROLLED',
+    UNIQUE KEY uk_student_course (student_id, course_id),
+    FOREIGN KEY (student_id) REFERENCES students(id),
+    FOREIGN KEY (course_id) REFERENCES courses(id)
+);
+
+-- Copy dữ liệu cũ
+INSERT INTO enrollments (student_id, course_id, status)
+SELECT student_id, course_id, 'ENROLLED'
+FROM student_courses;
+
+-- Drop bảng cũ (sau khi test kỹ)
+-- DROP TABLE student_courses;</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>LƯU Ý KHI MIGRATE:</strong> Đây là thay đổi lớn về cấu trúc dữ liệu. Cần backup database trước, chạy migration trên môi trường staging trước, và có kế hoạch rollback nếu có sự cố.</p>
+                            </div>
+
+                            <h4>3.4.9. Tổng kết về tách Entity trung gian</h4>
+
+                            <div class="card sec-1">
+                                <span class="section-title">TÓM TẮT NHANH</span>
+                                <table class="main-table" style="margin:0;">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:25%;">Khía cạnh</th>
+                                            <th style="width:37.5%;">@ManyToMany</th>
+                                            <th style="width:37.5%;">Tách 2 One-to-Many</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Cấu trúc</strong></td>
+                                            <td>Student ↔ Course</td>
+                                            <td>Student → Enrollment ← Course</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Metadata</strong></td>
+                                            <td>Không có</td>
+                                            <td>Có (ngày, điểm, trạng thái, ...)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Truy vấn mối quan hệ</strong></td>
+                                            <td>Không trực tiếp được</td>
+                                            <td>Query trực tiếp trên Enrollment</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Số class</strong></td>
+                                            <td>2</td>
+                                            <td>3</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Độ phức tạp</strong></td>
+                                            <td>Thấp</td>
+                                            <td>Cao hơn</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Khi nào dùng</strong></td>
+                                            <td>Quan hệ đơn giản, không metadata</td>
+                                            <td>Quan hệ phức tạp, có nghiệp vụ</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="note-box" style="margin-top:20px;">
+                                <i class="fa-regular fa-lightbulb"></i>
+                                <div>
+                                    <strong>KẾT LUẬN:</strong> Mặc dù <code>@ManyToMany</code> có vẻ tiện lợi, nhưng trong các dự án thực tế, <strong>tách thành 2 One-to-Many qua Entity trung gian</strong> là cách tiếp cận được ưa chuộng hơn vì tính linh hoạt và khả năng mở rộng. Đây là kỹ thuật mà mọi lập trình viên Spring Boot chuyên nghiệp cần nắm vững. Bài tập 3 ở phần sau sẽ giúp bạn thực hành kỹ thuật này.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan3-5">
+                            <h3>3.5. CARTESIAN PRODUCT</h3>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">// Student có 2 collection:
+// - courses: 5 phần tử
+// - clubs: 3 phần tử
+
+@Query("SELECT DISTINCT s FROM Student s " +
+       "LEFT JOIN FETCH s.courses " +
+       "LEFT JOIN FETCH s.clubs")
+List&lt;Student&gt; findAllWithBoth();
+
+// Kết quả: 5 * 3 = 15 dòng cho MỖI student!</code></pre>
+                            </div>
+                            <div class="danger-box">
+                                <p><strong>CẢNH BÁO:</strong> Tránh JOIN FETCH nhiều collection cùng lúc. Dùng <code>@BatchSize</code> để Hibernate tự tối ưu.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 4: THỰC HÀNH CRUD
+                         ===================================================== -->
+                    <section id="phan4" class="section">
+                        <h2><i class="fas fa-laptop-code"></i> THỰC HÀNH CRUD</h2>
+
+                        <p>Trong phần này, chúng ta sẽ xây dựng REST API quản lý sinh viên - môn học với quan hệ Many-to-Many: <strong>Student (N) - Course (N)</strong>.</p>
+
+                        <h3>Danh sách chức năng</h3>
+                        <table class="main-table">
+                            <thead>
+                                <tr>
+                                    <th>Chức năng</th>
+                                    <th>HTTP Method</th>
+                                    <th>API</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Thêm sinh viên</td><td>POST</td><td><code>/api/students</code></td></tr>
+                                <tr><td>Lấy danh sách sinh viên</td><td>GET</td><td><code>/api/students</code></td></tr>
+                                <tr><td>Lấy sinh viên theo ID</td><td>GET</td><td><code>/api/students/{id}</code></td></tr>
+                                <tr><td>Cập nhật sinh viên</td><td>PUT</td><td><code>/api/students/{id}</code></td></tr>
+                                <tr><td>Xóa sinh viên</td><td>DELETE</td><td><code>/api/students/{id}</code></td></tr>
+                                <tr><td>Thêm môn học</td><td>POST</td><td><code>/api/courses</code></td></tr>
+                                <tr><td>Lấy danh sách môn học</td><td>GET</td><td><code>/api/courses</code></td></tr>
+                                <tr><td>Đăng ký môn học cho sinh viên</td><td>POST</td><td><code>/api/students/{id}/courses/{courseId}</code></td></tr>
+                                <tr><td>Hủy đăng ký môn học</td><td>DELETE</td><td><code>/api/students/{id}/courses/{courseId}</code></td></tr>
+                                <tr><td>Lấy danh sách sinh viên của môn học</td><td>GET</td><td><code>/api/courses/{id}/students</code></td></tr>
+                            </tbody>
+                        </table>
+
+                        <div id="phan4-1">
+                            <h3>4.1. XÂY DỰNG ENTITY</h3>
+
+                            <h4>Entity Student</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "students")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String name;
+
+    @Column(unique = true, length = 150)
+    private String email;
+
+    @ManyToMany(
+        cascade = {CascadeType.PERSIST, CascadeType.MERGE},
+        fetch = FetchType.LAZY
+    )
+    @JoinTable(
+        name = "student_courses",
+        joinColumns = @JoinColumn(name = "student_id"),
+        inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set&lt;Course&gt; courses = new HashSet&lt;&gt;;
+
+    // Phương thức đồng bộ hai phía
+    public void enrollCourse(Course course) {
+        courses.add(course);
+        course.getStudents().add(this);
+    }
+
+    public void unenrollCourse(Course course) {
+        courses.remove(course);
+        course.getStudents().remove(this);
+    }
+}</code></pre>
+                            </div>
+
+                            <h4>Entity Course</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Entity
+@Table(name = "courses")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Course {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String name;
+
+    @Column(nullable = false)
+    private Integer credits;
+
+    @ManyToMany(
+        mappedBy = "courses",
+        fetch = FetchType.LAZY
+    )
+    private Set&lt;Student&gt; students = new HashSet&lt;&gt;;
+}</code></pre>
+                            </div>
+
+                            <h4>Giải thích</h4>
+                            <p>Trong Entity <code>Student</code>:</p>
+                            <ul>
+                                <li><code>@ManyToMany</code> với <code>@JoinTable</code>: đây là owning side.</li>
+                                <li><code>cascade = {CascadeType.PERSIST, CascadeType.MERGE}</code>: chỉ cascade PERSIST và MERGE — <strong>không bao gồm REMOVE</strong> để tránh xóa Course khi xóa Student.</li>
+                                <li><code>fetch = FetchType.LAZY</code>: tải khi cần.</li>
+                            </ul>
+
+                            <p>Trong Entity <code>Course</code>:</p>
+                            <ul>
+                                <li><code>@ManyToMany(mappedBy = "courses")</code>: đây là inverse side.</li>
+                                <li>Không có <code>@JoinTable</code> vì đây là phía nghịch đảo.</li>
+                            </ul>
+
+                            <div class="warning-box">
+                                <p><strong>Lưu ý:</strong> Việc dùng <code>Set</code> thay vì <code>List</code> cho Many-to-Many là <strong>khuyến nghị</strong> vì tránh trùng lặp phần tử và tăng tốc độ kiểm tra <code>contains()</code>.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-2">
+                            <h3>4.2. XÂY DỰNG DTO</h3>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+public class StudentRequest {
+
+    private String name;
+
+    private String email;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+public class CourseRequest {
+
+    private String name;
+
+    private Integer credits;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+@AllArgsConstructor
+public class CourseSummary {
+
+    private Long id;
+
+    private String name;
+
+    private Integer credits;
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">@Getter
+@Setter
+@AllArgsConstructor
+public class StudentResponse {
+
+    private Long id;
+
+    private String name;
+
+    private String email;
+
+    private List&lt;CourseSummary&gt; courses;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <p><code>StudentResponse</code> có <code>courses</code> là danh sách <code>CourseSummary</code> — chỉ chứa thông tin tóm tắt của Course (id, name, credits). Đây là cách trả dữ liệu quan hệ mà không bị vòng lặp vô hạn.</p>
+                        </div>
+
+                        <div id="phan4-3">
+                            <h3>4.3. XÂY DỰNG REPOSITORY</h3>
+
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">public interface StudentRepository
+        extends JpaRepository&lt;Student, Long&gt; {
+
+    // Tải Student kèm Courses (tránh N+1)
+    @EntityGraph(attributePaths = "courses")
+    @Query("SELECT DISTINCT s FROM Student s")
+    List&lt;Student&gt; findAllWithCourses();
+
+    @EntityGraph(attributePaths = "courses")
+    @Query("SELECT s FROM Student s WHERE s.id = :id")
+    Optional&lt;Student&gt; findByIdWithCourses(
+            @Param("id") Long id);
+}</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-java">public interface CourseRepository
+        extends JpaRepository&lt;Course, Long&gt; {
+
+    @EntityGraph(attributePaths = "students")
+    @Query("SELECT c FROM Course c WHERE c.id = :id")
+    Optional&lt;Course&gt; findByIdWithStudents(
+            @Param("id") Long id);
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>Mẹo:</strong> Luôn có 2 phiên bản phương thức trong Repository: một phiên bản thường (dùng <code>findById</code>) và một phiên bản dùng <code>@EntityGraph</code> hoặc <code>JOIN FETCH</code> khi cần tải dữ liệu liên quan. Như vậy có thể kiểm soát được khi nào cần tải, khi nào không.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-4">
+                            <h3>4.4. SERVICE — CREATE STUDENT</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class StudentService {
+
+    private final StudentRepository studentRepository;
+    private final CourseRepository courseRepository;
+
+    // CREATE
+    @Transactional
+    public StudentResponse createStudent(StudentRequest request) {
+
+        Student student = new Student();
+        student.setName(request.getName());
+        student.setEmail(request.getEmail());
+
+        Student savedStudent = studentRepository.save(student);
+
+        return convertToResponse(savedStudent);
+    }
+
+    // ... các phương thức khác
+}</code></pre>
+                            </div>
+
+                            <div class="api-endpoint post">
+                                <span class="method post">POST</span>
+                                <span>http://localhost:8080/api/students</span>
+                            </div>
+
+                            <div class="two-cols">
+                                <div>
+                                    <p><strong>Request Body:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "name": "Nguyễn Văn Mạnh",
+    "email": "manh@gmail.com"
+}</code></pre>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p><strong>Response:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "id": 1,
+    "name": "Nguyễn Văn Mạnh",
+    "email": "manh@gmail.com",
+    "courses": []
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan4-5">
+                            <h3>4.5. SERVICE — CREATE COURSE</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class CourseService {
+
+    private final CourseRepository courseRepository;
+
+    // CREATE
+    @Transactional
+    public CourseSummary createCourse(CourseRequest request) {
+
+        Course course = new Course();
+        course.setName(request.getName());
+        course.setCredits(request.getCredits());
+
+        Course saved = courseRepository.save(course);
+
+        return new CourseSummary(
+                saved.getId(),
+                saved.getName(),
+                saved.getCredits()
+        );
+    }
+}</code></pre>
+                            </div>
+
+                            <div class="api-endpoint post">
+                                <span class="method post">POST</span>
+                                <span>http://localhost:8080/api/courses</span>
+                            </div>
+
+                            <div class="two-cols">
+                                <div>
+                                    <p><strong>Request Body:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "name": "Java Programming",
+    "credits": 3
+}</code></pre>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p><strong>Response:</strong></p>
+                                    <div class="code-block">
+                                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                        <pre><code class="language-json">{
+    "id": 1,
+    "name": "Java Programming",
+    "credits": 3
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="phan4-6">
+                            <h3>4.6. SERVICE — READ</h3>
+
+                            <h4>A. Lấy danh sách Student (kèm Courses)</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(readOnly = true)
+public List&lt;StudentResponse&gt; getAllStudents() {
+
+    return studentRepository.findAllWithCourses()
+            .stream()
+            .map(this::convertToResponse)
+            .toList();
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>Lưu ý:</strong> Dùng <code>findAllWithCourses()</code> thay vì <code>findAll()</code> để tránh N+1 Query. <code>@EntityGraph</code> sẽ tải tất cả Course trong 1 query duy nhất.</p>
+                            </div>
+
+                            <h4>B. Lấy Student theo ID</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(readOnly = true)
+public StudentResponse getStudentById(Long id) {
+
+    Student student = studentRepository.findByIdWithCourses(id)
+            .orElseThrow(() ->
+                new RuntimeException("Student not found"));
+
+    return convertToResponse(student);
+}</code></pre>
+                            </div>
+
+                            <div class="api-endpoint get">
+                                <span class="method get">GET</span>
+                                <span>http://localhost:8080/api/students/1</span>
+                            </div>
+
+                            <h4>C. Lấy danh sách Student của Course</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional(readOnly = true)
+public List&lt;StudentResponse&gt; getStudentsByCourse(Long courseId) {
+
+    Course course = courseRepository.findByIdWithStudents(courseId)
+            .orElseThrow(() ->
+                new RuntimeException("Course not found"));
+
+    return course.getStudents().stream()
+            .map(this::convertToResponse)
+            .toList();
+}</code></pre>
+                            </div>
+
+                            <div class="api-endpoint get">
+                                <span class="method get">GET</span>
+                                <span>http://localhost:8080/api/courses/1/students</span>
+                            </div>
+                        </div>
+
+                        <div id="phan4-7">
+                            <h3>4.7. ĐĂNG KÝ MÔN HỌC — ENROLL COURSE</h3>
+                            <p>Đây là chức năng quan trọng nhất, minh họa cách thao tác trên bảng trung gian.</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public StudentResponse enrollCourse(
+        Long studentId,
+        Long courseId) {
+
+    Student student = studentRepository.findById(studentId)
+            .orElseThrow(() ->
+                new RuntimeException("Student not found"));
+
+    Course course = courseRepository.findById(courseId)
+            .orElseThrow(() ->
+                new RuntimeException("Course not found"));
+
+    // Kiểm tra đã đăng ký chưa
+    if (student.getCourses().contains(course)) {
+        throw new RuntimeException(
+                "Student already enrolled in this course");
+    }
+
+    // Đồng bộ hai phía
+    student.enrollCourse(course);
+
+    // Cascade PERSIST/MERGE sẽ tự lưu bảng trung gian
+    studentRepository.save(student);
+
+    return convertToResponse(student);
+}</code></pre>
+                            </div>
+
+                            <h4>Điểm quan trọng</h4>
+                            <p><code>student.enrollCourse(course);</code> — Phương thức này thực hiện:</p>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">public void enrollCourse(Course course) {
+    courses.add(course);                // Thêm vào danh sách Student
+    course.getStudents().add(this);     // Thêm vào danh sách Course
+}</code></pre>
+                            </div>
+
+                            <p>Sau đó <code>studentRepository.save(student)</code> — Hibernate sẽ:</p>
+                            <ol>
+                                <li>Thêm một dòng mới vào bảng <code>student_courses</code> với <code>(student_id, course_id)</code>.</li>
+                                <li>Không tạo Course mới (vì đã tồn tại — nhưng Cascade PERSIST sẽ không lỗi nếu Course đã có ID).</li>
+                                <li>Không tạo Student mới (đã tồn tại).</li>
+                            </ol>
+
+                            <div class="api-endpoint post">
+                                <span class="method post">POST</span>
+                                <span>http://localhost:8080/api/students/1/courses/1</span>
+                            </div>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-json">// Response:
+{
+    "id": 1,
+    "name": "Nguyễn Văn Mạnh",
+    "email": "manh@gmail.com",
+    "courses": [
+        {
+            "id": 1,
+            "name": "Java Programming",
+            "credits": 3
+        }
+    ]
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <div id="phan4-8">
+                            <h3>4.8. HỦY ĐĂNG KÝ — UNENROLL</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void unenrollCourse(Long studentId, Long courseId) {
+
+    Student student = studentRepository.findByIdWithCourses(studentId)
+            .orElseThrow(() ->
+                new RuntimeException("Student not found"));
+
+    Course course = courseRepository.findById(courseId)
+            .orElseThrow(() ->
+                new RuntimeException("Course not found"));
+
+    // Đồng bộ hai phía
+    student.unenrollCourse(course);
+
+    // Lưu thay đổi — Hibernate xóa dòng trong student_courses
+    studentRepository.save(student);
+}</code></pre>
+                            </div>
+
+                            <div class="warning-box">
+                                <p><strong>Lưu ý:</strong> Vì <strong>không có CascadeType.REMOVE</strong> trong cấu hình, khi hủy đăng ký, chỉ có dòng trong bảng trung gian <code>student_courses</code> bị xóa. Course và Student vẫn tồn tại. Đây là hành vi đúng.</p>
+                            </div>
+
+                            <div class="api-endpoint delete">
+                                <span class="method delete">DELETE</span>
+                                <span>http://localhost:8080/api/students/1/courses/1</span>
+                            </div>
+                        </div>
+
+                        <div id="phan4-9">
+                            <h3>4.9. SERVICE — UPDATE &amp; DELETE</h3>
+
+                            <h4>Cập nhật Student</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public StudentResponse updateStudent(
+        Long id,
+        StudentRequest request) {
+
+    Student student = studentRepository.findById(id)
+            .orElseThrow(() ->
+                new RuntimeException("Student not found"));
+
+    student.setName(request.getName());
+    student.setEmail(request.getEmail());
+
+    Student updated = studentRepository.save(student);
+
+    return convertToResponse(updated);
+}</code></pre>
+                            </div>
+
+                            <h4>Xóa Student</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@Transactional
+public void deleteStudent(Long id) {
+
+    Student student = studentRepository.findByIdWithCourses(id)
+            .orElseThrow(() ->
+                new RuntimeException("Student not found"));
+
+    // Cascade không có REMOVE, chỉ xóa dòng student_courses
+    // Course vẫn tồn tại và các Student khác có thể vẫn học
+    studentRepository.delete(student);
+}</code></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <p><strong>Điểm quan trọng:</strong> Khi xóa Student, nhờ không có CascadeType.REMOVE, Hibernate chỉ xóa dòng tương ứng trong bảng trung gian <code>student_courses</code>. Các Course mà Student từng học <strong>vẫn tồn tại</strong> và vẫn có sẵn cho các Student khác. Đây là hành vi đúng và an toàn.</p>
+                            </div>
+
+                            <div class="api-endpoint put">
+                                <span class="method put">PUT</span>
+                                <span>http://localhost:8080/api/students/1</span>
+                            </div>
+                            <div class="api-endpoint delete">
+                                <span class="method delete">DELETE</span>
+                                <span>http://localhost:8080/api/students/1</span>
+                            </div>
+                        </div>
+
+                        <div id="phan4-10">
+                            <h3>4.10. CHUYỂN ĐỔI DTO</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">private StudentResponse convertToResponse(Student student) {
+
+    StudentResponse response = new StudentResponse();
+    response.setId(student.getId());
+    response.setName(student.getName());
+    response.setEmail(student.getEmail());
+
+    // Chuyển danh sách Course sang CourseSummary
+    // để tránh lặp vô hạn và giảm dữ liệu
+    response.setCourses(
+            student.getCourses().stream()
+                    .map(c -> new CourseSummary(
+                            c.getId(),
+                            c.getName(),
+                            c.getCredits()
+                    ))
+                    .toList()
+    );
+
+    return response;
+}</code></pre>
+                            </div>
+
+                            <div class="info-box">
+                                <p><strong>Tại sao dùng CourseSummary thay vì Course Entity?</strong> Nếu trả trực tiếp Course Entity, mỗi Course lại có <code>students</code> — dẫn đến vòng lặp JSON hoặc tải dữ liệu không cần thiết. Dùng <code>CourseSummary</code> giúp API gọn nhẹ và không lặp.</p>
+                            </div>
+                        </div>
+
+                        <div id="phan4-11">
+                            <h3>4.11. CONTROLLER</h3>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-java">@RestController
+@RequestMapping("/api/students")
+@RequiredArgsConstructor
+public class StudentController {
+
+    private final StudentService studentService;
+
+    @PostMapping
+    public ResponseEntity&lt;StudentResponse&gt; create(
+            @RequestBody StudentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(studentService.createStudent(request));
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;StudentResponse&gt;&gt; getAll() {
+        return ResponseEntity.ok(studentService.getAllStudents());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;StudentResponse&gt; getById(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(studentService.getStudentById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity&lt;StudentResponse&gt; update(
+            @PathVariable Long id,
+            @RequestBody StudentRequest request) {
+        return ResponseEntity.ok(
+                studentService.updateStudent(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity&lt;Void&gt; delete(@PathVariable Long id) {
+        studentService.deleteStudent(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/courses/{courseId}")
+    public ResponseEntity&lt;StudentResponse&gt; enroll(
+            @PathVariable Long id,
+            @PathVariable Long courseId) {
+        return ResponseEntity.ok(
+                studentService.enrollCourse(id, courseId));
+    }
+
+    @DeleteMapping("/{id}/courses/{courseId}")
+    public ResponseEntity&lt;Void&gt; unenroll(
+            @PathVariable Long id,
+            @PathVariable Long courseId) {
+        studentService.unenrollCourse(id, courseId);
+        return ResponseEntity.noContent().build();
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- =====================================================
+                         PHẦN 5: BÀI TẬP
+                         ===================================================== -->
+                    <section id="phan5" class="section">
+                        <h2><i class="fas fa-chart-line"></i> BÀI TẬP VẬN DỤNG</h2>
+
+                        <div class="card sec-1">
+                            <span class="section-title">BÀI 1: QUẢN LÝ BLOG - POST &amp; TAG</span>
+                            <p><strong>Yêu cầu:</strong> Xây dựng REST API quản lý blog với quan hệ Many-to-Many giữa <code>Post</code> (bài viết) và <code>Tag</code> (nhãn).</p>
+
+                            <p><strong>Entity:</strong></p>
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">Post
+- id
+- title
+- content
+- createdAt
+- tags (Set&lt;Tag&gt;)</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">Tag
+- id
+- name
+- slug
+- posts (Set&lt;Post&gt;)</code></pre>
+                                </div>
+                            </div>
+
+                            <p><strong>Chức năng cần làm:</strong></p>
+                            <ol>
+                                <li>Tạo bài viết mới (có thể kèm theo tags).</li>
+                                <li>Lấy danh sách bài viết kèm danh sách tags.</li>
+                                <li>Lấy chi tiết bài viết.</li>
+                                <li>Thêm tag vào bài viết.</li>
+                                <li>Xóa tag khỏi bài viết.</li>
+                                <li>Lấy danh sách bài viết theo tag.</li>
+                                <li>Xóa bài viết (không xóa tag).</li>
+                            </ol>
+
+                            <p><strong>Gợi ý:</strong></p>
+                            <ul>
+                                <li><code>Post</code> là owning side với <code>@JoinTable(name = "post_tags", ...)</code>.</li>
+                                <li><code>Tag</code> là inverse side với <code>@ManyToMany(mappedBy = "tags")</code>.</li>
+                                <li>Sử dụng <code>Set</code> cho cả hai phía.</li>
+                                <li>Không dùng <code>CascadeType.REMOVE</code>.</li>
+                                <li>Dùng <code>@EntityGraph</code> khi lấy chi tiết Post.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card sec-3">
+                            <span class="section-title" style="background-color:#66bb6a;">BÀI 2: QUẢN LÝ USER &amp; ROLE</span>
+                            <p><strong>Yêu cầu:</strong> Xây dựng hệ thống phân quyền đơn giản với quan hệ Many-to-Many giữa <code>User</code> và <code>Role</code>.</p>
+
+                            <p><strong>Entity:</strong></p>
+                            <div class="two-cols">
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">User
+- id
+- username
+- password
+- email
+- roles (Set&lt;Role&gt;)</code></pre>
+                                </div>
+                                <div class="code-block">
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                    <pre><code class="language-text">Role
+- id
+- name (ADMIN, USER, ...)
+- description
+- users (Set&lt;User&gt;)</code></pre>
+                                </div>
+                            </div>
+
+                            <p><strong>Chức năng cần làm:</strong></p>
+                            <ol>
+                                <li>Tạo user mới.</li>
+                                <li>Tạo role mới.</li>
+                                <li>Gán role cho user.</li>
+                                <li>Thu hồi role khỏi user.</li>
+                                <li>Lấy danh sách user kèm roles.</li>
+                                <li>Lấy danh sách user có role cụ thể.</li>
+                            </ol>
+
+                            <p><strong>Gợi ý:</strong></p>
+                            <ul>
+                                <li>Kiểm tra user đã có role chưa trước khi thêm.</li>
+                                <li>Không cho phép xóa Role khi còn User đang dùng (kiểm tra trong Service).</li>
+                                <li>Sử dụng JPQL để query: <code>SELECT u FROM User u JOIN u.roles r WHERE r.name = :roleName</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card sec-4">
+                            <span class="section-title" style="background-color:#ff9800;">BÀI 3: NÂNG CAO - TÁCH ENTITY TRUNG GIAN</span>
+                            <p><strong>Yêu cầu:</strong> Nâng cấp bài Student-Course với Entity trung gian <code>Enrollment</code> có thêm các trường:</p>
+
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                <pre><code class="language-text">Enrollment
+- id
+- student (ManyToOne)
+- course (ManyToOne)
+- enrolledDate (LocalDate)
+- score (Double)
+- status (ENROLLED, COMPLETED, DROPPED)</code></pre>
+                            </div>
+
+                            <p><strong>Chức năng bổ sung:</strong></p>
+                            <ol>
+                                <li>Đăng ký môn học (tạo Enrollment với ngày hiện tại, status = ENROLLED).</li>
+                                <li>Cập nhật điểm số sau khi kết thúc môn.</li>
+                                <li>Đánh dấu môn đã hoàn thành (status = COMPLETED).</li>
+                                <li>Hủy đăng ký (status = DROPPED, không xóa dòng).</li>
+                                <li>Lấy danh sách môn đã học của sinh viên kèm điểm.</li>
+                                <li>Tính điểm trung bình của sinh viên.</li>
+                                <li>Lấy danh sách sinh viên chưa hoàn thành môn học.</li>
+                            </ol>
+
+                            <p><strong>Gợi ý:</strong></p>
+                            <ul>
+                                <li>Tạo bảng <code>enrollments</code> với khóa ngoại đến <code>students</code> và <code>courses</code>.</li>
+                                <li>Có ràng buộc <code>UNIQUE (student_id, course_id)</code> để tránh đăng ký trùng.</li>
+                                <li>Student và Course là <code>@OneToMany</code> đến Enrollment, không phải <code>@ManyToMany</code> trực tiếp nữa.</li>
+                                <li>Việc tính điểm trung bình có thể dùng JPQL: <code>SELECT AVG(e.score) FROM Enrollment e WHERE e.student.id = :id</code>.</li>
+                            </ul>
+
+                            <div class="info-box" style="margin-top:15px;">
+                                <p><strong>Điểm học được:</strong> Việc tách Entity trung gian cho phép lưu metadata bổ sung, kiểm soát vòng đời mối quan hệ chi tiết hơn, và truy vấn linh hoạt hơn. Đây là cách tiếp cận phổ biến trong các hệ thống lớn.</p>
+                            </div>
+                        </div>
+
+                        <div class="card sec-2">
+                            <span class="section-title" style="background-color:#e57373;">BÀI 4: CÂU HỎI LÝ THUYẾT</span>
+                            <ol>
+                                <li>Phân biệt Many-to-Many với One-to-Many và One-to-One.</li>
+                                <li>Tại sao Many-to-Many cần bảng trung gian?</li>
+                                <li>Owning side và Inverse side trong Many-to-Many khác gì so với các quan hệ khác?</li>
+                                <li><code>@JoinTable</code> có thể khai báo ở cả hai phía không? Tại sao?</li>
+                                <li>Tại sao KHÔNG NÊN dùng <code>CascadeType.REMOVE</code> trong Many-to-Many? Cho ví dụ minh họa.</li>
+                                <li>Vấn đề N+1 Query trong Many-to-Many là gì? Cách khắc phục?</li>
+                                <li>Khi nào nên dùng <code>@ManyToMany</code> và khi nào nên tách Entity trung gian?</li>
+                                <li>Tại sao nên dùng <code>Set</code> thay vì <code>List</code> cho quan hệ Many-to-Many?</li>
+                                <li>Cartesian Product trong Many-to-Many là gì? Cách phòng tránh?</li>
+                                <li>Nêu quy trình để thêm một quan hệ Many-to-Many vào cơ sở dữ liệu.</li>
+                            </ol>
+                        </div>
+
+                        <div class="note-box" style="margin-top: 25px;">
+                            <i class="fa-regular fa-lightbulb"></i>
+                            <div>
+                                <strong>TỔNG KẾT:</strong> Many-to-Many là quan hệ phức tạp nhất trong JPA, yêu cầu bảng trung gian và có nhiều cạm bẫy. Luôn sử dụng <code>FetchType.LAZY</code>, tuyệt đối tránh <code>CascadeType.REMOVE</code>, sử dụng <code>Set</code> thay vì <code>List</code>, và cân nhắc tách Entity trung gian khi cần metadata. Nắm vững Many-to-Many giúp xây dựng các hệ thống có quan hệ phức tạp như hệ thống phân quyền, mạng xã hội, thương mại điện tử một cách an toàn.
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar navigation
+        const navLinks = document.querySelectorAll('.jpa-mapping-wrapper .nav-link');
+        const sections = document.querySelectorAll('.jpa-mapping-wrapper .section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                navLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+
+                link.classList.add('active');
+                const targetId = link.getAttribute('href').substring(1);
+                document.getElementById(targetId).classList.add('active');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(highlightVisibleCode, 50);
+            });
+        });
+
+        // Copy code
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const codeEl = codeBlock.querySelector('pre code') || codeBlock.querySelector('pre');
+            if (!codeEl) return;
+
+            const text = codeEl.textContent;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    button.textContent = '✓ Copied!';
+                    setTimeout(() => button.textContent = 'Copy', 1500);
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                button.textContent = '✓ Copied!';
+                setTimeout(() => button.textContent = 'Copy', 1500);
+            }
+        }
+
+        // Highlight
+        function highlightVisibleCode() {
+            if (!window.hljs) return;
+            document.querySelectorAll('.jpa-mapping-wrapper .section.active pre code:not(.hljs)').forEach(block => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', highlightVisibleCode);
+    </script>
+</body>
+</html>
